@@ -582,3 +582,9 @@ anúncios). Mudou um texto:
 | Onde | PT | EN |
 |---|---|---|
 | Configurações → Reduzir animações | Para as transições do app. | Stops the app transitions. |
+
+---
+
+# v1.29.1 — Central de IA com o nome novo
+
+Nenhum texto novo na tela: só a linha da Novidades (PT/EN no `HISTORICO` do `app.js`).
