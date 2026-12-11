@@ -3762,6 +3762,9 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.29.1','11/12/2026', [
+    ['A voz premium e a IA de histórias da SolverONE passam pela central de IA com o nome novo (LinkONE). Nada muda para quem usa','SolverONE premium voice and story AI now go through the AI hub under its new name (LinkONE). Nothing changes for users']
+  ]],
   ['1.29.0','20/11/2026', [
     ['O Contador passa a seguir o padrão dos jogos do Bolinho de Chuva: sem o ajudante AssistONE (botão do canto, balão, dicas e tour)','The Storyteller now follows the Rainy Day Donuts games standard: no AssistONE helper (corner button, balloon, tips and tour)'],
     ['Sem anúncios: saiu a faixa do topo que mostrava os outros apps da plataforma','No ads: the top strip that showed the platform\'s other apps is gone'],
@@ -4284,14 +4287,17 @@ $('#txt-mic-ajuda').textContent = Comandos.ajuda();
 Comandos.mostrarBotoes();
 
 /* ---------- SolverONE: voz premium e IA da plataforma, com a chave corporativa ----------
-   A pessoa entra com a conta SolverONE (Supabase). O app pergunta ao banco que serviços pagos existem
-   e se o plano dela dá acesso (servicos_plataforma_app). A voz e a história saem da função do servidor
-   `solverone-ia`, que confere o plano de novo e usa a chave do dono (nunca vem para o aparelho).
+   A pessoa entra com a conta SolverONE (banco SolverONE Central, no Supabase). O app pergunta ao banco que serviços
+   pagos existem e se o plano dela dá acesso (servicos_plataforma_app). A voz e a história saem da central de IA
+   `linkone` (antes `solverone-ia`, congelada desde 11/Dez/2026), que confere o plano de novo e usa a chave do dono
+   (nunca vem para o aparelho).
    O áudio gerado fica guardado aqui, como qualquer outra voz: repetir não gasta o saldo do mês.
    Tudo o que muda (provedor, vozes, limites, quem usa) é configurado no RootifyONE. */
 var Plataforma = (function(){   // var: outros trechos perguntam typeof Plataforma antes de ele existir
   // valores PÚBLICOS do projeto (os mesmos do SolverONE Lab); a proteção é o banco, não esconder isto
   const SB = 'https://qvdvkqydhnadhewcidia.supabase.co', CHAVE = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
+  // central de IA da plataforma (LinkONE): o endereço mora só aqui
+  const CENTRAL_IA = SB + '/functions/v1/linkone';
   const APP = 'contador-de-historias', CH_SERV = 'ch_solverone_servicos';
   /* UM LOGIN PARA TODOS (diretriz "Conta SolverONE"): a sessão fica na chave COMUM da plataforma, a mesma do
      OmniLifeONE e dos outros apps deste endereço, e é lida de novo antes de cada renovação (outro app ou outra aba
@@ -4793,7 +4799,7 @@ var Plataforma = (function(){   // var: outros trechos perguntam typeof Platafor
     const t = await token();
     if(!t) throw erroDaPlataforma(401, {erro:'entrar'});
     let r;
-    try{ r = await fetch(SB+'/functions/v1/solverone-ia', {method:'POST', headers:{apikey:CHAVE, Authorization:'Bearer '+t, 'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({app:APP}, corpo))}); }
+    try{ r = await fetch(CENTRAL_IA, {method:'POST', headers:{apikey:CHAVE, Authorization:'Bearer '+t, 'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({app:APP}, corpo))}); }
     catch(e){ const x = erroDaPlataforma(0, {mensagem:T('Sem internet agora.','No internet right now.')}); x.passageiro = true; throw x; }
     // o saldo do mês vem junto de cada resposta: a tela de Configurações acompanha sem perguntar de novo
     const usado = r.headers.get('x-uso'), s = servico(corpo.acao==='voz' ? 'voz' : 'texto');
