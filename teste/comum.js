@@ -27,7 +27,15 @@ function servir(porta) {
       if (p === '/') p = '/index.html';
       const arq = path.join(RAIZ, p);
       if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); res.end('nao'); return; }
-      res.writeHead(200, { 'content-type': TIPOS[path.extname(arq)] || 'application/octet-stream' });
+      // como o GitHub Pages: diz o tamanho e entrega pedaços (Range), senão o <audio> não consegue pular de ponto
+      const tipo = TIPOS[path.extname(arq)] || 'application/octet-stream', tam = fs.statSync(arq).size;
+      const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+      if (m && Number(m[1]) < tam) {
+        const ini = Number(m[1]), fim = m[2] ? Math.min(Number(m[2]), tam - 1) : tam - 1;
+        res.writeHead(206, { 'content-type': tipo, 'accept-ranges': 'bytes', 'content-range': 'bytes ' + ini + '-' + fim + '/' + tam, 'content-length': fim - ini + 1 });
+        fs.createReadStream(arq, { start: ini, end: fim }).pipe(res); return;
+      }
+      res.writeHead(200, { 'content-type': tipo, 'accept-ranges': 'bytes', 'content-length': tam });
       fs.createReadStream(arq).pipe(res);
     });
     s.listen(porta || 0, '127.0.0.1', () => ok({ servidor: s, base: 'http://127.0.0.1:' + s.address().port }));

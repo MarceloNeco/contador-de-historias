@@ -1,0 +1,11 @@
+# Fichas (especificações) do Contador de Histórias
+
+Uma ficha por unidade. Antes de mexer numa unidade, leia a ficha dela; se a realidade mudou, corrija a ficha primeiro.
+O resto do app ainda não tem ficha extraída ("não aplicável hoje: sem spec extraída"): a primeira mudança grande em cada
+parte começa escrevendo a ficha dela.
+
+| Unidade | Ficha | Estado | Data |
+|---|---|---|---|
+| História em faixas (tocador pela partitura) | [historia-em-faixas.md](historia-em-faixas.md) | fatia 1 construída; sem história pública | 23/12/2026 |
+
+Quadro de projeto do épico: [`../quadro-de-projeto/1-indice.md`](../quadro-de-projeto/1-indice.md).

@@ -1,0 +1,251 @@
+/* Teste da história em faixas (v1.30.0, ficha docs/specs/historia-em-faixas.md): vozes, efeitos e música tocando juntos
+   pela partitura, texto acompanhando, capa, ajustes do app, fim, retomar, volta ao leitor comum e uso sem internet.
+   Tudo local: história de mentira em teste/faixas-exemplo/ (tons gerados, sem voz). Uso: node teste/faixas.js */
+const fs = require('fs'), path = require('path');
+const { contexto, semear, vozDeMentira, vigiar, iniciar } = require('./comum');
+
+const PASTA = 'teste/faixas-exemplo/';
+const TEXTO = 'Era uma vez um sino que só tocava de noite. Quem tocou o sino? E, bem devagar, todos dormiram.';
+const historia = (extra) => Object.assign({ id: 'teste_faixas', titulo: 'O sino da noite', idade: '6-9', tema: 'noite', personagens: '', serie: '', ordem: 0,
+  criadaEm: '2026-12-01T10:00:00.000Z', texto: TEXTO, faixas: PASTA }, extra || {});
+let falhas = 0;
+const conf = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) falhas++; };
+
+// espia cada <audio> ligado ao WebAudio e o volume dele (o ganho criado logo antes de ligar o <audio>)
+function espiar() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const cg = AC.prototype.createGain;
+  AC.prototype.createGain = function () { const g = cg.call(this); this.__ultimo = g; return g; };
+  const cm = AC.prototype.createMediaElementSource;
+  const nomeDe = (el) => (el.getAttribute('src') || '').replace(/^.*\//, '');
+  window.__el = {}; window.__g = {}; window.__webaudio = [];
+  AC.prototype.createMediaElementSource = function (el) { el.__ganho = this.__ultimo; window.__webaudio.push(el); return cm.call(this, el); };
+  const pl = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () { const n = nomeDe(this); window.__el[n] = this; if (this.__ganho) window.__g[n] = this.__ganho; return pl.call(this); };
+}
+async function abrir(browser, base, opc) {
+  opc = opc || {};
+  const { ctx } = await contexto(browser, base);
+  await vozDeMentira(ctx);
+  await ctx.addInitScript(espiar);
+  for (const f of (opc.falta || [])) await ctx.route('**/faixas-exemplo/' + f, (r) => r.fulfill({ status: 404, body: 'nao' }));
+  if (opc.partitura) await ctx.route('**/faixas-exemplo/partitura.json', async (r) => {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'faixas-exemplo', 'partitura.json'), 'utf8')); opc.partitura(j);
+    if (opc.atraso) await new Promise((ok) => setTimeout(ok, opc.atraso));
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j) });
+  });
+  if (opc.acervo) await ctx.route('**/historias.json*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(opc.acervo) }));
+  await semear(ctx, { ch_config: Object.assign({ motorVoz: 'nativo', carregarGithub: !!opc.acervo, saudarAntes: false }, opc.cfg || {}), ch_historias: opc.historias || [historia()] });
+  const page = await ctx.newPage();
+  const erros = []; vigiar(page, erros);
+  await page.goto(base + '/index.html');
+  await page.waitForSelector('#tela-inicio', { state: 'attached' });
+  await page.waitForTimeout(700);
+  return { ctx, page, erros };
+}
+async function abrirHistoria(page) {
+  await page.click('nav.tabs button[data-tela=acervo]');
+  await page.click('#lista-acervo .hist[data-id=teste_faixas]');
+  await page.waitForTimeout(900);
+}
+const estado = (page) => page.evaluate(() => {
+  const t = (n) => window.__el[n] ? Math.round(window.__el[n].currentTime * 100) / 100 : null;
+  const g = (n) => window.__g[n] ? Math.round(window.__g[n].gain.value * 100) / 100 : null;
+  const p = (n) => window.__el[n] ? window.__el[n].paused : null;
+  return { tv: t('vozes.mp3'), te: t('efeitos.mp3'), tm: t('infinite-peace.mp3'), pv: p('vozes.mp3'), pe: p('efeitos.mp3'), pm: p('infinite-peace.mp3'),
+    ge: g('efeitos.mp3'), gm: g('infinite-peace.mp3'),
+    agora: Array.from(document.querySelectorAll('#lt-texto .fr.now')).map((e) => e.textContent), play: document.querySelector('#btn-play').textContent,
+    status: document.querySelector('#leitor-status').textContent };
+});
+const esperar = async (page, fn, ms) => { const t0 = Date.now(); let e; while (Date.now() - t0 < (ms || 8000)) { e = await estado(page); if (fn(e)) return e; await page.waitForTimeout(120); } return e; };
+const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('ch_dados', 1); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('historias'); q.onsuccess = () => ok((JSON.parse(q.result || '[]')).find((h) => h.id === 'teste_faixas') || null); }; r.onerror = () => ok(null); }));
+
+(async () => {
+  const { base, browser, fechar } = await iniciar();
+  try {
+    console.log('1. Abrir: texto por falas, quem fala e a capa');
+    let { ctx, page, erros } = await abrir(browser, base);
+    await abrirHistoria(page);
+    conf(await page.evaluate(() => document.body.classList.contains('com-faixas')), 'CA1 a história abre no modo de faixas');
+    const falas = await page.$$eval('#lt-texto .fx-fala', (l) => l.map((e) => e.querySelector('.fx-quem').textContent.trim() + ' | ' + e.querySelector('.fr').textContent.trim()));
+    conf(falas.length === 3 && /^Narrador \| Era uma vez um sino/.test(falas[0]) && /^Lia · sussurrando \| Quem tocou o sino\?/.test(falas[1]), 'CA1 três falas, cada uma com o nome de quem fala (e o jeito)');
+    conf(await page.$eval('#lt-texto .fx-capa img', (i) => /teste\/faixas-exemplo\/capa\.jpg$/.test(i.src) && i.complete && i.naturalWidth > 0), 'CA1 a capa da história aparece no alto do texto');
+    conf((await page.$$eval('#lt-texto .fx-som', (l) => l.map((e) => e.textContent.trim()))).join('|') === '♪ sininho', 'CA1 o efeito aparece no texto, no lugar em que entra');
+    conf(await page.$eval('#btn-baixar-voz', (e) => getComputedStyle(e).display === 'none'), 'CA1 o botão de baixar a voz não aparece (a voz já vem pronta)');
+
+    console.log('2. Tocar: três faixas juntas, texto acompanhando, música abaixa na fala');
+    await page.click('#btn-play');
+    let e = await esperar(page, (x) => x.tv > 1.4 && x.tv < 3.6);
+    conf(e.pv === false && e.pe === false && e.pm === false, 'CA2 vozes, efeitos e música tocam ao mesmo tempo');
+    conf(await page.evaluate(() => window.__webaudio.indexOf(window.__el['vozes.mp3']) < 0), 'CA2 as vozes tocam direto, fora do WebAudio (não param com a tela apagada)');
+    conf(Math.abs(e.tv - e.te) < 0.3, 'CA2 efeitos no mesmo ponto das vozes (' + e.tv + ' s e ' + e.te + ' s)');
+    conf(e.play === '⏸', 'CA2 o botão vira ⏸');
+    conf(e.agora.length === 1 && /Era uma vez um sino/.test(e.agora[0]), 'CA3 a fala do momento fica marcada');
+    conf(e.gm !== null && e.gm < 0.6, 'CA4 a música abaixa enquanto alguém fala (' + e.gm + ')');
+    conf(await page.evaluate(() => { const m = Object.keys(window.__el).filter((k) => !/^(vozes|efeitos|infinite-peace)\.mp3$/.test(k)); return m.every((k) => window.__el[k].paused); }), 'CA6 a música de fundo do app fica calada na história em faixas');
+    e = await esperar(page, (x) => x.tv > 4.5 && x.tv < 4.85);
+    conf(e.agora.length === 0, 'CA3 entre duas falas nada fica marcado');
+    conf(e.gm > 0.85, 'CA4 entre as falas a música volta (' + e.gm + ')');
+    conf(await page.$eval('#lt-texto .fx-som', (el) => el.classList.contains('fx-agora')), 'CA3 o efeito do momento fica marcado');
+    e = await esperar(page, (x) => x.tv > 5.3 && x.tv < 6.8);
+    conf(e.agora.length === 1 && /Quem tocou o sino/.test(e.agora[0]), 'CA3 a marca passa para a fala seguinte');
+
+    console.log('3. Pausar, pular, tocar numa fala');
+    await page.click('#btn-play');
+    e = await esperar(page, (x) => x.pv === true);
+    const parado = e.tv; await page.waitForTimeout(500); e = await estado(page);
+    conf(e.pv && e.pe && e.pm && Math.abs(e.tv - parado) < 0.05 && e.play === '▶', 'CA7 pausar para as três faixas');
+    await page.click('#btn-avancar-fr'); await page.waitForTimeout(300); e = await estado(page);
+    conf(Math.abs(e.tv - 8) < 0.2, 'CA7 ⏭ vai para o começo da próxima fala (' + e.tv + ' s)');
+    await page.click('#btn-voltar-fr'); await page.waitForTimeout(300); e = await estado(page);
+    conf(Math.abs(e.tv - 5) < 0.2, 'CA7 ⏮ volta para a fala anterior (' + e.tv + ' s)');
+    await page.click('#lt-texto .fx-fala:nth-of-type(1) .fr'); await page.waitForTimeout(300); e = await estado(page);
+    conf(Math.abs(e.tv - 1) < 0.2, 'CA7 tocar numa fala leva para ela (' + e.tv + ' s)');
+
+    console.log('4. Fechar no meio e voltar');
+    await page.click('#lt-texto .fx-fala:nth-of-type(3) .fr'); await page.waitForTimeout(200);
+    await page.click('#btn-play'); await esperar(page, (x) => x.tv > 8.6);
+    await page.click('#btn-fechar-leitor'); await page.waitForTimeout(500);
+    e = await estado(page);
+    conf(e.pv && e.pe && e.pm, 'CA9 fechar a história para as três faixas');
+    conf(await page.evaluate(() => !document.body.classList.contains('com-faixas')), 'CA9 fora da história o modo de faixas sai');
+    let g = await guardada(page);
+    conf(g && g.posFrase >= 8 && g.posFrase <= 11 && g.frasesTotal === 12, 'CA9 o ponto em que parou fica guardado (' + (g && g.posFrase) + ' s de ' + (g && g.frasesTotal) + ')');
+    await page.click('#lista-acervo .hist[data-id=teste_faixas]'); await page.waitForTimeout(900);
+    conf(await page.$eval('#barra-retomar', (el) => !el.classList.contains('oculto')) && /você parou em \d+%/.test(await page.textContent('#txt-retomar')), 'CA9 ao abrir de novo, avisa onde parou');
+    await page.click('#btn-play'); e = await esperar(page, (x) => x.tv > 8.5 && x.pv === false);
+    conf(e.tv > 8 && e.tv < 11.5, 'CA9 o play continua de onde parou (' + e.tv + ' s)');
+
+    console.log('5. Fim da história');
+    e = await esperar(page, (x) => /fim da história/.test(x.status), 9000);
+    conf(/fim da história/.test(e.status) && e.play === '▶', 'CA8 no fim: "fim da história" e o botão volta a ▶');
+    e = await estado(page);
+    conf(e.pe && e.pm, 'CA8 no fim, efeitos e música param');
+    g = await guardada(page);
+    conf(g && g.lida === true && g.leituras === 1 && !g.posFrase, 'CA8 a história fica marcada como lida, com uma leitura, e sem ponto de retomada');
+    conf(erros.length === 0, 'sem erro de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''));
+    await ctx.close();
+
+    console.log('6. Ajustes do app: efeitos e música desligados');
+    ({ ctx, page, erros } = await abrir(browser, base, { cfg: { efeitos: false, musica: false } }));
+    await abrirHistoria(page);
+    await page.click('#btn-play'); e = await esperar(page, (x) => x.tv > 1.3);
+    conf(e.ge === 0, 'CA5 "Efeitos durante a leitura" desligado: a faixa de efeitos fica muda');
+    conf(e.gm === 0, 'CA5 "Música de fundo" desligada: a música da história fica muda');
+    conf(e.pv === false, 'CA5 as vozes tocam mesmo assim');
+    await ctx.close();
+    ({ ctx, page, erros } = await abrir(browser, base, { cfg: { volEfeitos: 35, volMusica: 60 } }));
+    await abrirHistoria(page);
+    await page.click('#btn-play'); e = await esperar(page, (x) => x.tv > 4.5 && x.tv < 4.85);
+    conf(e.ge === 1 && e.gm > 0.85 && e.gm <= 1, 'CA5 com os volumes de fábrica, as faixas tocam como foram produzidas (efeitos ' + e.ge + ', música ' + e.gm + ')');
+    await ctx.close();
+
+    console.log('7. Quando as faixas não abrem, vale o leitor comum');
+    for (const [nome, extra] of [['pasta que não existe', { faixas: 'teste/nao-existe/' }], ['partitura de outra história', { id: 'teste_outra' }]]) {
+      const h = historia(extra);
+      ({ ctx, page, erros } = await abrir(browser, base, { historias: [h] }));
+      await page.click('nav.tabs button[data-tela=acervo]');
+      await page.click('#lista-acervo .hist[data-id=' + h.id + ']'); await page.waitForTimeout(1200);
+      conf(await page.evaluate(() => !document.body.classList.contains('com-faixas')) && (await page.$$('#lt-texto .fx-fala')).length === 0 && (await page.$$('#lt-texto .fr')).length >= 3, 'CA10 ' + nome + ': abre no leitor comum, com o texto');
+      await page.click('#btn-play');
+      await page.waitForFunction(() => (window.__falas || []).length >= 1, null, { timeout: 8000 }).catch(() => {});
+      conf(/sino/.test((await page.evaluate(() => (window.__falas || []).join(' ')))), 'CA10 ' + nome + ': lê com a voz do aparelho');
+      conf(erros.length === 0, 'CA10 ' + nome + ': sem erro' + (erros.length ? ': ' + erros.join(' | ') : ''));
+      await ctx.close();
+    }
+
+    console.log('8. História que já está no aparelho ganha as faixas quando o acervo traz');
+    {
+      const semFaixas = historia(); delete semFaixas.faixas;
+      ({ ctx, page, erros } = await abrir(browser, base, { historias: [semFaixas], acervo: [historia({ capa: PASTA + 'capa.jpg' })] }));
+      await page.waitForTimeout(800);
+      const g2 = await guardada(page);
+      conf(g2 && g2.faixas === PASTA && g2.capa === PASTA + 'capa.jpg', 'CA13 a história do aparelho recebe a pasta das faixas e a capa');
+      conf((await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('ch_dados', 1); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('historias'); q.onsuccess = () => ok(JSON.parse(q.result || '[]').filter((h) => h.id === 'teste_faixas').length); }; }))) === 1, 'CA13 sem repetir a história');
+      await ctx.close();
+      const semF = historia(); delete semF.faixas;
+      ({ ctx, page, erros } = await abrir(browser, base, { historias: [historia({ capa: PASTA + 'capa.jpg', posFrase: 5, frasesTotal: 12 })], acervo: [semF] }));
+      await page.waitForTimeout(800);
+      const g3 = await guardada(page);
+      conf(g3 && !g3.faixas && !g3.capa && !g3.posFrase, 'CA14 o acervo retirou as faixas: a história do aparelho volta a ser comum');
+      await ctx.close();
+    }
+
+    console.log('9. Sem internet, depois de ouvida uma vez');
+    {
+      const c3 = await browser.newContext({ serviceWorkers: 'allow' });
+      await c3.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
+      await semear(c3, { ch_config: { motorVoz: 'nativo', carregarGithub: false, saudarAntes: false }, ch_historias: [historia()] });
+      const p3 = await c3.newPage();
+      await p3.goto(base + '/index.html');
+      await p3.evaluate(() => navigator.serviceWorker.ready); await p3.waitForTimeout(1500);
+      await p3.reload(); await p3.waitForTimeout(1200);
+      await abrirHistoria(p3);
+      await p3.click('#btn-play');
+      await p3.waitForFunction(() => /fim da história/.test(document.querySelector('#leitor-status').textContent), null, { timeout: 20000 }).catch(() => {});
+      await p3.click('#btn-fechar-leitor'); await p3.waitForTimeout(600);
+      const gaveta = await p3.evaluate(() => caches.open('dgo-contador-musicas-v1').then((c) => c.keys()).then((k) => k.map((r) => r.url.replace(/^.*\/(teste|musicas)\//, '$1/'))));
+      conf(['vozes.mp3', 'efeitos.mp3', 'partitura.json', 'capa.jpg'].every((a) => gaveta.includes('teste/faixas-exemplo/' + a)), 'CA11 faixas, partitura e capa ficam na gaveta que não se apaga a cada versão');
+      await c3.setOffline(true);
+      await p3.reload(); await p3.waitForTimeout(1200);
+      await abrirHistoria(p3);
+      conf(await p3.evaluate(() => document.body.classList.contains('com-faixas')), 'CA11 sem internet, a história abre no modo de faixas');
+      await p3.click('#btn-play');
+      const tocou = await p3.waitForFunction(() => { const a = Array.from(document.querySelectorAll('#lt-texto .fr.now')); return a.length === 1; }, null, { timeout: 8000 }).then(() => true).catch(() => false);
+      conf(tocou, 'CA11 sem internet, toca e o texto acompanha');
+      await p3.click('#btn-avancar-fr'); await p3.waitForTimeout(700);
+      const t3 = await p3.evaluate(() => { const a = Array.from(document.querySelectorAll('#lt-texto .fr.now')).map((x) => x.textContent).join(''); return a; });
+      conf(/Quem tocou o sino/.test(t3), 'CA11 sem internet, ⏭ pula para a fala seguinte (a gaveta entrega pedaços)');
+      const ped = await p3.evaluate(() => fetch('teste/faixas-exemplo/vozes.mp3', { headers: { Range: 'bytes=100-199' } }).then((r) => r.arrayBuffer().then((b) => ({ st: r.status, cr: r.headers.get('content-range'), n: b.byteLength }))));
+      conf(ped.st === 206 && ped.n === 100 && /^bytes 100-199\/\d+$/.test(ped.cr || ''), 'CA11 a gaveta responde o pedaço pedido (206, ' + ped.n + ' bytes, ' + ped.cr + ')');
+      await c3.close();
+    }
+
+    console.log('10. Casos achados na revisão do código');
+    {
+      // vozes fora do ar: cai no leitor comum; efeitos fora do ar: toca sem eles
+      ({ ctx, page, erros } = await abrir(browser, base, { falta: ['vozes.mp3'] }));
+      await abrirHistoria(page); await page.click('#btn-play'); await page.waitForTimeout(1500);
+      conf(await page.evaluate(() => !document.body.classList.contains('com-faixas') && document.querySelectorAll('#lt-texto .fx-fala').length === 0 && document.querySelectorAll('#lt-texto .fr').length >= 3), 'CA15 a faixa de vozes não toca: a história volta ao leitor comum');
+      await ctx.close();
+      ({ ctx, page, erros } = await abrir(browser, base, { falta: ['efeitos.mp3'] }));
+      await abrirHistoria(page); await page.click('#btn-play');
+      let e = await esperar(page, (x) => x.tv > 1.3);
+      conf(e.tv > 1.3 && e.pv === false && e.agora.length === 1 && erros.length === 0, 'CA15 sem a faixa de efeitos, a história toca assim mesmo');
+      await ctx.close();
+      // partitura com defeito que passa na conferência
+      ({ ctx, page, erros } = await abrir(browser, base, { partitura: (j) => { j.faixas.efeitos.sons = [null]; } }));
+      await abrirHistoria(page);
+      conf(await page.evaluate(() => !document.body.classList.contains('com-faixas') && document.querySelector('#leitor').classList.contains('on') && document.querySelectorAll('#lt-texto .fr').length >= 3), 'CA16 partitura com defeito: abre no leitor comum');
+      conf(erros.length === 0, 'CA16 sem erro de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''));
+      await ctx.close();
+      // a partitura demora e a pessoa vai para outra aba
+      ({ ctx, page, erros } = await abrir(browser, base, { partitura: () => {}, atraso: 1500 }));
+      await page.click('nav.tabs button[data-tela=acervo]');
+      await page.click('#lista-acervo .hist[data-id=teste_faixas]'); await page.waitForTimeout(200);
+      await page.click('nav.tabs button[data-tela=inicio]'); await page.waitForTimeout(2200);
+      conf(await page.evaluate(() => !document.querySelector('#leitor').classList.contains('on')), 'CA17 a partitura chegou depois que a pessoa trocou de aba: a história não abre sozinha');
+      await ctx.close();
+      // tocar numa fala da segunda metade sem dar play não conta leitura
+      ({ ctx, page, erros } = await abrir(browser, base));
+      await abrirHistoria(page);
+      await page.click('#lt-texto .fx-fala:nth-of-type(3) .fr'); await page.waitForTimeout(400);
+      await page.click('#btn-fechar-leitor'); await page.waitForTimeout(400);
+      let g = await guardada(page);
+      conf(g && !g.leituras, 'CA18 tocar numa fala sem ouvir não conta como leitura');
+      await ctx.close();
+      // duração da partitura maior que a faixa de vozes: depois do fim não sobra "parou no meio"
+      ({ ctx, page, erros } = await abrir(browser, base, { partitura: (j) => { j.duracao = 14; } }));
+      await abrirHistoria(page);
+      await page.click('#lt-texto .fx-fala:nth-of-type(3) .fr'); await page.waitForTimeout(200);
+      await page.click('#btn-play');
+      await esperar(page, (x) => /fim da história/.test(x.status), 9000);
+      await page.click('#btn-fechar-leitor'); await page.waitForTimeout(400);
+      g = await guardada(page);
+      conf(g && g.lida === true && !g.posFrase, 'CA19 depois do fim, fechar não guarda ponto de retomada (' + (g && g.posFrase) + ')');
+      await ctx.close();
+    }
+  } finally { await fechar(); }
+  console.log(falhas ? '\n' + falhas + ' falha(s).' : '\nTudo certo.');
+  process.exit(falhas ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

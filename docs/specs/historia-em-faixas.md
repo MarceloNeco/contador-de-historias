@@ -1,0 +1,114 @@
+# Ficha: história em faixas
+
+Origem: quadro de projeto `docs/quadro-de-projeto/` (páginas 0, B, C e 2), pedido do Marcelo em 23/12/2026. O Marcelo
+respondeu a entrevista em 23/12 e disse "pode andar adiante, depois eu ouço": a fatia 1 foi construída antes de ele
+ouvir o piloto; o que ele pedir depois entra no histórico desta ficha.
+
+## Para que serve
+Tocar uma história como uma produção: vozes, efeitos sonoros e música ao mesmo tempo, comandados por uma partitura no
+tempo, com o texto acompanhando e a capa.
+
+## Fatia 1: o app toca uma história em faixas
+Fora desta fatia: capa nos cartões do acervo; "prévia" (história escondida até o Marcelo aprovar); ferramenta de
+produção; partitura desenhada na tela; volume por faixa na tela da história; teto da gaveta de sons no aparelho.
+
+### Regras de negócio
+- RN-1 Uma história do acervo é "em faixas" quando tem o campo `faixas` (a pasta). 🟢 `app.js`, `Leitor.abrirFaixas`.
+- RN-2 A partitura só vale se o `formato` é `partitura/1`, o `id` é o da história, a duração é maior que zero e toda fala
+  tem começo antes do fim e um papel que está na lista de vozes. Senão, a história abre no leitor comum. 🟢 `faixas.js`,
+  `validar`.
+- RN-3 A faixa de vozes manda no tempo e toca direto, fora do WebAudio (para não parar com a tela apagada). A de efeitos se
+  acerta por ela quando sai do passo mais de 0,15 s, no máximo uma vez por segundo. Os três play saem dentro do toque da
+  pessoa. 🟢 `faixas.js`.
+- RN-4 A música abaixa para 45% enquanto alguém fala e volta entre as falas. Pode ser um arquivo da pasta ou da pasta
+  `musicas/` do app, e pode repetir. 🟢 `faixas.js`.
+- RN-5 Os ajustes do app valem: "Efeitos durante a leitura" desligado emudece a faixa de efeitos; "Música de fundo"
+  desligada emudece a música da história; os volumes de fábrica (35 e 60) tocam as faixas como foram produzidas; o
+  máximo é 1,5 vez. As vozes tocam sempre. 🟢 `app.js`, `Leitor.abrirFaixas`.
+- RN-6 Na história em faixas, a música de fundo do app (módulo `Musica`) fica calada. 🟢 `app.js`, `Musica.modoAgora`.
+- RN-7 O texto aparece por falas, com o nome de quem fala (e o jeito, quando há), e os efeitos aparecem no ponto em que
+  entram. A fala e o efeito do momento ficam marcados (se "Destacar a frase sendo lida" estiver ligado). 🟢 `faixas.js`.
+- RN-8 ⏮ e ⏭ vão para a fala anterior e a próxima; tocar numa fala leva para ela. 🟢 `faixas.js`, `passo`.
+- RN-9 Passou da metade, conta uma leitura (uma vez só: quem reabre uma história parada depois da metade não conta de
+  novo). No fim: marca como lida, zera o ponto de retomada, oferece o próximo capítulo e a música do app fica quieta
+  (hora de dormir). 🟢 `app.js`.
+- RN-10 Fechar ou pausar guarda o ponto nos campos de sempre (`posFrase` = segundo em que parou, `frasesTotal` = duração):
+  o "Continuar" do Início, o "parou em X%" e a conta seguem funcionando. Ao abrir de novo, o app avisa onde parou e o
+  play continua dali. Se as faixas não abrirem, o leitor comum começa do início. 🟢 `app.js`, `pontoFaixas`.
+- RN-11 Se a faixa de vozes não tocar (sem internet e fora da gaveta), o app volta ao leitor comum e avisa. Se só os
+  efeitos ou a música faltarem, a história toca sem eles. 🟢 `app.js` e `faixas.js`.
+- RN-12 Todo `.mp3` do site fica guardado inteiro no aparelho depois de tocado (gaveta das músicas) e, estando na gaveta,
+  é entregue em pedaços (206), para dar para pular de fala. Fora da gaveta: a música do app sai tocando enquanto baixa
+  (como sempre foi); a faixa de história vem direto da rede e a cópia é guardada por fora (baixa duas vezes na primeira
+  vez); a partitura e a capa ficam na mesma gaveta, que não se apaga a cada versão
+  (rede primeiro). 🟢 `sw.js`.
+- RN-13 Ao juntar o acervo, a história que já está no aparelho recebe `faixas` e `capa` quando o acervo traz, e perde os
+  dois quando o acervo deixa de trazer (retirada). 🟢 `app.js`, `mesclar`.
+- RN-15 A pasta das faixas só vale se for um caminho do próprio site (sem endereço de fora, sem `..`). 🟢 `app.js`,
+  `pastaDeFaixas`.
+- RN-17 A partitura é esperada por 4 segundos no máximo; se a pessoa abrir outra história, fechar ou trocar de aba nesse
+  meio-tempo, a história não abre sozinha. 🟢 `app.js`, `Leitor.abrir`.
+- RN-18 No menu ⋯ da história em faixas não aparecem "Baixar a voz" nem "Pôr na fila de voz". 🟢 `app.js`.
+- RN-16 "Velocidade" e "Tom" não valem na história em faixas; comando de voz e controles da tela bloqueada valem. 🟢 `app.js`.
+- RN-14 Nada gerado na ElevenLabs entra no app sem a aprovação dela por escrito (política de uso, item 1, 09/10/2026).
+  🔴 depende do Marcelo (pergunta 3 do quadro, página C).
+
+### Critérios de aceite
+
+| # | Dado / Quando / Então | Teste (`teste/faixas.js`) |
+|---|---|---|
+| CA1 | Dado uma história com pasta de faixas válida, quando abro, então vejo as falas com o nome de quem fala, o efeito no lugar em que entra, a capa no alto, e não vejo o botão de baixar a voz | bloco 1 |
+| CA2 | Quando toco no play, então vozes, efeitos e música tocam juntos, com efeitos e vozes a menos de 0,3 s um do outro, e as vozes fora do WebAudio | bloco 2 |
+| CA3 | Enquanto toca, então a fala do momento fica marcada, entre duas falas nada fica marcado, e o efeito do momento fica marcado | bloco 2 |
+| CA4 | Enquanto alguém fala, a música fica abaixo de 60%; entre as falas, volta acima de 85% | bloco 2 |
+| CA5 | Dado "Efeitos durante a leitura" ou "Música de fundo" desligados, então a faixa correspondente fica muda e as vozes tocam; com os volumes de fábrica, efeitos em 1 e música perto de 1 | bloco 6 |
+| CA6 | Na história em faixas, a música de fundo do app fica parada | bloco 2 |
+| CA7 | Pausar para as três faixas; ⏭ vai para a próxima fala; ⏮ volta; tocar numa fala leva para ela | bloco 3 |
+| CA8 | No fim: "fim da história", botão ▶, efeitos e música parados, história lida com uma leitura e sem ponto de retomada | bloco 5 |
+| CA9 | Fechar no meio para tudo, guarda o ponto, e ao abrir de novo o app avisa onde parou e continua dali | bloco 4 |
+| CA10 | Dado uma pasta que não existe, ou a partitura de outra história, então a história abre no leitor comum, lê com a voz do aparelho e não dá erro | bloco 7 |
+| CA11 | Dado que ouvi a história uma vez com internet, quando fico sem internet, então ela abre em faixas, toca e ⏭ pula de fala; faixas, partitura e capa estão na gaveta que não se apaga | bloco 9 |
+| CA12 | História sem pasta de faixas continua igual | `teste/caracterizacao.js` (base sem mudança no leitor) |
+| CA13 | Dado uma história que já está no aparelho sem faixas, quando o acervo traz a mesma história com faixas e capa, então ela recebe os dois campos, sem repetir | bloco 8 |
+| CA14 | Dado uma história em faixas no aparelho, quando o acervo traz a mesma história sem faixas, então ela volta a ser comum | bloco 8 |
+| CA15 | Dado que a faixa de vozes não toca, então a história volta ao leitor comum; dado que só a de efeitos falta, então a história toca sem ela | bloco 10 |
+| CA16 | Dado uma partitura com defeito que passa na conferência, então a história abre no leitor comum, sem erro | bloco 10 |
+| CA17 | Dado que a partitura demora e a pessoa troca de aba, então a história não abre sozinha depois | bloco 10 |
+| CA18 | Tocar numa fala da segunda metade sem ouvir não conta como leitura | bloco 10 |
+| CA19 | Dado uma partitura com duração maior que a faixa de vozes, depois do fim fechar não guarda ponto de retomada | bloco 10 |
+
+### Dados
+`historias.json` (campos `faixas` e `capa`) e `faixas/<id da história>/` (`partitura.json`, `vozes.mp3`, `efeitos.mp3`,
+música, `capa.jpg`): formato na página C do quadro. No aparelho: nenhum campo novo (`posFrase` e `frasesTotal` em segundos).
+
+### Segurança e LGPD
+Sem dado de pessoa: arquivos públicos, personagens inventados (regra do acervo). Nenhuma chave. Os arquivos vêm do
+próprio site (a CSP não muda).
+
+### Definição de pronto (pontos aplicáveis)
+Manual: `ARQUITETURA.md` e esta ficha. AssistONE: não aplicável hoje (o Kids e o Contador não têm AssistONE, decisão de
+16/11/2026). Novidades: linha no `HISTORICO`. Termos, comunicações: não aplicável hoje (nada muda para a pessoa).
+RootifyONE: nenhum interruptor novo. ArchONE: nenhuma chamada nova para fora. EaglePlanONE: épico registrado na passagem.
+Retrocompatibilidade: CA12 e CA13. Segurança e LGPD: acima. Qualidade verificável: `teste/faixas.js`. Registro:
+`PENDENCIAS.md`, passagem no `frentes`.
+
+### Lacunas e perguntas
+As 8 perguntas do quadro (páginas B e C). A sincronia das três faixas no iPhone não foi medida (só no Chromium):
+pendência #58. Sem cobertura de teste: tela apagada, 4G lento no primeiro play, velocidade e tom.
+
+### Revisão independente da fatia (23/12/2026, uma rodada)
+Conversa nova, sem contexto, que não escreveu o código. Veredito: "pode publicar depois de corrigir os itens graves".
+Achou 8 falhas, todas corrigidas antes de publicar: (1, grave em rede lenta) música fora da gaveta esperava o download
+inteiro, 21,8 s a 100 KB/s contra 0,45 s antes: a música do app voltou ao jeito de antes; (2) partitura com defeito
+quebrava a abertura: CA16; (3) a história abria sozinha quando a partitura chegava atrasada: CA17; (4) fechar depois do
+fim regravava o ponto: CA19; (5) tocar numa fala contava leitura: CA18; (6) nenhum teste provava o corte em pedaços:
+entrou no CA11, e o CA15 cobre a falta de vozes e de efeitos; (7) a música do app ficava calada ao passar de um capítulo
+em faixas para um comum; (8) "Baixar a voz" no menu ⋯: RN-18. Conferiu e achou certo: o leitor comum e o PIN seguem como
+antes, a cópia guardada pela versão anterior toca na nova, a pasta de faixas não sai do site, todo texto da partitura é
+escapado. **Não conferido por ninguém:** Safari e iPhone de verdade, gaveta cheia de verdade, e como o GitHub Pages
+responde (o servidor de teste é uma imitação).
+
+### Histórico
+- 23/12/2026, 1.30.0: fatia 1 (tocador, encaixe no leitor, gaveta do `sw.js`, `mesclar` com `faixas` e `capa`). Depois da
+  revisão do quadro (página F): ponto de retomada nos campos de sempre, retirada, partitura e capa na gaveta fixa, vozes
+  fora do WebAudio, próximo capítulo, gaveta em pedaços (o navegador não deixa pular de ponto sem isso).
