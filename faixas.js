@@ -171,6 +171,9 @@
     function fim() {
       if (fechado) return;
       parar(); ultimaFala = -2; marcar(0, -1);
+      // volta ao começo: o próximo play recomeça, e quem perguntar o tempo depois do fim não acha "parou no meio"
+      try { aVozes.currentTime = 0; } catch (e) {}
+      if (aEfeitos) { try { aEfeitos.currentTime = 0; } catch (e) {} }
       avisar({ tipo: 'fim', t: DUR, duracao: DUR });
     }
     function ir(seg) {

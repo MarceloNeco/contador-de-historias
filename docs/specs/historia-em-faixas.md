@@ -37,13 +37,18 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
   play continua dali. Se as faixas não abrirem, o leitor comum começa do início. 🟢 `app.js`, `pontoFaixas`.
 - RN-11 Se a faixa de vozes não tocar (sem internet e fora da gaveta), o app volta ao leitor comum e avisa. Se só os
   efeitos ou a música faltarem, a história toca sem eles. 🟢 `app.js` e `faixas.js`.
-- RN-12 Todo `.mp3` do site fica guardado inteiro no aparelho depois de tocado (gaveta das músicas) e é entregue em
-  pedaços (206), para dar para pular de fala; a partitura e a capa ficam na mesma gaveta, que não se apaga a cada versão
+- RN-12 Todo `.mp3` do site fica guardado inteiro no aparelho depois de tocado (gaveta das músicas) e, estando na gaveta,
+  é entregue em pedaços (206), para dar para pular de fala. Fora da gaveta: a música do app sai tocando enquanto baixa
+  (como sempre foi); a faixa de história vem direto da rede e a cópia é guardada por fora (baixa duas vezes na primeira
+  vez); a partitura e a capa ficam na mesma gaveta, que não se apaga a cada versão
   (rede primeiro). 🟢 `sw.js`.
 - RN-13 Ao juntar o acervo, a história que já está no aparelho recebe `faixas` e `capa` quando o acervo traz, e perde os
   dois quando o acervo deixa de trazer (retirada). 🟢 `app.js`, `mesclar`.
 - RN-15 A pasta das faixas só vale se for um caminho do próprio site (sem endereço de fora, sem `..`). 🟢 `app.js`,
   `pastaDeFaixas`.
+- RN-17 A partitura é esperada por 4 segundos no máximo; se a pessoa abrir outra história, fechar ou trocar de aba nesse
+  meio-tempo, a história não abre sozinha. 🟢 `app.js`, `Leitor.abrir`.
+- RN-18 No menu ⋯ da história em faixas não aparecem "Baixar a voz" nem "Pôr na fila de voz". 🟢 `app.js`.
 - RN-16 "Velocidade" e "Tom" não valem na história em faixas; comando de voz e controles da tela bloqueada valem. 🟢 `app.js`.
 - RN-14 Nada gerado na ElevenLabs entra no app sem a aprovação dela por escrito (política de uso, item 1, 09/10/2026).
   🔴 depende do Marcelo (pergunta 3 do quadro, página C).
@@ -66,6 +71,11 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA12 | História sem pasta de faixas continua igual | `teste/caracterizacao.js` (base sem mudança no leitor) |
 | CA13 | Dado uma história que já está no aparelho sem faixas, quando o acervo traz a mesma história com faixas e capa, então ela recebe os dois campos, sem repetir | bloco 8 |
 | CA14 | Dado uma história em faixas no aparelho, quando o acervo traz a mesma história sem faixas, então ela volta a ser comum | bloco 8 |
+| CA15 | Dado que a faixa de vozes não toca, então a história volta ao leitor comum; dado que só a de efeitos falta, então a história toca sem ela | bloco 10 |
+| CA16 | Dado uma partitura com defeito que passa na conferência, então a história abre no leitor comum, sem erro | bloco 10 |
+| CA17 | Dado que a partitura demora e a pessoa troca de aba, então a história não abre sozinha depois | bloco 10 |
+| CA18 | Tocar numa fala da segunda metade sem ouvir não conta como leitura | bloco 10 |
+| CA19 | Dado uma partitura com duração maior que a faixa de vozes, depois do fim fechar não guarda ponto de retomada | bloco 10 |
 
 ### Dados
 `historias.json` (campos `faixas` e `capa`) e `faixas/<id da história>/` (`partitura.json`, `vozes.mp3`, `efeitos.mp3`,
@@ -85,6 +95,18 @@ Retrocompatibilidade: CA12 e CA13. Segurança e LGPD: acima. Qualidade verificá
 ### Lacunas e perguntas
 As 8 perguntas do quadro (páginas B e C). A sincronia das três faixas no iPhone não foi medida (só no Chromium):
 pendência #58. Sem cobertura de teste: tela apagada, 4G lento no primeiro play, velocidade e tom.
+
+### Revisão independente da fatia (23/12/2026, uma rodada)
+Conversa nova, sem contexto, que não escreveu o código. Veredito: "pode publicar depois de corrigir os itens graves".
+Achou 8 falhas, todas corrigidas antes de publicar: (1, grave em rede lenta) música fora da gaveta esperava o download
+inteiro, 21,8 s a 100 KB/s contra 0,45 s antes: a música do app voltou ao jeito de antes; (2) partitura com defeito
+quebrava a abertura: CA16; (3) a história abria sozinha quando a partitura chegava atrasada: CA17; (4) fechar depois do
+fim regravava o ponto: CA19; (5) tocar numa fala contava leitura: CA18; (6) nenhum teste provava o corte em pedaços:
+entrou no CA11, e o CA15 cobre a falta de vozes e de efeitos; (7) a música do app ficava calada ao passar de um capítulo
+em faixas para um comum; (8) "Baixar a voz" no menu ⋯: RN-18. Conferiu e achou certo: o leitor comum e o PIN seguem como
+antes, a cópia guardada pela versão anterior toca na nova, a pasta de faixas não sai do site, todo texto da partitura é
+escapado. **Não conferido por ninguém:** Safari e iPhone de verdade, gaveta cheia de verdade, e como o GitHub Pages
+responde (o servidor de teste é uma imitação).
 
 ### Histórico
 - 23/12/2026, 1.30.0: fatia 1 (tocador, encaixe no leitor, gaveta do `sw.js`, `mesclar` com `faixas` e `capa`). Depois da

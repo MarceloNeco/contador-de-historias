@@ -85,7 +85,7 @@ _Até a 1.22.0 este código ficava dentro do `index.html`; na 1.23.0 só mudou d
 
 | Fatia | Arquivos | O que usa do resto |
 |---|---|---|
-| História em faixas | `faixas.js`, `teste/faixas.js`, `teste/faixas-exemplo/`; no `app.js`, só o trecho "história em faixas" do `Leitor` e os desvios `if(fx)` em `pausar`, `play`, `playConferindo`, `passo`, `abrir`, `fechar`, `doInicio` | `Musica.modoAgora` (cala a música do app), `mesclar` (recebe e retira `faixas` e `capa`), `sw.js` (gaveta dos `.mp3`, da partitura e da capa), `cfg.efeitos`, `cfg.musica` e os dois volumes |
+| História em faixas | `faixas.js`, `teste/faixas.js`, `teste/faixas-exemplo/`; no `app.js`, só o trecho "história em faixas" do `Leitor` e os desvios `if(fx)` em `pausar`, `play`, `playConferindo`, `passo`, `abrir`, `fechar`, `doInicio`, e duas linhas do menu ⋯ da história | `Musica.modoAgora` (cala a música do app), `mesclar` (recebe e retira `faixas` e `capa`), `sw.js` (gaveta dos `.mp3`, da partitura e da capa), `cfg.efeitos`, `cfg.musica` e os dois volumes |
 
 O resto do app ainda não está dividido em fatias: cada parte ganha a sua linha aqui quando for mexida.
 

@@ -55,8 +55,8 @@ function guardarInteiro(c, href) {
 function cortar(resp, pedaco) {
   var m = /^bytes=(\d*)-(\d*)$/.exec(pedaco || '');
   if (!m || (m[1] === '' && m[2] === '')) return resp;
-  return resp.arrayBuffer().then(function (buf) {
-    var total = buf.byteLength, ini, fim;
+  return resp.blob().then(function (buf) {
+    var total = buf.size, ini, fim;
     if (m[1] === '') { ini = Math.max(0, total - Number(m[2])); fim = total - 1; }
     else { ini = Number(m[1]); fim = m[2] === '' ? total - 1 : Math.min(Number(m[2]), total - 1); }
     if (ini > fim || ini >= total) return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + total } });
@@ -76,15 +76,24 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return; // nao mexe em API externa
 
   /* músicas e faixas das histórias (v36: todo .mp3 do site, não só a pasta musicas/). O <audio> pede pedaços (Range) e o
-     cache só guarda arquivo inteiro: guarda a cópia inteira (200) pela URL e corta dela o pedaço pedido (206). Sem o
-     206 o navegador não deixa pular para outro ponto (e o iPhone pode nem tocar). */
+     cache só guarda arquivo inteiro: guarda a cópia inteira (200) pela URL e, quando ela já está na gaveta, corta dela o
+     pedaço pedido (206). Sem o 206 o navegador não deixa pular para outro ponto. */
   if (/\.mp3$/i.test(url.pathname)) {
     var pedaco = req.headers.get('range');
     e.respondWith(caches.open(CACHE_MUSICAS).then(function (c) {
       return c.match(url.href).then(function (r) {
         if (r) return cortar(r, pedaco);
-        return guardarInteiro(c, url.href).then(function () { return c.match(url.href); })
-          .then(function (r2) { return r2 ? cortar(r2, pedaco) : fetch(req); }, function () { return fetch(req); });   // não deu para guardar: direto da rede
+        /* fora da gaveta. Música do app (pasta musicas/): como sempre foi, sai tocando enquanto baixa e fica guardada
+           (um download só). Faixa de história: precisa pular de ponto já na primeira vez, então o pedido vai direto à
+           rede (o servidor entrega os pedaços) e a cópia inteira é guardada por fora (na primeira vez baixa duas vezes). */
+        if (/\/musicas\/[^/]+\.mp3$/i.test(url.pathname)) {
+          return fetch(new Request(url.href)).then(function (resp) {
+            if (resp.status === 200) { var copia = resp.clone(); c.put(url.href, copia).catch(function () {}); }
+            return resp;
+          });
+        }
+        e.waitUntil(guardarInteiro(c, url.href).catch(function () {}));
+        return fetch(req);
       });
     }));
     return;
