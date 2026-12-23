@@ -1,0 +1,37 @@
+# 3 · Telas (protótipo)
+
+[← Índice](1-indice.md)
+
+## Protótipo principal
+
+- **Piloto para ouvir, "O barulho no quintal"** (23/12/2026, conta Brazino, privado):
+  https://claude.ai/artifact/2B7sD2YzzMbSWtzNMou4Sc
+  Uma cena de 78 segundos: capa, botão de ouvir, a partitura em três raias com agulha, volume por faixa e o texto
+  acompanhando com o nome de quem fala.
+
+## Em validação
+
+| Pedaço | O que estamos validando | Data | Situação |
+|---|---|---|---|
+| Piloto para ouvir | O padrão agrada ao ouvido do Marcelo? (5 vozes, altura da música e dos efeitos, capa) | 23/12/2026 | em validação. O Marcelo disse "pode andar adiante, depois eu ouço" |
+| História em faixas dentro do app | O tocador obedece à partitura dentro da tela de história de hoje (mesmos botões, texto acompanhando, capa no alto)? | 23/12/2026 | construído na fatia 1, sem história pública; em validação |
+
+## Já decidido
+
+- 23/12/2026: capa no estilo livro infantil ilustrado.
+- 23/12/2026: só a conta do Marcelo gera; todos ouvem a história pronta, sem login.
+- 23/12/2026: começar pela central `linkone` e avisar o SonarONE.
+
+## Descartado
+
+Nada ainda.
+
+## O que há no protótipo hoje
+
+| Grupo | Quantas telas |
+|---|---|
+| Ouvir uma história em faixas (piloto) | 1 |
+
+**Diferença combinada entre o piloto e o app.** No app não há três barras de volume por faixa nem a partitura
+desenhada: valem os ajustes que já existem ("Efeitos durante a leitura", "Música de fundo" e os volumes), para a tela de
+história continuar igual à de hoje. Se o Marcelo quiser a partitura desenhada no app, vira fatia nova.

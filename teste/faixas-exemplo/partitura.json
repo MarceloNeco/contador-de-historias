@@ -1,0 +1,20 @@
+{
+  "formato": "partitura/1",
+  "id": "teste_faixas",
+  "titulo": "O sino da noite",
+  "duracao": 12,
+  "vozes": { "narrador": { "nome": "Narrador" }, "menina": { "nome": "Lia" } },
+  "faixas": {
+    "vozes": {
+      "arquivo": "vozes.mp3",
+      "falas": [
+        { "t": 1, "fim": 4, "quem": "narrador", "texto": "Era uma vez um sino que só tocava de noite." },
+        { "t": 5, "fim": 7, "quem": "menina", "texto": "Quem tocou o sino?", "jeito": "sussurrando" },
+        { "t": 8, "fim": 11, "quem": "narrador", "texto": "E, bem devagar, todos dormiram." }
+      ]
+    },
+    "efeitos": { "arquivo": "efeitos.mp3", "sons": [ { "t": 4.2, "fim": 5, "nome": "sininho" } ] },
+    "musica": { "arquivo": "musicas/infinite-peace.mp3", "t": 0, "fim": 12, "repete": true }
+  },
+  "producao": { "fornecedor": "som de teste (tons gerados por ferramenta, sem voz)", "data": "2026-12-23" }
+}
