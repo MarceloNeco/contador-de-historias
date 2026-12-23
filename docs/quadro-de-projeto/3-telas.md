@@ -34,4 +34,4 @@ Nada ainda.
 
 **Diferença combinada entre o piloto e o app.** No app não há três barras de volume por faixa nem a partitura
 desenhada: valem os ajustes que já existem ("Efeitos durante a leitura", "Música de fundo" e os volumes), para a tela de
-história continuar igual à de hoje. Se o Marcelo quiser a partitura desenhada no app, vira fatia nova.
+história continuar igual à de hoje. O que vale e o que não vale dos controles de hoje está na página 0, item 3. Se o Marcelo quiser a partitura desenhada no app, vira fatia nova.

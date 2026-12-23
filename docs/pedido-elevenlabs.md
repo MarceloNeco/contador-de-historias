@@ -16,6 +16,6 @@ Texto sugerido (em inglês, porque a equipe deles responde em inglês):
 > (solverone.com.br/contador-de-historias). I would like to publish pre-generated narration made with ElevenLabs
 > text-to-speech (Voice Library voices) inside this app. Children never use ElevenLabs, never create accounts and never
 > send any data: they only listen to audio files that I generate myself, review before publishing, and host on my site.
-> The stories are original, with invented characters. Your Prohibited Use Policy says products directed at individuals
+> Only original stories with my own invented characters will get this narration. Your Prohibited Use Policy says products directed at individuals
 > under 18 need your written assessment and approval. Could you please assess this use and tell me whether it is
 > approved, and under which conditions? I can share the app, sample audio and any other detail you need. Thank you.

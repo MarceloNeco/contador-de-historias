@@ -739,7 +739,7 @@ const Musica = (function(){
   const vozFalando = ()=> { try{ return !!(Leitor && Leitor.estaTocando()); }catch(e){ return false; } };
   function modoAgora(){
     if(!cfg.musica || dormindo) return '';
-    if(dentroDaHistoria()) return 'historia';
+    if(dentroDaHistoria()) return document.body.classList.contains('com-faixas') ? '' : 'historia';   // a história em faixas traz a música dela
     if(document.hidden) return '';
     return aberturaFeita ? 'navegar' : 'abertura';
   }
@@ -1325,6 +1325,8 @@ const Leitor = (function(){
   // Quando a voz escolhida é a do celular mas a história já tem voz de internet guardada,
   // "marcaUso" aponta para essa voz: toca o que está no aparelho e nunca gera nada novo.
   let marcaUso=null;
+  // história em faixas (v1.30.0): quando a história tem partitura, quem toca é o faixas.js (ContadorFaixas)
+  let fx=null;
   const MOTOR_DA_MARCA = {gemini:'gemini', eleven:'elevenlabs', openai:'openai', solverone:'solverone'};
   const motor = ()=> marcaUso ? (MOTOR_DA_MARCA[marcaUso.split('|')[0]]||'nativo') : cfg.motorVoz;
   const marcaAt = ()=> marcaUso || Guarda.marca();
@@ -1634,13 +1636,16 @@ const Leitor = (function(){
       somarTempo();
       if(hist){ hist.lida = true; hist.posicao = 0; hist.posFrase = 0;
                 hist.ouvidaEm = new Date().toISOString(); salvarHistorias(); marcarCheck(); }
-      const prox = proximoCapitulo(hist);
-      const btn = $('#btn-proximo-cap');
-      if(prox){
-        btn.textContent = '➡️ Próximo: ' + prox.titulo;
-        btn.classList.remove('oculto');
-        btn.onclick = ()=>{ btn.classList.add('oculto'); Leitor.abrir(prox); };
-      }
+      oferecerProximo();
+    }
+  }
+  function oferecerProximo(){
+    const prox = proximoCapitulo(hist);
+    const btn = $('#btn-proximo-cap');
+    if(prox){
+      btn.textContent = '➡️ Próximo: ' + prox.titulo;
+      btn.classList.remove('oculto');
+      btn.onclick = ()=>{ btn.classList.add('oculto'); Leitor.abrir(prox); };
     }
   }
 
@@ -1693,6 +1698,7 @@ const Leitor = (function(){
   }
 
   function pausar(){
+    if(fx){ fx.pausar(); return; }
     tocando=false; esteiraLigada=false; execucaoId++;
     if('speechSynthesis' in window) speechSynthesis.cancel();
     if(audio){ try{ audio.pause(); }catch(e){} }
@@ -1701,6 +1707,7 @@ const Leitor = (function(){
     Musica.atualizar();
   }
   function play(){
+    if(fx){ $('#barra-retomar').classList.add('oculto'); fx.tocar(); return; }
     if(!fila.length) return;
     Som.ligar();
     $('#barra-retomar').classList.add('oculto');
@@ -1710,7 +1717,7 @@ const Leitor = (function(){
   }
   // antes de dar play, avisa se o áudio ainda não está todo baixado
   async function playConferindo(){
-    if(motor()==='nativo' || marcaUso){ play(); return; }
+    if(fx || motor()==='nativo' || marcaUso){ play(); return; }
     const {total, prontos} = await contarNoDisco();
     atualizarBotaoBaixar();
     if(total>0 && prontos>=total){ play(); return; }
@@ -1741,6 +1748,7 @@ const Leitor = (function(){
     if(rodando) setTimeout(play, 140); else status('toque no play para começar');
   }
   function passo(dir){
+    if(fx){ fx.passo(dir); return; }
     let k = pos + dir;
     while(k>=0 && k<fila.length && fila[k].tipo!=='fala') k+=dir;
     if(k<0) k=0; if(k>=fila.length) k=fila.length-1;
@@ -1834,25 +1842,83 @@ const Leitor = (function(){
     await atualizarVozGuardada();
     atualizarBotaoBaixar(); toast('Voz desta história apagada');
   }
+  /* ---------- história em faixas ---------- */
+  const pastaDeFaixas = h => (h && typeof h.faixas==='string' && /^[\w-][\w\-./]*\/$/.test(h.faixas) && h.faixas.indexOf('..')<0 && window.ContadorFaixas) ? h.faixas : '';
+  // o ponto em que a pessoa parou usa os campos de sempre (posFrase / frasesTotal), aqui em segundos: assim o Início,
+  // o Acervo e a conta mostram o andamento sem mudar nada. frasesTotal igual à duração = foi o tocador de faixas que guardou.
+  const pontoFaixas = (h, p) => (h.posFrase>0 && h.frasesTotal===Math.round(p.duracao)) ? h.posFrase : 0;
+  function guardarPontoFaixas(){
+    if(!hist || !fx) return;
+    const t = fx.tempo(), meio = t>1 && t < fx.duracao-1;
+    hist.posFrase = meio ? Math.max(1, Math.round(t)) : 0; hist.frasesTotal = Math.round(fx.duracao); hist.posicao = hist.posFrase;
+    if(meio) hist.ouvidaEm = new Date().toISOString();
+    salvarHistorias();
+  }
+  function montarFaixas(h, partitura){
+    fx = ContadorFaixas.montar({ partitura, pasta: h.faixas, onde: $('#lt-texto'),
+      // os ajustes do app valem: com os volumes de fábrica (35 e 60) as faixas tocam como foram produzidas
+      volumes: ()=>({ efeitos: cfg.efeitos ? (Number(cfg.volEfeitos)||0)/35 : 0, musica: cfg.musica ? (Number(cfg.volMusica)||0)/60 : 0 }),
+      destacar: ()=>!!cfg.destaque,
+      rolar: el=>{ const c=$('#leitor-corpo'), r=el.getBoundingClientRect(), rc=c.getBoundingClientRect();
+        if(r.top < rc.top+70 || r.bottom > rc.bottom-70) c.scrollBy({ top: r.top - rc.top - c.clientHeight*0.34, behavior:'smooth' }); },
+      aoMudar: ev=>{
+        if(!fx || !hist) return;
+        if(ev.tipo==='tempo'){
+          $('#pg-barra').style.width = Math.min(100, ev.t/ev.duracao*100)+'%';
+          if(!contou && ev.t > ev.duracao*0.5){ contou=true; registrarLeitura(); }
+        }else if(ev.tipo==='tocando'){
+          if(!tocando){ tocando=true; iconePlay(true); manterTela(true); inicioLeitura=Date.now(); midia(); midia('playing'); }
+          status(ev.abrindo ? 'abrindo a história…' : 'lendo…');
+        }else if(ev.tipo==='pausado'){
+          tocando=false; iconePlay(false); status('pausado'); manterTela(false); somarTempo(); guardarPontoFaixas(); midia('paused');
+        }else if(ev.tipo==='fim'){
+          tocando=false; iconePlay(false); manterTela(false); $('#pg-barra').style.width='100%';
+          Musica.fimDaHistoria();                     // hora de dormir: a música do app não volta sozinha
+          status('fim da história 💜');
+          if(!contou){ contou=true; registrarLeitura(); }
+          somarTempo();
+          hist.lida = true; hist.posicao = 0; hist.posFrase = 0;
+          hist.ouvidaEm = new Date().toISOString(); salvarHistorias(); marcarCheck(); midia('paused');
+          oferecerProximo();
+        }else if(ev.tipo==='erro'){
+          // a faixa de vozes não tocou (sem internet e fora do aparelho): vale o leitor comum
+          const h2 = hist; tocando=false; manterTela(false);
+          toast(T('Não consegui abrir as faixas desta história. Vou ler com a voz do aparelho.','I could not open the tracks of this story. I will read it with the device voice.'));
+          Leitor.abrir(h2, false, false);
+        }
+      } });
+  }
+  function soltarFaixas(){ if(fx){ const f = fx; fx = null; f.fechar(); } }
+
   function marcarCheck(){
     const b=$('#chk-lida');
     if(b && hist) b.classList.toggle('on', !!hist.lida);
   }
 
   return {
-    abrir(h, jaPediu){
+    // partitura: undefined = ainda não procurou; objeto = história em faixas; false = não deu, vale o leitor comum
+    abrir(h, jaPediu, partitura){
+      if(partitura===undefined && pastaDeFaixas(h)){
+        ContadorFaixas.carregar(h.faixas, h.id).then(p=>p, ()=>false).then(p=>Leitor.abrir(h, jaPediu, p));
+        return;
+      }
       // os nomes das crianças (cumprimento) e as chaves estão no cofre: trancado, pede o PIN uma vez antes de montar a fila
-      if(!jaPediu && Seg.precisaPerguntar()){ Seg.abrir().catch(()=>{}).then(()=>Leitor.abrir(h, true)); return; }
+      // (a história em faixas não usa nem um nem outro)
+      if(!partitura && !jaPediu && Seg.precisaPerguntar()){ Seg.abrir().catch(()=>{}).then(()=>Leitor.abrir(h, true, partitura)); return; }
       if(!$('#leitor').classList.contains('on')) Nav.empurrar('leitor');
+      if(fx){ pausar(); soltarFaixas(); }
       document.body.classList.add('com-leitor');
-      hist=h; contou=false;
-      memoria=new Map(); partes = analisar(h.texto);
+      document.body.classList.toggle('com-faixas', !!partitura);
+      // as faixas não abriram: o leitor comum começa do início (o ponto guardado era em segundos das faixas)
+      if(partitura===false && h.faixas){ h.posFrase = 0; h.posicao = 0; }
+      hist=h; contou = !!partitura && pontoFaixas(h, partitura) > partitura.duracao*0.5;   // parou depois da metade: essa leitura já foi contada
+      memoria=new Map(); partes = partitura ? [] : analisar(h.texto);
       // voz do celular escolhida + voz de internet guardada → usa a guardada (se o ajuste permitir)
       marcaUso = null;
       if(cfg.motorVoz==='nativo' && cfg.usarVozGuardada!==false){
         const tem = vozesCompletas(h); if(tem.length) marcaUso = tem[0];
       }
-      montarFila(); render();
+      if(partitura){ fila=[]; montarFaixas(h, partitura); } else { montarFila(); render(); }
       const caps = h.serie ? (listaSeries().get(h.serie)||[]) : [];
       const iCap = caps.findIndex(c=>c.id===h.id);
       $('#btn-cap-ant').classList.toggle('oculto', !(iCap>0));
@@ -1870,6 +1936,19 @@ const Leitor = (function(){
       $('#leitor').classList.add('on');
       document.body.style.overflow='hidden';
       marcarCheck();
+      if(partitura){
+        const seg = pontoFaixas(h, partitura);
+        pos = 0; iconePlay(false); tocando = false;
+        $('#barra-retomar').classList.toggle('oculto', !(seg>0));
+        if(seg>0){
+          fx.ir(seg);
+          $('#txt-retomar').textContent = '⏸ você parou em ' + Math.round(seg/partitura.duracao*100) + '%';
+          setTimeout(()=>{ const el=$('#lt-texto .fr.now'); if(el) el.scrollIntoView({block:'center'}); }, 120);
+          status('toque no play para continuar');
+        }else{ $('#pg-barra').style.width='0%'; status('toque no play para começar'); }
+        Musica.atualizar();                           // a música do app se cala: a história traz a dela
+        return;
+      }
       atualizarBotaoBaixar();
       // retoma de onde parou (guardado por frase, então vale mesmo se trocar de voz)
       const frase = h.posFrase || 0;
@@ -1893,7 +1972,9 @@ const Leitor = (function(){
       const estava = $('#leitor').classList.contains('on');
       document.body.classList.remove('com-leitor');
       if(estava && semHistorico!==true) Nav.tirar('leitor');
-      pausar(); Som.parar(true); esteiraLigada=false;
+      if(fx){ pausar(); guardarPontoFaixas(); soltarFaixas(); tocando=false; document.body.classList.remove('com-faixas'); Musica.atualizar(); }
+      else pausar();                                 // (o pausar do leitor comum regravaria o ponto pela fila dele, que aqui é vazia)
+      Som.parar(true); esteiraLigada=false;
       if(urlAtual){ URL.revokeObjectURL(urlAtual); urlAtual=null; }
       memoria=new Map(); marcaUso=null;
       $('#leitor').classList.remove('on');
@@ -1901,7 +1982,7 @@ const Leitor = (function(){
       pintarAcervo(); pintarInicio();
     },
     alternar(){ tocando ? pausar() : playConferindo(); },
-    doInicio(){ irPara(0); $('#barra-retomar').classList.add('oculto'); },
+    doInicio(){ if(fx) fx.ir(0); else irPara(0); $('#barra-retomar').classList.add('oculto'); },
     passo, prepararTudo, atualizarBotaoBaixar, cliqueFaixa, apagarVozDaHistoria,
     // trechos da história como o leitor os montaria com esta voz (a fila de voz usa isto)
     trechos(h, m){ return filaDe(analisar(h.texto), m || cfg.motorVoz); },
@@ -3632,20 +3713,27 @@ $('#file-importar').addEventListener('change', e=>{
   };
   fr.readAsText(f);
 });
-function mesclar(lista){
-  let n=0;
+function mesclar(lista, doAcervo){
+  let n=0, ganhou=false;
   (lista||[]).forEach(h=>{
     if(!h || !h.texto) return;
     if(!h.id) h.id=uid();
     const j = historias.find(x=>x.id===h.id || (x.titulo===h.titulo && x.texto===h.texto));
-    if(j){ j.leituras = Math.max(j.leituras||0, h.leituras||0); return; }
+    if(j){
+      j.leituras = Math.max(j.leituras||0, h.leituras||0);
+      if(h.faixas && j.id===h.id && (j.faixas!==h.faixas || (h.capa && j.capa!==h.capa))){ j.faixas = h.faixas; if(h.capa) j.capa = h.capa; ganhou = true; }
+      else if(doAcervo && !h.faixas && j.id===h.id && j.faixas){ delete j.faixas; delete j.capa; j.posFrase = 0; ganhou = true; }   // faixas retiradas do acervo
+      return;
+    }
     historias.push({ id:h.id, titulo:h.titulo||'Sem título', texto:h.texto, idade:h.idade||'6-9',
       tema:h.tema||'', personagens:h.personagens||'', serie:h.serie||'', ordem:h.ordem||0,
       criadaEm:h.criadaEm||new Date().toISOString(),
       origem:h.origem||'manual', leituras:h.leituras||0, favorita:!!h.favorita,
       lida:!!h.lida, posFrase:h.posFrase||0, frasesTotal:h.frasesTotal||0, ouvidaEm:h.ouvidaEm||'' });
+    if(h.faixas){ const nova = historias[historias.length-1]; nova.faixas = h.faixas; if(h.capa) nova.capa = h.capa; }
     n++;
   });
+  if(ganhou && !n) salvarHistorias();
   if(n) historias.sort((a,b)=> (b.criadaEm||'').localeCompare(a.criadaEm||''));
   return n;
 }
@@ -3762,6 +3850,10 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.30.0','23/12/2026', [
+    ['Por dentro: o Contador aprendeu a tocar histórias em faixas, com várias vozes, música e efeitos sonoros ao mesmo tempo, e o texto acompanhando. As primeiras histórias assim chegam depois','Under the hood: the Storyteller learned to play multi-track stories, with several voices, music and sound effects at the same time, and the text following along. The first stories like this come later'],
+    ['A música de fundo passa a ser entregue em pedaços quando vem do aparelho, como faz um servidor','Background music is now served in chunks when it comes from the device, the way a server does']
+  ]],
   ['1.29.1','11/12/2026', [
     ['A voz premium e a IA de histórias da SolverONE passam pela central de IA com o nome novo (LinkONE). Nada muda para quem usa','SolverONE premium voice and story AI now go through the AI hub under its new name (LinkONE). Nothing changes for users']
   ]],
@@ -4092,7 +4184,7 @@ async function carregarDoGithub(){
     if(!r.ok) return;
     const j = await r.json();
     const lista = Array.isArray(j)? j : (j.historias||[]);
-    const n = mesclar(lista);
+    const n = mesclar(lista, true);
     if(n){ salvarHistorias(); pintarTudo(); toast(n+' história(s) do repositório'); }
   }catch(e){}
 }

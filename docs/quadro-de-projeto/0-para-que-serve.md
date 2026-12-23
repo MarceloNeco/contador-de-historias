@@ -16,7 +16,10 @@ Marcelo, que produz as histórias (só a conta dele gera, decisão de 23/12/2026
 **O que precisa fazer.**
 1. Tocar uma história em faixas (vozes, efeitos, música) em sincronia, comandada por uma partitura.
 2. Mostrar o texto acompanhando, marcando quem está falando.
-3. Obedecer aos ajustes que o app já tem: "Efeitos durante a leitura", "Música de fundo" e os volumes.
+3. Obedecer aos ajustes que o app já tem: "Efeitos durante a leitura", "Música de fundo" e os volumes. Continuam valendo
+   os botões da tela de história, o comando de voz, os controles da tela bloqueada e o "Próximo capítulo". **Não valem na
+   história em faixas:** "Velocidade" e "Tom" da voz (a gravação tem o ritmo dela) e o botão de baixar a voz. "Editar o
+   texto" muda só o texto de reserva, não a gravação (pendência: esconder esse item nas histórias em faixas).
 4. Mostrar a capa da história.
 5. Funcionar sem internet depois de ouvida uma vez.
 6. Se as faixas não abrirem, ler a mesma história do jeito de hoje (voz do aparelho).
@@ -27,6 +30,6 @@ Marcelo, que produz as histórias (só a conta dele gera, decisão de 23/12/2026
 - Mexer no volume de cada personagem, trocar a voz de um personagem, legendas em outro idioma.
 - Mudar o leitor de hoje para as histórias sem faixas.
 
-**Fatias, na ordem.** (1) o app toca uma história em faixas; (2) capa nos cartões do acervo; (3) "prévia": história
-nova fica escondida até o Marcelo ouvir e aprovar; (4) ferramenta de produção (texto → falas → partitura → faixas);
+**Fatias, na ordem.** (1) o app toca uma história em faixas; (2) capa nos cartões do acervo; (3) aprovação antes de publicar: a
+história nova fica fora do site (numa página privada) até o Marcelo ouvir e aprovar; (4) ferramenta de produção (texto → falas → partitura → faixas);
 (5) produzir as primeiras histórias do acervo.

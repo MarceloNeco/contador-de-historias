@@ -4,7 +4,8 @@
 
 Quadro do épico "história em faixas" do Contador de Histórias, aberto em 23/12/2026 a pedido do Marcelo. Ele cobre só o
 que muda: o resto do app fica como está (página G). Em que pé está: 2 arquivos de dados novos e 3 campos novos numa
-linha que já existe; 5 perguntas em aberto (página B e página C); revisado por quem não escreveu (página F); o Marcelo
+linha que já existe; 8 perguntas em aberto (páginas B e C); revisado por quem não escreveu em 23/12/2026, com 10
+achados, todos tratados (página F); o Marcelo
 respondeu 4 perguntas em 23/12 e disse "pode andar adiante, depois eu ouço": a fatia 1 (o tocador) foi construída sem
 nenhuma história pública, e o piloto para ouvir continua **em validação** (página 3).
 
@@ -21,7 +22,7 @@ está escondido no código · sai.
 | [D · Escondido no código](D-escondido-no-codigo.md) | o que hoje é lista ou número dentro do código |
 | [E · Ideias de fora](E-ideias-de-fora.md) | o que vale aproveitar de outros produtos |
 | [F · Revisão](F-revisao.md) | quem revisou, o que achou e o que foi corrigido |
-| [G · Consulta: como o app é hoje](G-como-e-hoje.md) | fatos da versão 1.29.1 |
+| [G · Consulta: como o app é hoje](G-como-e-hoje.md) | fatos da versão 1.29.1, antes deste épico |
 | [2 · Fluxo de dados](2-fluxo-de-dados.md) | por onde entra, o que o app faz, onde fica e onde aparece |
 | [3 · Telas (protótipo)](3-telas.md) | o piloto para ouvir e os pedaços em validação |
 

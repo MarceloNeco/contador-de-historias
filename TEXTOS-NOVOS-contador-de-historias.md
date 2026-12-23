@@ -588,3 +588,18 @@ anúncios). Mudou um texto:
 # v1.29.1 — Central de IA com o nome novo
 
 Nenhum texto novo na tela: só a linha da Novidades (PT/EN no `HISTORICO` do `app.js`).
+
+---
+
+# v1.30.0 — História em faixas (tocador)
+
+Nenhuma história pública usa as faixas ainda; os textos abaixo só aparecem quando a primeira entrar.
+
+| Onde | PT | EN |
+|---|---|---|
+| Novidades (`HISTORICO`) | duas linhas, PT e EN | idem |
+| Tela da história, linha de estado, logo depois do play | abrindo a história… | (só PT, como os outros estados da tela: "lendo…", "pausado") |
+| Aviso quando as faixas não tocam | Não consegui abrir as faixas desta história. Vou ler com a voz do aparelho. | I could not open the tracks of this story. I will read it with the device voice. |
+| Texto da história em faixas | nome de quem fala, jeito ("sussurrando") e nome do efeito ("♪ sininho") | vêm da partitura da história, no idioma da história |
+
+Pendência de idioma: os estados da tela de história ("lendo…", "pausado", "abrindo a história…", "fim da história 💜") estão só em português desde antes desta versão.

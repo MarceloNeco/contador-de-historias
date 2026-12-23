@@ -24,14 +24,17 @@ historias.json ──► acervo no aparelho (junta com as da pessoa)
 |---|---|---|---|
 | Acervo e Início | `historias.json` inteiro, uma vez por abertura (como hoje) | nenhum | 1 arquivo (220 KB hoje) |
 | História em faixas | `partitura.json` da pasta daquela história | a pasta da história aberta | 1 arquivo (~15 KB) |
-| História em faixas, ao tocar | `vozes.mp3`, `efeitos.mp3` e a música | só os da história aberta | 3 arquivos; o navegador baixa aos poucos, enquanto toca |
-| História em faixas | `capa.jpg` | só a da história aberta | 1 imagem |
+| História em faixas, ao tocar | `vozes.mp3`, `efeitos.mp3` e a música | só os da história aberta | 3 arquivos, cerca de 5 MB (até 8 MB com música própria), baixados inteiros no primeiro play, também no 4G; da segunda vez em diante vêm do aparelho |
+| História em faixas | `capa.jpg` | só a da história aberta | 1 imagem (~170 KB) |
+| Acervo, na fatia 2 (capa nos cartões) | miniatura da capa | só os cartões visíveis | a definir na fatia 2: miniatura de ~15 KB, nunca a capa cheia |
 
 Nenhuma tela baixa as faixas de outra história. Nada é baixado antes de a pessoa abrir a história.
 
 **Onde fica guardado no aparelho.** A história (texto e campos) fica onde já fica hoje. O ponto em que a pessoa parou
-fica na própria história (`posFaixas`, em segundos, só no aparelho). Os arquivos de som ficam na gaveta de músicas do
-`sw.js` depois de tocados (para ouvir sem internet).
+fica nos campos de sempre (`posFrase` e `frasesTotal`, aqui em segundos; página B). Os arquivos de som, a partitura e a
+capa ficam na gaveta de músicas do `sw.js` depois de abertos (para ouvir sem internet). Essa gaveta **não é apagada
+quando sai versão nova do app** (a gaveta comum é). A partitura e a capa tentam a rede primeiro, para a correção chegar.
+A gaveta entrega o som em pedaços, como um servidor, para dar para pular de fala sem internet.
 
 **Mapa das fatias do código.**
 

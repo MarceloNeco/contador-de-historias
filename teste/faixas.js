@@ -16,12 +16,11 @@ function espiar() {
   const cg = AC.prototype.createGain;
   AC.prototype.createGain = function () { const g = cg.call(this); this.__ultimo = g; return g; };
   const cm = AC.prototype.createMediaElementSource;
-  window.__el = {}; window.__g = {};
-  AC.prototype.createMediaElementSource = function (el) {
-    const nome = (el.getAttribute('src') || '').replace(/^.*\//, '');
-    window.__el[nome] = el; window.__g[nome] = this.__ultimo;
-    return cm.call(this, el);
-  };
+  const nomeDe = (el) => (el.getAttribute('src') || '').replace(/^.*\//, '');
+  window.__el = {}; window.__g = {}; window.__webaudio = [];
+  AC.prototype.createMediaElementSource = function (el) { el.__ganho = this.__ultimo; window.__webaudio.push(el); return cm.call(this, el); };
+  const pl = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () { const n = nomeDe(this); window.__el[n] = this; if (this.__ganho) window.__g[n] = this.__ganho; return pl.call(this); };
 }
 async function abrir(browser, base, opc) {
   opc = opc || {};
@@ -71,6 +70,7 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
     await page.click('#btn-play');
     let e = await esperar(page, (x) => x.tv > 1.4 && x.tv < 3.6);
     conf(e.pv === false && e.pe === false && e.pm === false, 'CA2 vozes, efeitos e música tocam ao mesmo tempo');
+    conf(await page.evaluate(() => window.__webaudio.indexOf(window.__el['vozes.mp3']) < 0), 'CA2 as vozes tocam direto, fora do WebAudio (não param com a tela apagada)');
     conf(Math.abs(e.tv - e.te) < 0.3, 'CA2 efeitos no mesmo ponto das vozes (' + e.tv + ' s e ' + e.te + ' s)');
     conf(e.play === '⏸', 'CA2 o botão vira ⏸');
     conf(e.agora.length === 1 && /Era uma vez um sino/.test(e.agora[0]), 'CA3 a fala do momento fica marcada');
@@ -103,7 +103,7 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
     conf(e.pv && e.pe && e.pm, 'CA9 fechar a história para as três faixas');
     conf(await page.evaluate(() => !document.body.classList.contains('com-faixas')), 'CA9 fora da história o modo de faixas sai');
     let g = await guardada(page);
-    conf(g && g.posFaixas > 8 && g.posFaixas < 11, 'CA9 o ponto em que parou fica guardado (' + (g && g.posFaixas) + ' s)');
+    conf(g && g.posFrase >= 8 && g.posFrase <= 11 && g.frasesTotal === 12, 'CA9 o ponto em que parou fica guardado (' + (g && g.posFrase) + ' s de ' + (g && g.frasesTotal) + ')');
     await page.click('#lista-acervo .hist[data-id=teste_faixas]'); await page.waitForTimeout(900);
     conf(await page.$eval('#barra-retomar', (el) => !el.classList.contains('oculto')) && /você parou em \d+%/.test(await page.textContent('#txt-retomar')), 'CA9 ao abrir de novo, avisa onde parou');
     await page.click('#btn-play'); e = await esperar(page, (x) => x.tv > 8.5 && x.pv === false);
@@ -115,7 +115,7 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
     e = await estado(page);
     conf(e.pe && e.pm, 'CA8 no fim, efeitos e música param');
     g = await guardada(page);
-    conf(g && g.lida === true && g.leituras === 1 && !g.posFaixas, 'CA8 a história fica marcada como lida, com uma leitura, e sem ponto de retomada');
+    conf(g && g.lida === true && g.leituras === 1 && !g.posFrase, 'CA8 a história fica marcada como lida, com uma leitura, e sem ponto de retomada');
     conf(erros.length === 0, 'sem erro de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''));
     await ctx.close();
 
@@ -156,6 +156,12 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       conf(g2 && g2.faixas === PASTA && g2.capa === PASTA + 'capa.jpg', 'CA13 a história do aparelho recebe a pasta das faixas e a capa');
       conf((await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('ch_dados', 1); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('historias'); q.onsuccess = () => ok(JSON.parse(q.result || '[]').filter((h) => h.id === 'teste_faixas').length); }; }))) === 1, 'CA13 sem repetir a história');
       await ctx.close();
+      const semF = historia(); delete semF.faixas;
+      ({ ctx, page, erros } = await abrir(browser, base, { historias: [historia({ capa: PASTA + 'capa.jpg', posFrase: 5, frasesTotal: 12 })], acervo: [semF] }));
+      await page.waitForTimeout(800);
+      const g3 = await guardada(page);
+      conf(g3 && !g3.faixas && !g3.capa && !g3.posFrase, 'CA14 o acervo retirou as faixas: a história do aparelho volta a ser comum');
+      await ctx.close();
     }
 
     console.log('9. Sem internet, depois de ouvida uma vez');
@@ -172,7 +178,7 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       await p3.waitForFunction(() => /fim da história/.test(document.querySelector('#leitor-status').textContent), null, { timeout: 20000 }).catch(() => {});
       await p3.click('#btn-fechar-leitor'); await p3.waitForTimeout(600);
       const gaveta = await p3.evaluate(() => caches.open('dgo-contador-musicas-v1').then((c) => c.keys()).then((k) => k.map((r) => r.url.replace(/^.*\/(teste|musicas)\//, '$1/'))));
-      conf(gaveta.includes('teste/faixas-exemplo/vozes.mp3') && gaveta.includes('teste/faixas-exemplo/efeitos.mp3'), 'CA11 as faixas ouvidas ficam guardadas no aparelho');
+      conf(['vozes.mp3', 'efeitos.mp3', 'partitura.json', 'capa.jpg'].every((a) => gaveta.includes('teste/faixas-exemplo/' + a)), 'CA11 faixas, partitura e capa ficam na gaveta que não se apaga a cada versão');
       await c3.setOffline(true);
       await p3.reload(); await p3.waitForTimeout(1200);
       await abrirHistoria(p3);
@@ -180,6 +186,9 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       await p3.click('#btn-play');
       const tocou = await p3.waitForFunction(() => { const a = Array.from(document.querySelectorAll('#lt-texto .fr.now')); return a.length === 1; }, null, { timeout: 8000 }).then(() => true).catch(() => false);
       conf(tocou, 'CA11 sem internet, toca e o texto acompanha');
+      await p3.click('#btn-avancar-fr'); await p3.waitForTimeout(700);
+      const t3 = await p3.evaluate(() => { const a = Array.from(document.querySelectorAll('#lt-texto .fr.now')).map((x) => x.textContent).join(''); return a; });
+      conf(/Quem tocou o sino/.test(t3), 'CA11 sem internet, ⏭ pula para a fala seguinte (a gaveta entrega pedaços)');
       await c3.close();
     }
   } finally { await fechar(); }
