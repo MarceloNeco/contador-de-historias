@@ -141,3 +141,11 @@ responde (o servidor de teste é uma imitação).
   com a história pausada (CA25). Uma conferência do teste dizia mais do que provava e foi reescrita (CA22, segunda linha).
   Ficou só na leitura do código: história comum com voz da internet (o teste usa a voz do aparelho). Não conferido: a
   tela bloqueada de verdade em Android e iPhone.
+- 24/12/2026, 1.31.0: RN-20 (dois motores de voz, o gratuito é o padrão) e RN-21 (primeira história pública, "O barulho no
+  quintal", vozes abertas), CA27 a CA30. **Revisão independente** (uma rodada, por quem não construiu): "pode publicar".
+  Conferiu a partitura contra o tocador, o acervo, a junção nos aparelhos que já têm histórias, o `sw.js`, os créditos e
+  os volumes por medição. Achados: (1) pela medição, o motor entra muito baixo no começo (28 a 34 s) e pode não ser
+  ouvido em alto-falante de celular na fala "você ouviu isso?"; é a mesma faixa de efeitos que o dono ouviu e aprovou
+  no piloto B, então fica como está e vai para o ouvido dele (pendência 58); (2) dois detalhes dos créditos que tinham
+  caído, repostos; (3) a conferência "a música do app fica calada" não prova nada quando a música do app nem chegou a
+  tocar (fica registrado; o teste da RN-6 de verdade é o bloco 6). Não conferido: como soa; iPhone e Safari.

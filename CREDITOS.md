@@ -36,12 +36,12 @@ Tudo aberto e gratuito. Nada veio da ElevenLabs.
 
 | Peça | O que é | Autor | Licença | Onde |
 |---|---|---|---|---|
-| Vozes | Kokoro-82M, vozes `pf_dora`, `pm_alex`, `pm_santa` (a Lia e o Tito são vozes de adulto com o tom levantado) | hexgrad | Apache 2.0 | huggingface.co/hexgrad/Kokoro-82M |
+| Vozes | Kokoro-82M, vozes `pf_dora`, `pm_alex`, `pm_santa` (a Lia e o Tito são vozes de adulto com o tom levantado) | hexgrad | Apache 2.0 | huggingface.co/hexgrad/Kokoro-82M (arquivos ONNX: onnx-community/Kokoro-82M-v1.0-ONNX) |
 | Tempo das palavras e conferência | Whisper "small", pelo faster-whisper | OpenAI / SYSTRAN | MIT | github.com/SYSTRAN/faster-whisper |
 | Música | "Shining Stars" (a mesma de `musicas/shining-stars.mp3`, no volume da mistura) | ver a lista acima | domínio público (CC0), FreePD | ver acima |
 | Grilos | "Outdoors_Night_CloseCrickets.wav" | MrFossy | Creative Commons 0 | freesound.org/people/MrFossy/sounds/521844/ |
 | Porta | "Gentle Door Close.wav" | monochromerose0 | Creative Commons 0 | freesound.org/people/monochromerose0/sounds/619695/ |
-| Motor | "CarArriveAndStop.wav" (um carro chegando no cascalho e desligando) | jmdh | Creative Commons 0 | freesound.org/people/jmdh/sounds/136536/ |
+| Motor | "CarArriveAndStop.wav" (um carro MG-B chegando no cascalho e desligando; não é caminhonete) | jmdh | Creative Commons 0 | freesound.org/people/jmdh/sounds/136536/ |
 | Passos | "walk_indoor_barefoot.mp3" | dragonmin | Creative Commons 0 | freesound.org/people/dragonmin/sounds/554592/ |
 | Capa | desenho vetorial feito em código (sem IA de imagem) | equipe | do próprio projeto | — |
 
