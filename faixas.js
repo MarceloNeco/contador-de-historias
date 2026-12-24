@@ -9,6 +9,8 @@
  *   ev.t e ev.duracao em segundos.
  * A faixa de vozes manda no tempo; a de efeitos se acerta por ela; a música abaixa enquanto alguém fala.
  * A música nunca entra nem para de uma vez (v1.32.1): entra do zero e sobe, desce antes de parar.
+ * Volume da música (v1.32.2), por `volumes().musicaAuto`: Automático (o padrão) abaixa na fala e nivela a música pelo que
+ * mede dela (cada trilha vem num volume: todas vão para o mesmo); Manual fica no volume pedido, sem abaixar nem nivelar.
  * O volume dos efeitos e da música passa pelo WebAudio (no iPhone o volume do <audio> não muda). As vozes tocam direto,
  * sem WebAudio: com a tela apagada o iPhone pode calar o WebAudio, e a história não pode parar por isso.
  * Nada sai do aparelho. */
@@ -20,6 +22,12 @@
   var RESPIRA = 0.35;  // constante de tempo, em segundos, do abaixar e do subir da música em volta das falas
   var ENTRADA = 2;     // segundos para a música entrar, do zero, no primeiro play
   var SAIDA = 0.8;     // segundos para a música descer antes de parar (pausar, sair, fim)
+  // nivelamento do Automático (v1.32.2): a música é medida antes do ganho e levada ao mesmo nível, seja qual for a trilha
+  var ALVO = 0.0126;   // RMS da música na saída quando ninguém fala (-38 dBFS); na fala vale o ABAIXA em cima disso
+  var FATOR_MIN = 0.5, FATOR_MAX = 2;   // o nivelamento multiplica o ganho por um fator entre estes dois
+  var ALISA = 3;       // segundos da média do que foi medido
+  var ACOMODA = 1;     // constante de tempo, em segundos, com que o fator muda (devagar, sem degrau)
+  var SILENCIO = 0.001;   // abaixo disto a própria música está em silêncio: não conta, o fator fica como estava
   var PASSO = 0.15;    // quanto os efeitos podem sair do passo das vozes, em segundos
   var CORES = 6;
 
@@ -65,7 +73,7 @@
     var falas = p.faixas.vozes.falas, sons = (p.faixas.efeitos && p.faixas.efeitos.sons) || [], mus = p.faixas.musica || null;
     var papeis = Object.keys(p.vozes);
     var avisar = o.aoMudar || function () {};
-    var volumes = o.volumes || function () { return { efeitos: 1, musica: 1 }; };
+    var volumes = o.volumes || function () { return { efeitos: 1, musica: 1, musicaAuto: true }; };
     css();
 
     // ---- texto: capa, falas com o nome de quem fala e os efeitos no ponto em que entram ----
@@ -95,6 +103,7 @@
     var aMusica = mus && mus.arquivo ? novo(mus.arquivo) : null;
     if (aMusica) aMusica.loop = !!mus.repete;
     var ctx = null, gEfeitos = null, gMusica = null, ativo = false, fechado = false, relogio = 0, ultimaFala = -2, acertouEm = 0;
+    var anMusica = null, gNivel = null, amostras = null, soma = 0, peso = 0, fator = 1, mediuEm = 0;   // nivelamento da música
     var entraAte = 0, tSai = 0;   // até quando vale a entrada do primeiro play; relógio da descida da música
     if (aEfeitos) aEfeitos.addEventListener('error', function () { aEfeitos = null; });   // sem efeitos, a história toca assim mesmo
     if (aMusica) aMusica.addEventListener('error', function () { aMusica = null; });
@@ -108,8 +117,31 @@
       try {
         ctx = new AC();
         if (aEfeitos) { gEfeitos = ctx.createGain(); ctx.createMediaElementSource(aEfeitos).connect(gEfeitos); gEfeitos.connect(ctx.destination); }
-        if (aMusica) { gMusica = ctx.createGain(); ctx.createMediaElementSource(aMusica).connect(gMusica); gMusica.connect(ctx.destination); }
-      } catch (e) { ctx = null; gEfeitos = gMusica = null; }
+        // música → analisador (mede antes de qualquer ganho) → fator do nivelamento → ganho da mistura → saída
+        if (aMusica) { gMusica = ctx.createGain(); var fonte = ctx.createMediaElementSource(aMusica);
+          anMusica = ctx.createAnalyser(); anMusica.fftSize = 4096; amostras = new Float32Array(anMusica.fftSize); gNivel = ctx.createGain();
+          fonte.connect(anMusica); anMusica.connect(gNivel); gNivel.connect(gMusica); gMusica.connect(ctx.destination); }
+      } catch (e) { ctx = null; gEfeitos = gMusica = gNivel = anMusica = null; }
+    }
+    // RMS do que a música tocou na última janela do analisador (0 = parada, sem medida ou só zeros)
+    function medirMusica() {
+      if (!anMusica || !anMusica.getFloatTimeDomainData || !aMusica || aMusica.paused) return 0;
+      anMusica.getFloatTimeDomainData(amostras);
+      for (var q = 0, i = 0; i < amostras.length; i++) q += amostras[i] * amostras[i];
+      return Math.sqrt(q / amostras.length);
+    }
+    // Automático: mede, alisa em uns 3 s e leva a música ao ALVO, devagar. Sem medida (sem WebAudio, áudio de outro
+    // endereço sem permissão: só zeros) o fator fica 1. Manual: sem nivelamento.
+    function nivelar(auto) {
+      if (!gNivel) return;
+      var agora = ctx.currentTime, dt = Math.min(0.5, agora - mediuEm), rms = auto ? medirMusica() : 0;
+      mediuEm = agora;
+      if (rms >= SILENCIO) {
+        var k = 1 - Math.exp(-dt / ALISA);
+        soma += (rms * rms - soma) * k; peso += (1 - peso) * k;   // média que já vale desde as primeiras medidas
+        if (peso > 0) fator = Math.max(FATOR_MIN, Math.min(FATOR_MAX, ALVO / (Math.sqrt(soma / peso) * NIVEL_MUSICA)));
+      }
+      gNivel.gain.setTargetAtTime(auto ? fator : 1, agora, ACOMODA);
     }
     // tc: constante de tempo da mudança, em segundos (0 = na hora)
     function ganho(g, a, v, tc) {
@@ -145,13 +177,14 @@
     }
     // a cada instante: volumes, música abaixando na fala, efeitos no passo, texto marcado
     function pulso() {
-      var seg = t(), i = falaEm(seg), vol = volumes() || {};
+      var seg = t(), i = falaEm(seg), vol = volumes() || {}, auto = vol.musicaAuto !== false;
       if (aEfeitos && ativo && Math.abs(aEfeitos.currentTime - seg) > PASSO && Date.now() - acertouEm > 1000) { acertouEm = Date.now(); try { aEfeitos.currentTime = seg; } catch (e) {} }
       ganho(gEfeitos, aEfeitos, Number(vol.efeitos) || 0, 0);
       var perto = falas.some(function (f) { return seg >= f.t - 0.1 && seg < f.fim + 0.1; });
       acertarMusica(ativo);
-      // na entrada do primeiro play sobe mais devagar; para abaixar na fala, sempre no passo de sempre
-      if (!tSai) ganho(gMusica, aMusica, (Number(vol.musica) || 0) * NIVEL_MUSICA * (perto ? ABAIXA : 1), (!perto && Date.now() < entraAte) ? ENTRADA / 3 : RESPIRA);
+      // na entrada do primeiro play sobe mais devagar; para abaixar na fala, sempre no passo de sempre (no Manual não abaixa)
+      if (!tSai) ganho(gMusica, aMusica, (Number(vol.musica) || 0) * NIVEL_MUSICA * (auto && perto ? ABAIXA : 1), (!perto && Date.now() < entraAte) ? ENTRADA / 3 : RESPIRA);
+      nivelar(auto);
       marcar(seg, i);
       avisar({ tipo: 'tempo', t: seg, duracao: DUR });
     }
