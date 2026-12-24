@@ -54,6 +54,9 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
   do app), a **posição** na história, e aceita **pular para um ponto**. Ao sair da história em faixas, a tela bloqueada não guarda
   nada dela. A história comum fica como sempre (ícone do app quando toca um áudio; sem posição e sem pular). 🟢 `app.js`, `midia` (1.30.2, pedido do dono em 24/12/2026).
 - RN-14 Nada gerado na ElevenLabs entra no app sem a aprovação dela por escrito (política de uso, item 1, 09/10/2026).
+- RN-20 **Dois motores de voz na produção** (dono, 24/12/2026: "quero os dois, vai que eu fico sem crédito"): vozes
+  abertas (receita em `docs/piloto-faixas/`) e ElevenLabs. O de vozes abertas vale já; o da ElevenLabs depende da RN-14.
+  O crédito só é gasto ao produzir a história; depois de pronta, ela toca sem gastar nada. 🔴 a construir na fatia 4.
   🔴 depende do Marcelo (pergunta 3 do quadro, página C).
 
 ### Critérios de aceite
