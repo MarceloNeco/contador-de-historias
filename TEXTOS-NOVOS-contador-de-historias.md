@@ -609,6 +609,7 @@ Pendência de idioma: os estados da tela de história ("lendo…", "pausado", "a
 | Onde | PT | EN |
 |---|---|---|
 | Novidades (`HISTORICO`) | três linhas, PT e EN | idem |
+| Aviso quando o link de entrada não pôde ser conferido | Não deu para conferir este link de entrada. Abra o link de novo, com internet. | Could not check this sign-in link. Open the link again, with internet. |
 
-Nenhum texto novo de tela: a pergunta "Conectar uma conta? Foi você que pediu?" já existia e só passa a aparecer em mais
+Fora esse aviso, nenhum texto novo de tela: a pergunta "Conectar uma conta? Foi você que pediu?" já existia e só passa a aparecer em mais
 casos. Os textos da janela do cofre vêm do master (`cofre.js` 1.6.1).

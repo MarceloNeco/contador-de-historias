@@ -4697,11 +4697,19 @@ var Plataforma = (function(){   // var: outros trechos perguntam typeof Platafor
     if(p.get('error_description')){ setTimeout(()=>toast(T('Não deu para entrar: ','Could not sign in: ')+p.get('error_description'), 5000), 800); return; }
     const tok = { access_token:p.get('access_token'), refresh_token:p.get('refresh_token'), expires_in:p.get('expires_in') }, tipo = p.get('type') || 'login';
     let pedido = null; try{ pedido = JSON.parse(localStorage.getItem(K_PEDIDO)||'null'); localStorage.removeItem(K_PEDIDO); }catch(e){}
-    const doLink = String(dadosToken(tok.access_token).email||'').trim().toLowerCase();
-    if(pedido && pedido.email && String(pedido.email).trim().toLowerCase()===doLink && Date.now()-pedido.quando < 36e5){ entrarComRetorno(tok, tipo); return 'login'; }
+    conferirRetorno(tok, tipo, pedido);
+    return 'confirmar';   // nada entra antes de o servidor dizer de quem é o link
+  }
+  // de quem é o link? Vale o que o SERVIDOR responde, nunca o e-mail escrito dentro do link (qualquer um escreve o que quiser lá).
+  // Entra sozinho só se este aparelho pediu um link para esse mesmo e-mail há menos de 1 hora; nos outros casos, pergunta antes.
+  async function conferirRetorno(tok, tipo, pedido){
+    let email = '';
+    try{ email = String((await auth('user', null, 'GET', tok.access_token)).email||'').trim().toLowerCase(); }catch(e){}
+    if(!email){ toast(T('Não deu para conferir este link de entrada. Abra o link de novo, com internet.','Could not check this sign-in link. Open the link again, with internet.'), 6000); return; }
+    const idade = pedido ? Date.now()-pedido.quando : -1;
+    if(pedido && pedido.email && String(pedido.email).trim().toLowerCase()===email && idade>=0 && idade<36e5){ entrarComRetorno(tok, tipo); aoAbrir('login'); return; }
     // link que este aparelho não pediu para este e-mail na última hora (pode ser alguém tentando conectar a conta DELE aqui): pergunta antes
     setTimeout(()=>{
-      const email = dadosToken(tok.access_token).email || '?';
       modal(`<h3>✨ ${T('Conectar uma conta?','Connect an account?')}</h3>
         <p class="hint">${T('Este link quer conectar a conta SolverONE','This link wants to connect the SolverONE account')} <b>${esc(email)}</b> ${T('neste aparelho (vale para todos os apps da SolverONE). Foi você que pediu?','on this device (it applies to every SolverONE app). Did you request it?')}</p>
         <div style="height:12px"></div><button class="btn pri" id="sv-ret-sim">${T('Sim, sou eu','Yes, it\'s me')}</button>
@@ -4709,7 +4717,6 @@ var Plataforma = (function(){   // var: outros trechos perguntam typeof Platafor
       $('#sv-ret-sim').onclick = ()=>{ fecharModal(); entrarComRetorno(tok, tipo); aoAbrir('login'); };
       $('#sv-ret-nao').onclick = ()=>{ fecharModal(); toast(T('Tudo bem: nenhuma conta foi conectada.','OK: no account was connected.'), 3500); };
     }, 700);
-    return 'confirmar';
   }
   function entrarComRetorno(tok, tipo){
     guardarTokens(tok); mudou();
@@ -4959,8 +4966,7 @@ var Plataforma = (function(){   // var: outros trechos perguntam typeof Platafor
     window.addEventListener('storage', e=>{ if(e.key===K_SESSAO || e.key===null){ const antes = sessao && sessao.email; sessao = lerSessao(); if((sessao && sessao.email)!==antes) mudou(); } });
     pintar();
     atualizar();
-    if(retorno==='login') aoAbrir('login');
-    else if(retorno!=='confirmar' && sessao) aoAbrir('refresh');
+    if(retorno!=='confirmar' && sessao) aoAbrir('refresh');
     setTimeout(retomarAcessos, 3000);
   }
   // resumo da conta para o topo e o menu do 👤 (identidade conectada)

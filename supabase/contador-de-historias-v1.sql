@@ -488,6 +488,7 @@ language sql stable security definer set search_path = '' as $$
    where (p_desde is null or p.atualizado_em > p_desde)
      and (p.tipo = 'oficial' or public.conta_posso('comunidade'))
      and (p_desde is not null or p.estado = 'publicada')          -- primeira vez: só o que está publicado
+     and (p.estado = 'publicada' or p.publicada_em is not null)   -- o que nunca foi publicado (em revisão, recusado) nem aparece
    order by p.atualizado_em
    limit LEAST(GREATEST(coalesce(p_limite, 500), 1), 1000);
 $$;
