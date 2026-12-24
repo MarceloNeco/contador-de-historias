@@ -733,27 +733,38 @@ const novaAba = async (ctx, base) => { const p = await ctx.newPage(); vigiar(p, 
       await page.fill('#solver-cofre input[type=password]', PIN); await page.click('#solver-cofre button[type=submit]');
       conferir(await esperarPainel('Digital ligada') && await page.evaluate(() => SolverCofre.digitalAtiva() && !document.querySelector('#solver-cofre')), 'depois do PIN a digital é pedida, liga e o painel diz "Digital ligada" (sem repetir a pergunta)');
       conferir(!(await cofreCru(page)).includes(FALSO.geminiKey) && !(await cofreCru(page)).includes(PIN), 'o cofre continua sem chave nem PIN em claro com a digital ligada');
-      // 4) recarregar: a janela já tenta a digital sozinha
-      await recarregar();
-      await page.waitForFunction(() => window.SolverCofre && SolverCofre.aberto() && !document.querySelector('#solver-cofre'), null, { timeout: 8000 })
-        .then(() => true, () => false).then((ok) => conferir(ok, 'com a digital ligada, ao recarregar a janela tenta a digital sozinha e o cofre abre sem tocar em nada'));
-      await page.waitForTimeout(400);
-      conferir((await page.locator('#btn-cofre').textContent()).includes('🔓'), 'o indicador do cabeçalho vira 🔓');
-      // 5) digital que não passou: botão focado, PIN embaixo, nenhum nome antes de abrir
-      await verificado(false);
+      // 4) recarregar (cofre 1.5.0+): a janela aparece primeiro e NADA dispara sozinho; o leitor só abre no toque
       await recarregar(); await j.waitFor({ state: 'visible', timeout: 5000 });
       await page.waitForFunction(() => { const b = document.querySelector('#solver-cofre [data-sc=digital]'); return b && !b.disabled; }, null, { timeout: 8000 });
-      const lay = await page.evaluate(() => { const b = document.querySelector('#solver-cofre [data-sc=digital]'), inp = document.querySelector('#solver-cofre input[type=password]');
-        return { foco: document.activeElement === b, focoPin: document.activeElement === inp, abaixo: inp.getBoundingClientRect().top > b.getBoundingClientRect().bottom, txt: document.querySelector('#solver-cofre').textContent, topo: document.body.innerText.slice(0, 600) }; });
-      conferir(lay.foco && !lay.focoPin && lay.abaixo && /ou digite o PIN/.test(lay.txt), 'digital não aceita sozinha: o botão grande fica focado, o PIN fica embaixo ("ou digite o PIN") e o teclado não abre');
+      await page.waitForTimeout(1500);
+      let lay = await page.evaluate(() => { const b = document.querySelector('#solver-cofre [data-sc=digital]');
+        return { foco: document.activeElement === b, campoPin: !!document.querySelector('#solver-cofre input[type=password]'), aberto: SolverCofre.aberto(),
+          botoes: Array.from(document.querySelectorAll('#solver-cofre [data-sc]')).map((x) => x.dataset.sc).join(','), topo: document.querySelector('header').textContent }; });
+      conferir(!lay.aberto && lay.foco && !lay.campoPin, 'com a digital ligada, ao recarregar a janela aparece primeiro: nada dispara sozinho, o botão da digital vem focado e o teclado não abre');
+      conferir(lay.botoes === 'digital,pin,agora-nao', 'a janela oferece "Abrir com a digital", "Digitar o PIN" e "Agora não" (' + lay.botoes + ')');
       conferir(!lay.topo.includes(FALSO.publicoNomes.split(' ')[0]), 'antes de abrir (digital ou PIN) nenhum nome aparece');
-      await verificado(true);
       await page.click('#solver-cofre [data-sc=digital]');
       await j.waitFor({ state: 'hidden', timeout: 8000 }); await page.waitForTimeout(400);
       conferir(await page.evaluate(() => SolverCofre.aberto()), 'tocar no botão da digital abre o cofre');
-      // 6) "Mostrar a chave" também usa a mesma janela (digital sozinha)
+      conferir((await page.locator('#btn-cofre').textContent()).includes('🔓'), 'o indicador do cabeçalho vira 🔓');
+      // 5) digital que não passou: a janela fica, avisa, e "Digitar o PIN" mostra o campo
+      await verificado(false);
+      await recarregar(); await j.waitFor({ state: 'visible', timeout: 5000 });
+      await page.waitForFunction(() => { const b = document.querySelector('#solver-cofre [data-sc=digital]'); return b && !b.disabled; }, null, { timeout: 8000 });
+      await page.click('#solver-cofre [data-sc=digital]');
+      await page.waitForFunction(() => { const b = document.querySelector('#solver-cofre [data-sc=digital]'); return b && !b.disabled && /\S/.test((document.querySelector('#solver-cofre .sc-erro, #solver-cofre [role=alert]') || {}).textContent || ''); }, null, { timeout: 8000 })
+        .then(() => true, () => false).then((ok) => conferir(ok, 'digital não aceita: a janela continua, avisa e o botão volta a ficar disponível'));
+      conferir(!(await page.evaluate(() => SolverCofre.aberto())), 'digital não aceita: o cofre continua trancado');
+      await page.click('#solver-cofre [data-sc=pin]');
+      await page.waitForSelector('#solver-cofre input[type=password]', { timeout: 5000 }).then(() => true, () => false).then((ok) => conferir(ok, '"Digitar o PIN" mostra o campo do PIN'));
+      await page.fill('#solver-cofre input[type=password]', PIN); await page.click('#solver-cofre button[type=submit]');
+      await j.waitFor({ state: 'hidden', timeout: 8000 }); await page.waitForTimeout(400);
+      conferir(await page.evaluate(() => SolverCofre.aberto()), 'o PIN abre o cofre quando a digital não passa');
+      await verificado(true);
+      // 6) "Mostrar a chave" usa a mesma janela: com a digital ligada, só abre depois do toque
       await irConfig(page);
       await page.click('#cfg-txt-gemini [data-mostrar=geminiKey]');
+      await page.waitForSelector('#solver-cofre [data-sc=digital]:not([disabled])', { timeout: 4000 }).then(() => page.click('#solver-cofre [data-sc=digital]'), () => {});
       await page.waitForFunction(() => { const e = document.querySelector('#in-gemini-key'); return e && e.type === 'text' && e.value.length > 0; }, null, { timeout: 8000 })
         .then(() => true, () => false).then((ok) => conferir(ok, '"Mostrar a chave" abre pela digital (mesma janela) e mostra a chave'));
       // 7) tirar a digital pelo painel
@@ -767,7 +778,7 @@ const novaAba = async (ctx, base) => { const p = await ctx.newPage(); vigiar(p, 
 
     // as 3 mensagens da CSP que o próprio teste 13 provoca de propósito (script de dentro da página e origem fora da lista) não contam;
     // violações de verdade da CSP já foram conferidas ali (zero, antes das provocações)
-    const reais = erros.filter((e) => !/exemplo-nao-liberado|Refused to execute inline script/.test(e));
+    const reais = erros.filter((e) => !/exemplo-nao-liberado|Refused to execute inline script|Executing inline script violates/.test(e));
     conferir(reais.length === 0, 'nenhuma tela com erro (pageerror/console): ' + (reais.slice(0, 3).join(' | ') || 'zero'));
   } finally { await fechar(); }
   if (falhas.length) { console.log('\nFALHAS (' + falhas.length + '):\n - ' + falhas.join('\n - ')); process.exit(1); }

@@ -247,7 +247,7 @@ async function main() {
       const { ctx, page } = await abrir(browser, base);
       await page.waitForTimeout(800);
       conferir((await page.locator('#solver-cofre').count()) === 0, 'sem chave nem nome guardado, o app não pede PIN');
-      conferir(await page.evaluate(() => !!(window.SolverCofre && SolverCofre.versao) && SolverCofre.versao === '1.4.0'), 'o cofre é o comum 1.4.0');
+      conferir(await page.evaluate(() => !!(window.SolverCofre && SolverCofre.versao) && SolverCofre.versao === '1.6.1'), 'o cofre é o comum 1.6.1');
       await ctx.close();
     }
   } finally { await fechar(); }
