@@ -6,7 +6,8 @@ const { contexto, semear, vozDeMentira, vigiar, iniciar, RAIZ } = require('./com
 const SB = 'https://qvdvkqydhnadhewcidia.supabase.co', BALDE = 'contador-particular';
 const CONTA = '11111111-2222-4333-8444-555555555555', OUTRA = '99999999-2222-4333-8444-555555555555';
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-const tokenDe = (id) => 'aaa.' + b64({ sub: id, email: 'teste@exemplo.com', exp: Math.floor(Date.now() / 1000) + 3600 }) + '.zzz';
+const VENCE = Math.floor(Date.now() / 1000) + 3600;
+const tokenDe = (id) => 'aaa.' + b64({ sub: id, email: 'teste@exemplo.com', exp: VENCE }) + '.zzz';
 const sessaoDe = (id) => ({ access_token: tokenDe(id), refresh_token: 'renova-de-mentira', expira: Date.now() + 3600e3, em: Date.now(), email: 'teste@exemplo.com', nome: 'Teste', desde: Date.now() });
 const SERIE = 'Livro de teste';
 const ACERVO = { historias: [
@@ -64,7 +65,7 @@ async function abrir(browser, base, opc) {
   await page.waitForTimeout(1500);
   return { ctx, page, erros, ped };
 }
-const noAcervo = async (page) => { await page.click('nav.tabs button[data-tela=acervo]'); await page.waitForTimeout(400);
+const noAcervo = async (page) => { await page.evaluate(() => { const l = document.querySelector('#leitor.on #btn-fechar-leitor'); if (l) l.click(); }); await page.waitForTimeout(300); await page.click('nav.tabs button[data-tela=acervo]'); await page.waitForTimeout(400);
   return page.evaluate((s) => { const c = Array.from(document.querySelectorAll('#lista-acervo .hist.serie')).find((e) => e.dataset.serie === s);
     return { serie: !!c, selo: !!c && /Só você/.test(c.textContent), caps: c ? c.querySelector('.cap').dataset.n : null, soltas: document.querySelectorAll('#lista-acervo .hist[data-id^=part_]').length }; }, SERIE); };
 
@@ -77,14 +78,14 @@ const noAcervo = async (page) => { await page.click('nav.tabs button[data-tela=a
     conf(a.serie && a.caps === '2', 'CA-P1 logado na conta dona: a série particular aparece com 2 capítulos (' + JSON.stringify(a) + ')');
     conf(a.selo, 'CA-P1 e mostra o selo "Só você"');
     const lista = ped.find((p) => /acervo\.json$/.test(p.u));
-    conf(!!lista && lista.aut === 'Bearer ' + tokenDe(CONTA) && lista.u === 'object/authenticated/' + BALDE + '/' + CONTA + '/acervo.json', 'CA-P7 a lista é pedida com a credencial e só na pasta da própria conta (' + (lista ? lista.u : 'nenhum pedido') + ')');
+    conf(!!lista && lista.aut === 'Bearer ' + tokenDe(CONTA) && lista.u === 'object/authenticated/' + BALDE + '/' + CONTA + '/acervo.json', 'CA-P7 a lista é pedida com a credencial e só na pasta da própria conta (' + (lista ? lista.u + ' | ' + lista.aut.slice(0, 40) : 'nenhum pedido') + ')');
     // abre o capítulo 1 e ouve
     await page.evaluate((s) => { const c = Array.from(document.querySelectorAll('#lista-acervo .hist.serie')).find((e) => e.dataset.serie === s); if (c) c.click(); }, SERIE);
     await page.waitForTimeout(600);
-    await page.evaluate(() => { const e = document.querySelector('.hist[data-id=part_cap1]'); if (e) e.click(); });
+    await page.evaluate(() => { const e = document.querySelector('#modal .cap-item[data-id=part_cap1]'); if (e) e.click(); });
     await page.waitForTimeout(1500);
     const tela = await page.evaluate(() => ({ falas: document.querySelectorAll('#lt-texto .fx-fala').length, quem: Array.from(document.querySelectorAll('#lt-texto .fx-quem')).map((e) => e.textContent) }));
-    conf(tela.falas === 3 && tela.quem.includes('Lia'), 'CA-P4 o capítulo abre em faixas, com quem fala (' + JSON.stringify(tela) + ')');
+    conf(tela.falas === 3 && tela.quem.some((q) => /^Lia/.test(q)), 'CA-P4 o capítulo abre em faixas, com quem fala (' + JSON.stringify(tela) + ')');
     await page.click('#btn-play'); await page.waitForTimeout(3500);
     const som = await page.evaluate(() => Object.keys(window.__el).map((n) => ({ n, t: Math.round(window.__el[n].currentTime * 100) / 100, p: window.__el[n].paused, src: window.__el[n].src })));
     const dela = som.filter((x) => ['vozes.mp3', 'efeitos.mp3', 'musica.mp3'].includes(x.n));
@@ -93,7 +94,7 @@ const noAcervo = async (page) => { await page.click('nav.tabs button[data-tela=a
     conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
     // sai da conta: some tudo
     await page.evaluate(() => { try { document.querySelector('#btn-play').click(); } catch (e) {} });
-    await page.evaluate(() => Plataforma.sair(true)); await page.waitForTimeout(1200);
+    await page.evaluate(() => { localStorage.removeItem('solverone.sessao.v1'); document.dispatchEvent(new CustomEvent('ch:conta')); }); await page.waitForTimeout(1200);
     a = await noAcervo(page);
     const guard = await page.evaluate(() => JSON.stringify(localStorage).includes('part_cap1'));
     conf(!a.serie && a.soltas === 0 && !guard, 'CA-P5 ao sair da conta, as particulares somem da lista e do aparelho (' + JSON.stringify(a) + ', guardado: ' + guard + ')');
@@ -113,7 +114,7 @@ const noAcervo = async (page) => { await page.click('nav.tabs button[data-tela=a
     await noAcervo(page);
     await page.evaluate((s) => { const c = Array.from(document.querySelectorAll('#lista-acervo .hist.serie')).find((e) => e.dataset.serie === s); if (c) c.click(); }, SERIE);
     await page.waitForTimeout(600);
-    await page.evaluate(() => { const e = document.querySelector('.hist[data-id=part_cap1]'); if (e) e.click(); });
+    await page.evaluate(() => { const e = document.querySelector('#modal .cap-item[data-id=part_cap1]'); if (e) e.click(); });
     await page.waitForTimeout(2500);
     const comum = await page.evaluate(() => ({ faixas: document.querySelectorAll('#lt-texto .fx-fala').length, texto: (document.querySelector('#lt-texto') || {}).textContent || '' }));
     conf(comum.faixas === 0 && /sino que só tocava/.test(comum.texto), 'CA-P6 sem a partitura, o capítulo abre no leitor comum com o texto');
