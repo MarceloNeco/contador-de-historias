@@ -57,6 +57,11 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 - RN-20 **Dois motores de voz na produção** (dono, 24/12/2026: "quero os dois, vai que eu fico sem crédito"): vozes
   abertas (receita em `docs/piloto-faixas/`) e ElevenLabs. O de vozes abertas vale já; o da ElevenLabs depende da RN-14.
   O crédito só é gasto ao produzir a história; depois de pronta, ela toca sem gastar nada. 🔴 a construir na fatia 4.
+  **O padrão é o gratuito** (dono, 24/12/2026: "começa pela versão gratuita como default").
+- RN-21 **Primeira história pública em faixas: "O barulho no quintal", com vozes abertas** (dono, 24/12/2026, depois de
+  ouvir os dois pilotos). Pasta `faixas/h_barulho_no_quintal/`; a música é um arquivo da pasta, já no volume da mistura
+  que o dono ouviu (o app abaixa enquanto alguém fala). O texto da história, usado pelo leitor comum e pela busca, traz
+  todas as falas. Nada da ElevenLabs. 🟢 1.31.0 (conteúdo; nenhum código do app mudou).
   🔴 depende do Marcelo (pergunta 3 do quadro, página C).
 
 ### Critérios de aceite
@@ -89,6 +94,10 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA24 | Capa que termina de abrir com a história já tocando: a tela bloqueada troca o ícone pela capa | bloco 11 |
 | CA25 | Com a história pausada, pular pela tela bloqueada manda a posição nova para o aparelho | bloco 11 |
 | CA26 | Celular que não tem "pular" nem posição: título e botões tocar, pausar e próxima continuam | bloco 11 |
+| CA27 | A história está no acervo e aponta para a pasta dela; a partitura é do formato do app, com as 11 falas sem se atropelar; vozes, efeitos, música e capa existem | bloco 12 |
+| CA28 | O texto da história traz todas as falas da partitura | bloco 12 |
+| CA29 | A produção e os créditos dizem de onde veio cada coisa, e nada vem da ElevenLabs | bloco 12 |
+| CA30 | No app, vinda do acervo: abre em faixas (11 falas, 5 sons, capa, nomes de quem fala), as três faixas tocam juntas e a tela bloqueada mostra título e capa | bloco 12 |
 
 ### Dados
 `historias.json` (campos `faixas` e `capa`) e `faixas/<id da história>/` (`partitura.json`, `vozes.mp3`, `efeitos.mp3`,
@@ -132,3 +141,11 @@ responde (o servidor de teste é uma imitação).
   com a história pausada (CA25). Uma conferência do teste dizia mais do que provava e foi reescrita (CA22, segunda linha).
   Ficou só na leitura do código: história comum com voz da internet (o teste usa a voz do aparelho). Não conferido: a
   tela bloqueada de verdade em Android e iPhone.
+- 24/12/2026, 1.31.0: RN-20 (dois motores de voz, o gratuito é o padrão) e RN-21 (primeira história pública, "O barulho no
+  quintal", vozes abertas), CA27 a CA30. **Revisão independente** (uma rodada, por quem não construiu): "pode publicar".
+  Conferiu a partitura contra o tocador, o acervo, a junção nos aparelhos que já têm histórias, o `sw.js`, os créditos e
+  os volumes por medição. Achados: (1) pela medição, o motor entra muito baixo no começo (28 a 34 s) e pode não ser
+  ouvido em alto-falante de celular na fala "você ouviu isso?"; é a mesma faixa de efeitos que o dono ouviu e aprovou
+  no piloto B, então fica como está e vai para o ouvido dele (pendência 58); (2) dois detalhes dos créditos que tinham
+  caído, repostos; (3) a conferência "a música do app fica calada" não prova nada quando a música do app nem chegou a
+  tocar (fica registrado; o teste da RN-6 de verdade é o bloco 6). Não conferido: como soa; iPhone e Safari.

@@ -3881,6 +3881,10 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.31.0','24/12/2026', [
+    ['Novo: a primeira história em faixas, “O barulho no quintal”. Várias vozes, sons e música tocam juntos, com o texto acompanhando e a capa da história','New: the first multi-track story, “O barulho no quintal” (in Portuguese). Several voices, sounds and music play together, with the text following along and the story cover'],
+    ['Depois de ouvida uma vez, ela fica guardada no aparelho e toca sem internet','Once played, it stays on the device and plays without internet']
+  ]],
   ['1.30.2','24/12/2026', [
     ['Por dentro: nas histórias em faixas, a tela bloqueada do celular vai mostrar a capa da história, por onde ela anda, e deixar pular para um ponto. Vale quando a primeira história assim chegar','Under the hood: for multi-track stories, the phone lock screen will show the story cover, how far along it is, and let you jump to a point. It applies once the first such story arrives']
   ]],

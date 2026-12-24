@@ -316,6 +316,43 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
       await ctx.close();
     }
+
+    console.log('12. A primeira história pública em faixas: "O barulho no quintal" (vozes abertas)');
+    {
+      const RAIZ = path.join(__dirname, '..'), ID = 'h_barulho_no_quintal', PASTA_H = 'faixas/' + ID + '/';
+      const acervo = JSON.parse(fs.readFileSync(path.join(RAIZ, 'historias.json'), 'utf8'));
+      const h = acervo.historias.find((x) => x.id === ID);
+      conf(!!h && h.faixas === PASTA_H, 'CA27 a história está no acervo e aponta para a pasta dela');
+      let pt = null; try { pt = JSON.parse(fs.readFileSync(path.join(RAIZ, PASTA_H, 'partitura.json'), 'utf8')); } catch (e) {}
+      const falas = pt ? pt.faixas.vozes.falas : [];
+      conf(!!pt && pt.formato === 'partitura/1' && pt.id === ID && pt.duracao > 60 && falas.length === 11, 'CA27 a partitura é do formato do app, da história certa, com as 11 falas');
+      const arqs = pt ? [pt.faixas.vozes.arquivo, pt.faixas.efeitos.arquivo, pt.faixas.musica.arquivo, 'capa.jpg'] : [];
+      conf(arqs.length === 4 && arqs.every((a) => fs.existsSync(path.join(RAIZ, a.indexOf('musicas/') === 0 ? a : PASTA_H + a))), 'CA27 vozes, efeitos, música e capa existem (' + arqs.join(', ') + ')');
+      conf(!!h && falas.length > 0 && falas.every((f) => h.texto.indexOf(f.texto) >= 0), 'CA28 o texto da história (leitor comum, busca) traz todas as falas da partitura');
+      conf(!!pt && falas.every((f, i) => i === 0 || f.t >= falas[i - 1].fim) && falas[falas.length - 1].fim <= pt.duracao, 'CA27 as falas não se atropelam e cabem na duração');
+      conf(!!pt && /Kokoro/.test(JSON.stringify(pt.producao || {})) && !/elevenlabs|voice_id/i.test(JSON.stringify(pt)), 'CA29 a produção diz de onde veio cada coisa, e nada vem da ElevenLabs');
+      conf(/Kokoro/.test(fs.readFileSync(path.join(RAIZ, 'CREDITOS.md'), 'utf8')) && /freesound\.org\/people\/MrFossy/.test(fs.readFileSync(path.join(RAIZ, 'CREDITOS.md'), 'utf8')), 'CA29 os créditos do app citam as vozes abertas e os efeitos');
+      if (h && pt) {
+        ({ ctx, page, erros } = await abrir(browser, base, { acervo, historias: [] }));
+        await page.click('nav.tabs button[data-tela=acervo]');
+        await page.waitForSelector('#lista-acervo .hist[data-id=' + ID + ']', { timeout: 6000 }).catch(() => {});
+        await page.click('#lista-acervo .hist[data-id=' + ID + ']'); await page.waitForTimeout(1200);
+        const tela = await page.evaluate(() => ({ falas: document.querySelectorAll('#lt-texto .fx-fala').length, sons: document.querySelectorAll('#lt-texto .fx-som').length,
+          capa: (document.querySelector('#lt-texto .fx-capa img') || {}).naturalWidth || 0, quem: Array.from(new Set(Array.from(document.querySelectorAll('#lt-texto .fx-quem')).map((e) => e.textContent.split(' · ')[0]))) }));
+        conf(tela.falas === 11 && tela.sons === 5 && tela.capa > 0, 'CA30 abre em faixas: 11 falas, 5 sons e a capa (' + JSON.stringify(tela) + ')');
+        conf(['Narrador', 'Mamãe', 'Papai', 'Tito', 'Lia'].every((n) => tela.quem.includes(n)), 'CA30 com o nome de quem fala (' + tela.quem.join(', ') + ')');
+        await page.click('#btn-play'); await page.waitForTimeout(5000);
+        const som = await page.evaluate(() => Object.keys(window.__el).map((n) => ({ n, t: Math.round(window.__el[n].currentTime * 100) / 100, p: window.__el[n].paused, g: window.__g[n] ? Math.round(window.__g[n].gain.value * 100) / 100 : null })));
+        const dela = som.filter((x) => ['vozes.mp3', 'efeitos.mp3', 'musica.mp3'].includes(x.n)), doApp = som.filter((x) => !dela.includes(x));
+        const ts = dela.map((x) => x.t);
+        conf(dela.length === 3 && dela.every((x) => !x.p && x.t > 3) && Math.max(...ts) - Math.min(...ts) < 0.3, 'CA30 as três faixas tocam juntas (' + JSON.stringify(dela) + ')');
+        conf(doApp.every((x) => x.p), 'CA30 e a música de fundo do app fica calada (' + (doApp.map((x) => x.n).join(', ') || 'nenhuma') + ')');
+        const tb = await page.evaluate(() => { const m = navigator.mediaSession.metadata; return { t: m && m.title, c: m && m.artwork[0] && m.artwork[0].src.replace(/^https?:\/\/[^/]+\//, '') }; });
+        conf(tb.t === 'O barulho no quintal' && tb.c === PASTA_H + 'capa.jpg', 'CA30 a tela bloqueada mostra o título e a capa (' + JSON.stringify(tb) + ')');
+        conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
+        await ctx.close();
+      }
+    }
   } finally { await fechar(); }
   console.log(falhas ? '\n' + falhas + ' falha(s).' : '\nTudo certo.');
   process.exit(falhas ? 1 : 0);

@@ -1,0 +1,156 @@
+{
+ "formato": "partitura/1",
+ "id": "h_barulho_no_quintal",
+ "titulo": "O barulho no quintal",
+ "duracao": 65,
+ "vozes": {
+  "narrador": {
+   "nome": "Narrador"
+  },
+  "mae": {
+   "nome": "Mamãe"
+  },
+  "pai": {
+   "nome": "Papai"
+  },
+  "menino": {
+   "nome": "Tito"
+  },
+  "menina": {
+   "nome": "Lia"
+  }
+ },
+ "faixas": {
+  "vozes": {
+   "arquivo": "vozes.mp3",
+   "falas": [
+    {
+     "t": 1.5,
+     "fim": 10.88,
+     "quem": "narrador",
+     "texto": "Era uma noite fresquinha na casa amarela do fim da rua. Lá fora, os grilos cantavam baixinho, e a lua espiava pela janela do quarto do Tito e da Lia.",
+     "palavras": [[0.0, 0.16], [0.16, 0.3], [0.3, 0.62], [0.62, 1.22], [1.22, 1.36], [1.36, 1.62], [1.62, 2.14], [2.14, 2.26], [2.26, 2.5], [2.5, 2.62], [2.62, 2.94], [3.42, 3.72], [3.72, 3.98], [4.14, 4.22], [4.22, 4.56], [4.56, 5.1], [5.1, 5.72], [5.72, 6.12], [6.12, 6.2], [6.2, 6.38], [6.38, 6.9], [6.9, 7.1], [7.1, 7.6], [7.6, 7.72], [7.72, 8.02], [8.02, 8.22], [8.22, 8.7], [8.7, 8.76], [8.76, 8.88], [8.88, 9.26]]
+    },
+    {
+     "t": 11.43,
+     "fim": 15.35,
+     "quem": "mae",
+     "texto": "Hora de dormir, meus amores. Amanhã tem passeio no sítio do vovô.",
+     "palavras": [[0.0, 0.24], [0.24, 0.38], [0.38, 0.68], [0.94, 1.02], [1.02, 1.5], [1.86, 2.26], [2.26, 2.4], [2.4, 2.9], [2.9, 3.0], [3.0, 3.38], [3.38, 3.44], [3.44, 3.74]]
+    },
+    {
+     "t": 15.85,
+     "fim": 18.83,
+     "quem": "menina",
+     "texto": "Ah, mamãe... só mais uma historinha? Bem pequenininha!",
+     "palavras": [[0.0, 0.1], [0.1, 0.56], [0.58, 0.78], [0.78, 1.02], [1.02, 1.14], [1.14, 1.72], [1.72, 2.04], [2.04, 2.72]]
+    },
+    {
+     "t": 19.52,
+     "fim": 23.41,
+     "quem": "narrador",
+     "texto": "A mamãe sorriu, apagou a luz e fechou a porta, bem devagar.",
+     "palavras": [[0.0, 0.08], [0.08, 0.44], [0.44, 1.0], [1.12, 1.46], [1.46, 1.56], [1.56, 1.76], [1.76, 1.96], [1.96, 2.24], [2.24, 2.32], [2.32, 2.7], [2.7, 3.06], [3.06, 3.58]]
+    },
+    {
+     "t": 26.02,
+     "fim": 30.77,
+     "quem": "narrador",
+     "texto": "Tudo ficou quietinho. Mas, de repente... o Tito ouviu um barulho lá fora.",
+     "palavras": [[0.0, 0.22], [0.22, 0.6], [0.6, 1.36], [1.52, 1.76], [1.76, 1.92], [1.92, 2.44], [2.76, 2.86], [2.86, 3.22], [3.22, 3.6], [3.6, 3.68], [3.68, 4.06], [4.06, 4.18], [4.18, 4.46]]
+    },
+    {
+     "t": 31.47,
+     "fim": 34.74,
+     "quem": "menino",
+     "texto": "Lia! Você ouviu isso? Parece um motor... vindo do quintal!",
+     "palavras": [[0.0, 0.24], [0.32, 0.48], [0.48, 0.84], [0.84, 1.04], [1.24, 1.48], [1.48, 1.66], [1.66, 2.0], [2.0, 2.48], [2.48, 2.6], [2.6, 3.06]]
+    },
+    {
+     "t": 35.19,
+     "fim": 37.02,
+     "quem": "menina",
+     "texto": "Será que é um disco voador?",
+     "jeito": "baixinho",
+     "palavras": [[0.0, 0.24], [0.24, 0.48], [0.48, 0.58], [0.58, 0.64], [0.64, 1.0], [1.0, 1.44]]
+    },
+    {
+     "t": 37.91,
+     "fim": 42.43,
+     "quem": "narrador",
+     "texto": "Os dois foram até a janela, na pontinha dos pés. E sabe o que eles viram?",
+     "palavras": [[0.0, 0.18], [0.18, 0.4], [0.4, 0.72], [0.72, 0.94], [0.94, 1.08], [1.08, 1.56], [1.56, 1.7], [1.7, 2.22], [2.22, 2.38], [2.38, 2.84], [2.84, 3.2], [3.2, 3.54], [3.54, 3.68], [3.68, 3.78], [3.78, 3.98], [3.98, 4.38]]
+    },
+    {
+     "t": 43.08,
+     "fim": 47.44,
+     "quem": "pai",
+     "texto": "Oi, crianças! Sou eu! Trouxe a caminhonete do vovô para o passeio de amanhã.",
+     "palavras": [[0.0, 0.18], [0.26, 0.62], [0.9, 1.04], [1.04, 1.28], [1.64, 1.94], [1.94, 1.99], [1.96, 2.54], [2.54, 2.7], [2.7, 3.02], [3.02, 3.18], [3.18, 3.24], [3.24, 3.66], [3.66, 3.76], [3.76, 4.16]]
+    },
+    {
+     "t": 47.9,
+     "fim": 48.76,
+     "quem": "menino",
+     "texto": "É o papai!",
+     "palavras": [[0.0, 0.12], [0.12, 0.18], [0.18, 0.66]]
+    },
+    {
+     "t": 49.66,
+     "fim": 57.29,
+     "quem": "narrador",
+     "texto": "Tito e Lia riram, voltaram para a cama e fecharam os olhinhos. E os grilos continuaram cantando... até todo mundo dormir.",
+     "palavras": [[0.0, 0.38], [0.38, 0.48], [0.48, 0.66], [0.66, 1.2], [1.2, 1.62], [1.62, 1.82], [1.82, 1.96], [1.96, 2.2], [2.2, 2.32], [2.32, 2.82], [2.82, 2.94], [2.94, 3.42], [3.74, 3.92], [3.92, 4.04], [4.04, 4.38], [4.38, 5.08], [5.08, 5.72], [5.72, 6.16], [6.16, 6.54], [6.54, 6.86], [6.86, 7.24]]
+    }
+   ]
+  },
+  "efeitos": {
+   "arquivo": "efeitos.mp3",
+   "sons": [
+    {
+     "t": 0.0,
+     "fim": 15.4,
+     "nome": "grilos"
+    },
+    {
+     "t": 23.12,
+     "fim": 24.74,
+     "nome": "porta fechando"
+    },
+    {
+     "t": 28.16,
+     "fim": 39.37,
+     "nome": "motor chegando e desligando (vrum)"
+    },
+    {
+     "t": 39.31,
+     "fim": 42.76,
+     "nome": "passinhos"
+    },
+    {
+     "t": 51.06,
+     "fim": 65.0,
+     "nome": "grilos"
+    }
+   ]
+  },
+  "musica": {
+   "arquivo": "musica.mp3",
+   "t": 0,
+   "fim": 65,
+   "repete": false,
+   "nome": "Shining Stars"
+  }
+ },
+ "producao": {
+  "fornecedor": "vozes abertas (padrão)",
+  "data": "2026-12-24",
+  "vozes": "Kokoro-82M (Apache 2.0): narrador, mamãe e papai; a Lia e o Tito são vozes de adulto com o tom levantado",
+  "efeitos": "Freesound, Creative Commons 0 (grilos, porta, motor, passos)",
+  "musica": "Shining Stars, domínio público (CC0), acervo FreePD; a mesma de musicas/shining-stars.mp3, no volume da mistura",
+  "capa": "desenho feito em código",
+  "palavras": "tempo de cada palavra tirado por reconhecedor de fala aberto (faster-whisper); o app ainda não usa",
+  "receita": "docs/piloto-faixas/",
+  "creditos": "CREDITOS.md"
+ }
+}
