@@ -603,3 +603,12 @@ Nenhuma história pública usa as faixas ainda; os textos abaixo só aparecem qu
 | Texto da história em faixas | nome de quem fala, jeito ("sussurrando") e nome do efeito ("♪ sininho") | vêm da partitura da história, no idioma da história |
 
 Pendência de idioma: os estados da tela de história ("lendo…", "pausado", "abrindo a história…", "fim da história 💜") estão só em português desde antes desta versão.
+
+# v1.30.1 — Correções de segurança
+
+| Onde | PT | EN |
+|---|---|---|
+| Novidades (`HISTORICO`) | três linhas, PT e EN | idem |
+
+Nenhum texto novo de tela: a pergunta "Conectar uma conta? Foi você que pediu?" já existia e só passa a aparecer em mais
+casos. Os textos da janela do cofre vêm do master (`cofre.js` 1.6.1).
