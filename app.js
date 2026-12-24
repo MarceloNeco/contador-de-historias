@@ -3866,6 +3866,11 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.30.1','24/12/2026', [
+    ['Mais segurança na entrada da conta: o link que chega por e-mail só conecta sozinho se for do e-mail que você pediu, na última hora. Nos outros casos o app pergunta antes','Safer account sign-in: the link you get by e-mail only connects by itself if it is for the e-mail you asked for, within the last hour. Otherwise the app asks first'],
+    ['O cofre das chaves foi atualizado: com a digital ligada, a janela aparece primeiro e o leitor só abre quando você toca em "Abrir com a digital"','The key vault was updated: with fingerprint on, the window shows first and the reader only opens when you tap "Open with fingerprint"'],
+    ['Por dentro: a leitura de foto só pode buscar as próprias peças na internet, nada além','Under the hood: photo reading can only fetch its own parts from the internet, nothing else']
+  ]],
   ['1.30.0','23/12/2026', [
     ['Por dentro: o Contador aprendeu a tocar histórias em faixas, com várias vozes, música e efeitos sonoros ao mesmo tempo, e o texto acompanhando. As primeiras histórias assim chegam depois','Under the hood: the Storyteller learned to play multi-track stories, with several voices, music and sound effects at the same time, and the text following along. The first stories like this come later'],
     ['A música de fundo passa a ser entregue em pedaços quando vem do aparelho, como faz um servidor','Background music is now served in chunks when it comes from the device, the way a server does']
@@ -4578,7 +4583,8 @@ var Plataforma = (function(){   // var: outros trechos perguntam typeof Platafor
   // a conta mudou (entrou, saiu, sessão vencida): topo, menus e serviços se atualizam
   function mudou(){ document.dispatchEvent(new CustomEvent('ch:conta')); atualizar(); }
   // marca que ESTE aparelho pediu a volta (Google, confirmação de e-mail, nova senha): só essa entra sem perguntar
-  const marcarPedido = ()=>{ try{ localStorage.setItem(K_PEDIDO, String(Date.now())); }catch(e){} };
+  // anota o e-mail pedido e a hora: o link que voltar só entra sozinho se for desse e-mail, por 1 hora (lerRetorno)
+  const marcarPedido = email=>{ try{ localStorage.setItem(K_PEDIDO, JSON.stringify({quando:Date.now(), email:String(email||'').trim().toLowerCase()})); }catch(e){} };
   function explicarAuth(e){
     const m = String(e && (e.codigo||'')+' '+(e.message||''));
     if(/invalid_credentials|invalid login/i.test(m)) return T('E-mail ou senha incorretos.','Wrong e-mail or password.');
@@ -4617,14 +4623,14 @@ var Plataforma = (function(){   // var: outros trechos perguntam typeof Platafor
     $('#sv-google').onclick = ()=>{ marcarPedido(); location.href = SB+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(voltarPara()); };
     $('#sv-criar').onclick = ()=>ocupar($('#sv-criar'), async ()=>{
       const d = dados(); if(!d.email || d.senha.length < 8) return erro(T('Para criar a conta: e-mail e uma senha de pelo menos 8 caracteres.','To create the account: e-mail and a password of at least 8 characters.'));
-      marcarPedido();
+      marcarPedido(d.email);
       const j = await auth('signup?redirect_to='+encodeURIComponent(voltarPara()), {email:d.email, password:d.senha});
       if(j && j.access_token){ guardarTokens(j); fecharModal(); toast(T('✨ Conta criada','✨ Account created')); aoAbrir('login'); mudou(); }
       else ok(T('Enviamos um e-mail de confirmação para ','We sent a confirmation e-mail to ')+d.email+T('. Abra o link nele neste mesmo aparelho.','. Open its link on this same device.'));
     });
     $('#sv-esqueci').onclick = ()=>ocupar($('#sv-esqueci'), async ()=>{
       const d = dados(); if(!d.email) return erro(T('Escreva o seu e-mail.','Write your e-mail.'));
-      marcarPedido();
+      marcarPedido(d.email);
       await auth('recover?redirect_to='+encodeURIComponent(voltarPara()), {email:d.email});
       ok(T('Se houver conta com este e-mail, chegou um link para criar uma senha nova.','If there is an account with this e-mail, a link to set a new password has arrived.'));
     });
@@ -4690,11 +4696,20 @@ var Plataforma = (function(){   // var: outros trechos perguntam typeof Platafor
     try{ history.replaceState(history.state, '', location.pathname + location.search); }catch(e){}   // mantém o marcador do Voltar
     if(p.get('error_description')){ setTimeout(()=>toast(T('Não deu para entrar: ','Could not sign in: ')+p.get('error_description'), 5000), 800); return; }
     const tok = { access_token:p.get('access_token'), refresh_token:p.get('refresh_token'), expires_in:p.get('expires_in') }, tipo = p.get('type') || 'login';
-    const pedido = Number(localStorage.getItem(K_PEDIDO)||0); try{ localStorage.removeItem(K_PEDIDO); }catch(e){}
-    if(pedido && Date.now()-pedido < 2*864e5){ entrarComRetorno(tok, tipo); return 'login'; }
-    // link que este aparelho não pediu (pode ser alguém tentando conectar a conta DELE aqui): pergunta antes
+    let pedido = null; try{ pedido = JSON.parse(localStorage.getItem(K_PEDIDO)||'null'); localStorage.removeItem(K_PEDIDO); }catch(e){}
+    conferirRetorno(tok, tipo, pedido);
+    return 'confirmar';   // nada entra antes de o servidor dizer de quem é o link
+  }
+  // de quem é o link? Vale o que o SERVIDOR responde, nunca o e-mail escrito dentro do link (qualquer um escreve o que quiser lá).
+  // Entra sozinho só se este aparelho pediu um link para esse mesmo e-mail há menos de 1 hora; nos outros casos, pergunta antes.
+  async function conferirRetorno(tok, tipo, pedido){
+    let email = '';
+    try{ email = String((await auth('user', null, 'GET', tok.access_token)).email||'').trim().toLowerCase(); }catch(e){}
+    if(!email){ toast(T('Não deu para conferir este link de entrada. Abra o link de novo, com internet.','Could not check this sign-in link. Open the link again, with internet.'), 6000); return; }
+    const idade = pedido ? Date.now()-pedido.quando : -1;
+    if(pedido && pedido.email && String(pedido.email).trim().toLowerCase()===email && idade>=0 && idade<36e5){ entrarComRetorno(tok, tipo); aoAbrir('login'); return; }
+    // link que este aparelho não pediu para este e-mail na última hora (pode ser alguém tentando conectar a conta DELE aqui): pergunta antes
     setTimeout(()=>{
-      const email = dadosToken(tok.access_token).email || '?';
       modal(`<h3>✨ ${T('Conectar uma conta?','Connect an account?')}</h3>
         <p class="hint">${T('Este link quer conectar a conta SolverONE','This link wants to connect the SolverONE account')} <b>${esc(email)}</b> ${T('neste aparelho (vale para todos os apps da SolverONE). Foi você que pediu?','on this device (it applies to every SolverONE app). Did you request it?')}</p>
         <div style="height:12px"></div><button class="btn pri" id="sv-ret-sim">${T('Sim, sou eu','Yes, it\'s me')}</button>
@@ -4702,7 +4717,6 @@ var Plataforma = (function(){   // var: outros trechos perguntam typeof Platafor
       $('#sv-ret-sim').onclick = ()=>{ fecharModal(); entrarComRetorno(tok, tipo); aoAbrir('login'); };
       $('#sv-ret-nao').onclick = ()=>{ fecharModal(); toast(T('Tudo bem: nenhuma conta foi conectada.','OK: no account was connected.'), 3500); };
     }, 700);
-    return 'confirmar';
   }
   function entrarComRetorno(tok, tipo){
     guardarTokens(tok); mudou();
@@ -4952,8 +4966,7 @@ var Plataforma = (function(){   // var: outros trechos perguntam typeof Platafor
     window.addEventListener('storage', e=>{ if(e.key===K_SESSAO || e.key===null){ const antes = sessao && sessao.email; sessao = lerSessao(); if((sessao && sessao.email)!==antes) mudou(); } });
     pintar();
     atualizar();
-    if(retorno==='login') aoAbrir('login');
-    else if(retorno!=='confirmar' && sessao) aoAbrir('refresh');
+    if(retorno!=='confirmar' && sessao) aoAbrir('refresh');
     setTimeout(retomarAcessos, 3000);
   }
   // resumo da conta para o topo e o menu do 👤 (identidade conectada)

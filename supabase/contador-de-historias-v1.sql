@@ -469,21 +469,26 @@ language sql stable security definer set search_path = '' as $$
   select r.chave, public.conta_posso(r.chave), r.valor from public.conta_regras r order by r.chave;
 $$;
 
--- o que mudou no acervo público desde a última vez (para a cópia do aparelho). Sem o texto quando não está
--- publicada: o aparelho só fica sabendo que precisa tirar da cópia dele (revogada, oculta ou recusada).
+-- o que mudou no acervo público desde a última vez (para a cópia do aparelho). Do que não está publicado só saem o
+-- identificador, "publicada = false" e a data da mudança (o aparelho precisa dela para saber de onde continuar): ele
+-- só fica sabendo que precisa tirar da cópia dele (revogada, oculta ou recusada).
 create or replace function public.conta_acervo_mudancas(p_desde timestamptz default null, p_limite integer default 500)
 returns table (id uuid, tipo text, autor_nome text, origem_id text, titulo text, texto text, personagens text, tema text,
                serie text, ordem integer, idade text, idioma text, publicada boolean, publicada_em timestamptz, atualizado_em timestamptz)
 language sql stable security definer set search_path = '' as $$
-  select p.id, p.tipo, p.autor_nome, p.origem_id,
+  select p.id,
+         case when p.estado = 'publicada' then p.tipo end, case when p.estado = 'publicada' then p.autor_nome end,
+         case when p.estado = 'publicada' then p.origem_id end,
          case when p.estado = 'publicada' then p.titulo end, case when p.estado = 'publicada' then p.texto end,
          case when p.estado = 'publicada' then p.personagens end, case when p.estado = 'publicada' then p.tema end,
-         case when p.estado = 'publicada' then p.serie end, p.ordem, p.idade, p.idioma,
-         p.estado = 'publicada', p.publicada_em, p.atualizado_em
+         case when p.estado = 'publicada' then p.serie end, case when p.estado = 'publicada' then p.ordem end,
+         case when p.estado = 'publicada' then p.idade end, case when p.estado = 'publicada' then p.idioma end,
+         p.estado = 'publicada', case when p.estado = 'publicada' then p.publicada_em end, p.atualizado_em
     from public.conta_publicas p
    where (p_desde is null or p.atualizado_em > p_desde)
      and (p.tipo = 'oficial' or public.conta_posso('comunidade'))
      and (p_desde is not null or p.estado = 'publicada')          -- primeira vez: só o que está publicado
+     and (p.estado = 'publicada' or p.publicada_em is not null)   -- o que nunca foi publicado (em revisão, recusado) nem aparece
    order by p.atualizado_em
    limit LEAST(GREATEST(coalesce(p_limite, 500), 1), 1000);
 $$;
