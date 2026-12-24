@@ -613,3 +613,11 @@ Pendência de idioma: os estados da tela de história ("lendo…", "pausado", "a
 
 Fora esse aviso, nenhum texto novo de tela: a pergunta "Conectar uma conta? Foi você que pediu?" já existia e só passa a aparecer em mais
 casos. Os textos da janela do cofre vêm do master (`cofre.js` 1.6.1).
+
+# v1.30.2 — Capa na tela bloqueada (história em faixas)
+
+| Onde | PT | EN |
+|---|---|---|
+| Novidades (`HISTORICO`) | uma linha, PT e EN | idem |
+
+Nenhum texto novo de tela.
