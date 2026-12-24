@@ -8,13 +8,18 @@
  *   ev.tipo: 'tocando' (ev.abrindo = ainda sem som) | 'pausado' | 'tempo' | 'fim' | 'erro' (a faixa de vozes não tocou);
  *   ev.t e ev.duracao em segundos.
  * A faixa de vozes manda no tempo; a de efeitos se acerta por ela; a música abaixa enquanto alguém fala.
+ * A música nunca entra nem para de uma vez (v1.32.1): entra do zero e sobe, desce antes de parar.
  * O volume dos efeitos e da música passa pelo WebAudio (no iPhone o volume do <audio> não muda). As vozes tocam direto,
  * sem WebAudio: com a tela apagada o iPhone pode calar o WebAudio, e a história não pode parar por isso.
  * Nada sai do aparelho. */
 (function (raiz) {
   'use strict';
   var FORMATO = 'partitura/1';
-  var ABAIXA = 0.45;   // quanto fica a música enquanto alguém fala
+  var NIVEL_MUSICA = 0.55;   // quanto da música entra com o volume de fábrica: a narração fica na frente
+  var ABAIXA = 0.35;   // quanto fica a música enquanto alguém fala
+  var RESPIRA = 0.35;  // constante de tempo, em segundos, do abaixar e do subir da música em volta das falas
+  var ENTRADA = 2;     // segundos para a música entrar, do zero, no primeiro play
+  var SAIDA = 0.8;     // segundos para a música descer antes de parar (pausar, sair, fim)
   var PASSO = 0.15;    // quanto os efeitos podem sair do passo das vozes, em segundos
   var CORES = 6;
 
@@ -90,6 +95,7 @@
     var aMusica = mus && mus.arquivo ? novo(mus.arquivo) : null;
     if (aMusica) aMusica.loop = !!mus.repete;
     var ctx = null, gEfeitos = null, gMusica = null, ativo = false, fechado = false, relogio = 0, ultimaFala = -2, acertouEm = 0;
+    var entraAte = 0, tSai = 0;   // até quando vale a entrada do primeiro play; relógio da descida da música
     if (aEfeitos) aEfeitos.addEventListener('error', function () { aEfeitos = null; });   // sem efeitos, a história toca assim mesmo
     if (aMusica) aMusica.addEventListener('error', function () { aMusica = null; });
     aVozes.addEventListener('error', function () { if (fechado) return; parar(); avisar({ tipo: 'erro' }); });
@@ -105,9 +111,10 @@
         if (aMusica) { gMusica = ctx.createGain(); ctx.createMediaElementSource(aMusica).connect(gMusica); gMusica.connect(ctx.destination); }
       } catch (e) { ctx = null; gEfeitos = gMusica = null; }
     }
-    function ganho(g, a, v, suave) {
+    // tc: constante de tempo da mudança, em segundos (0 = na hora)
+    function ganho(g, a, v, tc) {
       v = Math.max(0, Math.min(1.5, v));
-      if (g) { if (suave) g.gain.setTargetAtTime(v, ctx.currentTime, 0.12); else g.gain.value = v; }
+      if (g) { if (tc) g.gain.setTargetAtTime(v, ctx.currentTime, tc); else g.gain.value = v; }
       else if (a) a.volume = Math.min(1, v);
     }
     var t = function () { return aVozes.currentTime || 0; };
@@ -119,20 +126,32 @@
       var x = seg - ini, dm = aMusica.duration;
       return (mus.repete && dm > 0 && isFinite(dm)) ? x % dm : x;
     }
+    // a música não para de uma vez: desce e só então para (sem WebAudio não há como descer: para na hora)
+    function sumirMusica() {
+      if (!aMusica || aMusica.paused || tSai) return;
+      if (!gMusica) { aMusica.pause(); return; }
+      gMusica.gain.cancelScheduledValues(ctx.currentTime); gMusica.gain.setTargetAtTime(0, ctx.currentTime, SAIDA / 3);
+      tSai = setTimeout(function () { tSai = 0; if (aMusica) aMusica.pause(); }, SAIDA * 1000);
+    }
     function acertarMusica(tocar) {
       if (!aMusica) return;
       var pm = pontoDaMusica(t());
-      if (pm === null || !tocar) { if (!aMusica.paused) aMusica.pause(); return; }
-      if (aMusica.paused) { try { aMusica.currentTime = pm; } catch (e) {} aMusica.play().catch(function () {}); }
+      if (pm === null || !tocar) { sumirMusica(); return; }
+      if (tSai) { clearTimeout(tSai); tSai = 0; }   // voltou a tocar no meio da descida: a música segue e sobe de novo
+      if (aMusica.paused) {
+        if (gMusica) { gMusica.gain.cancelScheduledValues(ctx.currentTime); gMusica.gain.setValueAtTime(0, ctx.currentTime); }   // entra do zero; o pulso sobe
+        try { aMusica.currentTime = pm; } catch (e) {} aMusica.play().catch(function () {});
+      }
     }
     // a cada instante: volumes, música abaixando na fala, efeitos no passo, texto marcado
-    function pulso(suave) {
+    function pulso() {
       var seg = t(), i = falaEm(seg), vol = volumes() || {};
       if (aEfeitos && ativo && Math.abs(aEfeitos.currentTime - seg) > PASSO && Date.now() - acertouEm > 1000) { acertouEm = Date.now(); try { aEfeitos.currentTime = seg; } catch (e) {} }
-      ganho(gEfeitos, aEfeitos, Number(vol.efeitos) || 0, false);
+      ganho(gEfeitos, aEfeitos, Number(vol.efeitos) || 0, 0);
       var perto = falas.some(function (f) { return seg >= f.t - 0.1 && seg < f.fim + 0.1; });
-      ganho(gMusica, aMusica, (Number(vol.musica) || 0) * (perto ? ABAIXA : 1), suave);
       acertarMusica(ativo);
+      // na entrada do primeiro play sobe mais devagar; para abaixar na fala, sempre no passo de sempre
+      if (!tSai) ganho(gMusica, aMusica, (Number(vol.musica) || 0) * NIVEL_MUSICA * (perto ? ABAIXA : 1), (!perto && Date.now() < entraAte) ? ENTRADA / 3 : RESPIRA);
       marcar(seg, i);
       avisar({ tipo: 'tempo', t: seg, duracao: DUR });
     }
@@ -158,16 +177,17 @@
       if (aEfeitos) { try { aEfeitos.currentTime = seg; } catch (e) {} }
       // os três play() saem aqui, dentro do toque da pessoa: o iPhone só deixa tocar o que começa no toque
       ativo = true;
+      if (!entraAte) entraAte = Date.now() + ENTRADA * 1000;
       var pv = aVozes.play();
       if (aEfeitos) aEfeitos.play().catch(function () {});
-      pulso(false);
-      clearInterval(relogio); relogio = setInterval(function () { if (ativo) pulso(true); }, 100);
+      pulso();
+      clearInterval(relogio); relogio = setInterval(function () { if (ativo) pulso(); }, 100);
       avisar({ tipo: 'tocando', abrindo: true, t: seg, duracao: DUR });
       if (pv && pv.catch) pv.catch(function () { if (fechado || !ativo) return; parar(); avisar({ tipo: 'erro' }); });
     }
     function parar() {
       ativo = false; clearInterval(relogio);
-      aVozes.pause(); if (aEfeitos) aEfeitos.pause(); if (aMusica) aMusica.pause();
+      aVozes.pause(); if (aEfeitos) aEfeitos.pause(); sumirMusica();
     }
     function pausar() { if (!ativo) return; parar(); avisar({ tipo: 'pausado', t: t(), duracao: DUR }); }
     function fim() {
@@ -184,7 +204,7 @@
       if (aEfeitos) { try { aEfeitos.currentTime = seg; } catch (e) {} }
       if (aMusica && !aMusica.paused) aMusica.pause();   // recomeça no ponto certo no próximo pulso
       ultimaFala = -2;
-      if (ativo) pulso(false); else { marcar(seg, falaEm(seg)); avisar({ tipo: 'tempo', t: seg, duracao: DUR }); }
+      if (ativo) pulso(); else { marcar(seg, falaEm(seg)); avisar({ tipo: 'tempo', t: seg, duracao: DUR }); }
     }
     // fala anterior (dir -1) ou próxima (dir +1), a partir de onde está
     function passo(dir) {
@@ -196,8 +216,10 @@
     function fechar() {
       if (fechado) return;
       parar(); fechado = true;
-      [aVozes, aEfeitos, aMusica].forEach(function (a) { if (a) { a.removeAttribute('src'); try { a.load(); } catch (e) {} } });
-      if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; }
+      var soltar = function (a) { if (a) { a.removeAttribute('src'); try { a.load(); } catch (e) {} } };
+      soltar(aVozes); soltar(aEfeitos);
+      var resto = function () { soltar(aMusica); if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; } };
+      if (tSai) setTimeout(resto, SAIDA * 1000); else resto();   // a música ainda está descendo: some de vez só depois
     }
     return { tocar: tocar, pausar: pausar, ir: ir, passo: passo, fechar: fechar, tocando: function () { return ativo; }, tempo: t, duracao: DUR };
   }

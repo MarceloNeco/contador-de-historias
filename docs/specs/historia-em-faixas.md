@@ -20,10 +20,10 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 - RN-3 A faixa de vozes manda no tempo e toca direto, fora do WebAudio (para não parar com a tela apagada). A de efeitos se
   acerta por ela quando sai do passo mais de 0,15 s, no máximo uma vez por segundo. Os três play saem dentro do toque da
   pessoa. 🟢 `faixas.js`.
-- RN-4 A música abaixa para 45% enquanto alguém fala e volta entre as falas. Pode ser um arquivo da pasta ou da pasta
+- RN-4 A música abaixa enquanto alguém fala e volta entre as falas (quanto e como: RN-22, desde a 1.32.1; antes, 45%). Pode ser um arquivo da pasta ou da pasta
   `musicas/` do app, e pode repetir. 🟢 `faixas.js`.
 - RN-5 Os ajustes do app valem: "Efeitos durante a leitura" desligado emudece a faixa de efeitos; "Música de fundo"
-  desligada emudece a música da história; os volumes de fábrica (35 e 60) tocam as faixas como foram produzidas; o
+  desligada emudece a música da história; com os volumes de fábrica (35 e 60) os efeitos tocam como foram produzidos e a música fica no nível da RN-22; o
   máximo é 1,5 vez. As vozes tocam sempre. 🟢 `app.js`, `Leitor.abrirFaixas`.
 - RN-6 Na história em faixas, a música de fundo do app (módulo `Musica`) fica calada. 🟢 `app.js`, `Musica.modoAgora`.
 - RN-7 O texto aparece por falas, com o nome de quem fala (e o jeito, quando há), e os efeitos aparecem no ponto em que
@@ -63,6 +63,25 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
   que o dono ouviu (o app abaixa enquanto alguém fala). O texto da história, usado pelo leitor comum e pela busca, traz
   todas as falas. Nada da ElevenLabs. 🟢 1.31.0 (conteúdo; nenhum código do app mudou).
   🔴 depende do Marcelo (pergunta 3 do quadro, página C).
+- RN-22 **Música abaixo da narração e sem cortes** (dono, 24/12/2026, depois de ouvir no app: "o volume da música está
+  muito alto", "não quero mudanças súbitas"). 🟢 1.32.1, `faixas.js` e módulo `Musica` do `app.js`.
+  (a) Nível: com o volume de fábrica a música toca a 0,55 do arquivo (`NIVEL_MUSICA`) e a 0,35 disso, perto de 0,19,
+  enquanto alguém fala (`ABAIXA`); onde não há fala (só efeitos ou silêncio) ela volta a 0,55.
+  (b) Sem degrau: o abaixar e o subir em volta das falas têm constante de tempo de 0,35 s (`RESPIRA`; antes 0,12 s).
+  (c) Entrada e saída: a música da história entra do zero, em uns 2 s no primeiro play (`ENTRADA`) e em menos de 1 s ao
+  continuar depois de pausa ou de pular de ponto; ao pausar, sair da história, no fim e ao acabar o trecho dela, desce
+  0,8 s (`SAIDA`) e só então para. As vozes e os efeitos param na hora.
+  (d) Ao abrir uma história em faixas, a música de fundo do app desce em 1,5 s antes de parar (antes, meio segundo).
+  (e) Na história há um controle "Volume da música" logo abaixo do botão 🎶, ligado ao mesmo ajuste das Configurações
+  (`cfg.volMusica`; vale também na história comum); com a música desligada ele some. No topo do app, um botão 🎶/🔇
+  liga e desliga a música de fundo (abaixo de 346 px de largura não cabe e fica só no 👤 e nas Configurações).
+  Sem WebAudio não há como descer nem subir aos poucos: a música entra e para na hora, como antes.
+- RN-23 **Regra de produção das trilhas** (dono, 24/12/2026). 🔴 **Ainda não implementada no tocador**: vale para quem
+  produz a faixa de música de cada história ou capítulo. (a) A música acompanha o sentimento de cada trecho: não é uma
+  musiquinha feliz do começo ao fim; trecho tenso pede música tensa. (b) Toda troca de música é por transição suave,
+  um cruzamento de uns 3 s, já gravado dentro da trilha de música do capítulo (o tocador toca um arquivo só de música
+  por história). Nada de música que para de uma vez ou começa de uma vez. (c) A música nunca fica mais alta que a
+  narração; pode subir um pouco onde não há voz, só efeitos (o tocador já faz essa parte: RN-22).
 
 ### Critérios de aceite
 
@@ -71,8 +90,8 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA1 | Dado uma história com pasta de faixas válida, quando abro, então vejo as falas com o nome de quem fala, o efeito no lugar em que entra, a capa no alto, e não vejo o botão de baixar a voz | bloco 1 |
 | CA2 | Quando toco no play, então vozes, efeitos e música tocam juntos, com efeitos e vozes a menos de 0,3 s um do outro, e as vozes fora do WebAudio | bloco 2 |
 | CA3 | Enquanto toca, então a fala do momento fica marcada, entre duas falas nada fica marcado, e o efeito do momento fica marcado | bloco 2 |
-| CA4 | Enquanto alguém fala, a música fica abaixo de 60%; entre as falas, volta acima de 85% | bloco 2 |
-| CA5 | Dado "Efeitos durante a leitura" ou "Música de fundo" desligados, então a faixa correspondente fica muda e as vozes tocam; com os volumes de fábrica, efeitos em 1 e música perto de 1 | bloco 6 |
+| CA4 | Enquanto alguém fala, a música abaixa; entre as falas, sobe de novo (níveis: CA31, desde a 1.32.1) | bloco 2 |
+| CA5 | Dado "Efeitos durante a leitura" ou "Música de fundo" desligados, então a faixa correspondente fica muda e as vozes tocam; com os volumes de fábrica, efeitos em 1 e música em 0,55 (CA31) | bloco 6 |
 | CA6 | Na história em faixas, a música de fundo do app fica parada | bloco 2 |
 | CA7 | Pausar para as três faixas; ⏭ vai para a próxima fala; ⏮ volta; tocar numa fala leva para ela | bloco 3 |
 | CA8 | No fim: "fim da história", botão ▶, efeitos e música parados, história lida com uma leitura e sem ponto de retomada | bloco 5 |
@@ -98,6 +117,14 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA28 | O texto da história traz todas as falas da partitura | bloco 12 |
 | CA29 | A produção e os créditos dizem de onde veio cada coisa, e nada vem da ElevenLabs | bloco 12 |
 | CA30 | No app, vinda do acervo: abre em faixas (11 falas, 5 sons, capa, nomes de quem fala), as três faixas tocam juntas e a tela bloqueada mostra título e capa | bloco 12 |
+| CA31 | Com o volume de fábrica, enquanto alguém fala a música fica em no máximo 0,20; num trecho sem fala fica perto de 0,55, e entre duas falas próximas sobe sem passar disso | blocos 2, 6 e 14 |
+| CA32 | Na história há um controle de volume da música no volume guardado; baixar para 30 leva a música da história a perto de 0,28 sem fala e 0,10 na fala, guarda o valor e muda o controle das Configurações (e o contrário); cabe em 360 px com os botões do topo na mesma linha; some com a música desligada | bloco 13; `teste/musica.js`, bloco 7 |
+| CA33 | No topo do app há um botão 🎶 com nome e dica; em 360 px ele e os outros botões cabem, mesmo com 🎤 e cofre à mostra; um toque desliga a música (🔇, guardado), outro liga, e o botão da história acompanha | `teste/musica.js`, bloco 7 |
+| CA34 | Com a música do app tocando, ao abrir uma história em faixas ela desce aos poucos: meio segundo depois ainda toca, mais baixa; com 1 s ainda não parou; depois para | bloco 14 |
+| CA35 | No primeiro play a música da história entra do zero, vai subindo e chega a 0,55 num trecho sem fala | bloco 14 |
+| CA36 | Ao pausar e ao sair da história tocando, a música desce antes de parar (0,4 s depois ainda toca, mais baixa) e só então para; as vozes param na hora | bloco 14 (pausar e fechar também nos blocos 3, 4 e 5) |
+| CA37 | Ao continuar depois da pausa, a música volta do zero, sobe e chega de novo ao nível cheio | bloco 14 |
+| CA38 | Quando uma fala vai começar, a música abaixa sem degrau: leva mais de 0,4 s para ir de 0,50 a 0,25 | bloco 14 |
 
 ### Dados
 `historias.json` (campos `faixas` e `capa`) e `faixas/<id da história>/` (`partitura.json`, `vozes.mp3`, `efeitos.mp3`,
@@ -149,3 +176,8 @@ responde (o servidor de teste é uma imitação).
   no piloto B, então fica como está e vai para o ouvido dele (pendência 58); (2) dois detalhes dos créditos que tinham
   caído, repostos; (3) a conferência "a música do app fica calada" não prova nada quando a música do app nem chegou a
   tocar (fica registrado; o teste da RN-6 de verdade é o bloco 6). Não conferido: como soa; iPhone e Safari.
+- 24/12/2026, 1.32.1: RN-22 (música abaixo da narração e sem cortes; controle de volume na história; botão 🎶 no topo) e
+  RN-23 (regra de produção das trilhas, ainda não implementada no tocador), CA31 a CA38; RN-4, RN-5, CA4 e CA5
+  corrigidas para os níveis novos. Pedido do dono depois de ouvir uma história em faixas no app. O bloco 14 também
+  prova, com a música do app tocando de verdade, que ela se cala na história em faixas (achado 3 da revisão da 1.31.0).
+  Não conferido: como soa (os níveis foram medidos, não ouvidos); iPhone e Safari; aparelho sem WebAudio.
