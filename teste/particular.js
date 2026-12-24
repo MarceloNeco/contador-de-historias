@@ -191,6 +191,10 @@ const noAcervo = async (page) => { await page.evaluate(() => { const l = documen
     const csp = (/http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html) || [])[1] || '';
     const midia = ((csp.split(';').map((s) => s.trim()).find((s) => s.startsWith('media-src ')) || '').split(/\s+/).slice(1)).sort().join(' ');
     conf(midia === ["'self'", 'blob:', 'data:', SB].sort().join(' '), 'CA-P8 media-src: só o site, blob:, data: e o servidor da plataforma (' + midia + ')');
+    // guarda: o número da versão é o mesmo nos dois lugares em que o app o guarda
+    const vHist = (/const HISTORICO = \[\s*\['([\d.]+)'/.exec(fs.readFileSync(path.join(RAIZ, 'app.js'), 'utf8')) || [])[1];
+    const vConf = (/versaoApp:\s*'([\d.]+)'/.exec(fs.readFileSync(path.join(RAIZ, 'diretrizes-config.js'), 'utf8')) || [])[1];
+    conf(!!vHist && vHist === vConf, 'a versão do histórico (' + vHist + ') é a mesma do diretrizes-config.js (' + vConf + ')');
     const hj = fs.readFileSync(path.join(RAIZ, 'historias.json'), 'utf8');
     const pastas = fs.readdirSync(path.join(RAIZ, 'faixas')).filter((n) => fs.statSync(path.join(RAIZ, 'faixas', n)).isDirectory());
     conf(!/p[oô]ncio/i.test(hj) && pastas.join(',') === 'h_barulho_no_quintal', 'CA-P9 nada do livro particular no repositório (historias.json e faixas/ como estavam)');
