@@ -17,8 +17,8 @@
 
 | Pedaço | O que estamos validando | Data | Situação |
 |---|---|---|---|
-| Piloto para ouvir | O padrão agrada ao ouvido do Marcelo? (5 vozes, altura da música e dos efeitos, capa) | 23/12/2026 | em validação. O Marcelo disse "pode andar adiante, depois eu ouço" |
-| Piloto B (vozes abertas) | As três vozes adultas do Kokoro, com o tom mudado para as crianças, servem? Qual diferença para a versão A o Marcelo aceita? | 24/12/2026 | em validação. Ninguém ouviu ainda |
+| Piloto para ouvir | O padrão agrada ao ouvido do Marcelo? (5 vozes, altura da música e dos efeitos, capa) | 23/12/2026 | aprovado pelo ouvido do Marcelo em 24/12/2026 ("as duas são muito boas") |
+| Piloto B (vozes abertas) | As três vozes adultas do Kokoro, com o tom mudado para as crianças, servem? Qual diferença para a versão A o Marcelo aceita? | 24/12/2026 | aprovado em 24/12/2026. Decisão: os dois caminhos ficam (vozes abertas valem já e servem de reserva se faltar crédito; ElevenLabs entra com a aprovação dela por escrito) |
 | Texto acendendo palavra por palavra | Ajuda a criança a ler junto, ou distrai? | 24/12/2026 | em validação, só no piloto B. Não está no app |
 | História em faixas dentro do app | O tocador obedece à partitura dentro da tela de história de hoje (mesmos botões, texto acompanhando, capa no alto)? | 23/12/2026 | construído na fatia 1, sem história pública; em validação |
 
