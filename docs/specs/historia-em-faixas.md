@@ -65,15 +65,17 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
   🔴 depende do Marcelo (pergunta 3 do quadro, página C).
 - RN-22 **Música abaixo da narração e sem cortes** (dono, 24/12/2026, depois de ouvir no app: "o volume da música está
   muito alto", "não quero mudanças súbitas"). 🟢 1.32.1, `faixas.js` e módulo `Musica` do `app.js`.
-  (a) Nível: com o volume de fábrica a música toca a 0,55 do arquivo (`NIVEL_MUSICA`) e a 0,35 disso, perto de 0,19,
-  enquanto alguém fala (`ABAIXA`); onde não há fala (só efeitos ou silêncio) ela volta a 0,55.
+  (a) Nível: a música toca a 0,55 do arquivo (`NIVEL_MUSICA`) e a 0,35 disso, perto de 0,19, enquanto alguém fala
+  (`ABAIXA`); onde não há fala (só efeitos ou silêncio) ela volta a 0,55. Desde a 1.32.2 isto é o Automático, e em
+  cima dele entra o nivelamento medido; no Manual a música não abaixa na fala (RN-24).
   (b) Sem degrau: o abaixar e o subir em volta das falas têm constante de tempo de 0,35 s (`RESPIRA`; antes 0,12 s).
   (c) Entrada e saída: a música da história entra do zero, em uns 2 s no primeiro play (`ENTRADA`) e em menos de 1 s ao
   continuar depois de pausa ou de pular de ponto; ao pausar, sair da história, no fim e ao acabar o trecho dela, desce
   0,8 s (`SAIDA`) e só então para. As vozes e os efeitos param na hora.
   (d) Ao abrir uma história em faixas, a música de fundo do app desce em 1,5 s antes de parar (antes, meio segundo).
   (e) Na história há um controle "Volume da música" logo abaixo do botão 🎶, ligado ao mesmo ajuste das Configurações
-  (`cfg.volMusica`; vale também na história comum); com a música desligada ele some. No topo do app, um botão 🎶/🔇
+  (`cfg.volMusica`; vale também na história comum); com a música desligada ele some. Desde a 1.32.2 ele só aparece
+  e só vale no Manual, abaixo das três posições, que ficam sempre à vista (RN-24). No topo do app, um botão 🎶/🔇
   liga e desliga a música de fundo (abaixo de 346 px de largura não cabe e fica só no 👤 e nas Configurações).
   Sem WebAudio não há como descer nem subir aos poucos: a música entra e para na hora, como antes.
 - RN-23 **Regra de produção das trilhas** (dono, 24/12/2026). 🔴 **Ainda não implementada no tocador**: vale para quem
@@ -82,6 +84,31 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
   um cruzamento de uns 3 s, já gravado dentro da trilha de música do capítulo (o tocador toca um arquivo só de música
   por história). Nada de música que para de uma vez ou começa de uma vez. (c) A música nunca fica mais alta que a
   narração; pode subir um pouco onde não há voz, só efeitos (o tocador já faz essa parte: RN-22).
+
+- RN-24 **Volume da música: Automático, Manual e Desligada** (dono, 24/12/2026: "queria que tivesse um modo
+  automático, que equalizasse [...] de acordo se estava gente falando ou não. E no automático, quando tiver a narração,
+  as vozes, tem que ficar num volume mais baixo para não atrapalhar"; cada história vem com a música num volume: média
+  de -33 a -36 dB nas trilhas medidas). 🟢 1.32.2, `faixas.js` (`medirMusica`, `nivelar`), `app.js` (`cfg.modoMusica`,
+  módulo `Musica`, `montarFaixas`), `index.html`.
+  (a) Três posições, na história (logo abaixo do 🎶) e em Configurações → 🎶 Música de fundo: Automático (o padrão,
+  também para quem já usava o app), Manual e Desligada (a de sempre, `cfg.musica = false`; o botão 🎶 continua ligando
+  e desligando, e ao ligar volta a posição em que estava). No Automático o controle deslizante some e aparece
+  "Volume da música: automático"; no Manual aparece o controle. A escolha fica em `cfg.modoMusica` (`'auto'` ou `'manual'`).
+  (b) História em faixas, Automático: a RN-22 (0,55; 0,35 disso na fala; entradas e saídas suaves) mais o nivelamento
+  medido. Um analisador mede a música antes de qualquer ganho; a cada pulso (100 ms) o tocador lê o RMS, faz a
+  média de TUDO o que a trilha já tocou (e não dos últimos segundos, para não desfazer o sobe e desce gravado na
+  trilha: mais baixa na fala, mais alta nas pausas) e, passado o começo (o primeiro segundo não entra na conta), multiplica o ganho por um fator que leva
+  a média da trilha a 0,0126 (-38 dBFS) na saída (na fala vale o 0,35 em cima disso). O fator fica entre 0,5 e 2 e muda devagar (constante de tempo de 1 s, sem degrau);
+  trecho de silêncio da própria música (RMS abaixo de 0,001) não conta, o fator fica como estava; sem medida (sem
+  WebAudio, áudio de outro endereço sem permissão) o fator fica 1. O controle deslizante não vale.
+  (c) História em faixas, Manual: ganho fixo = (volume ÷ 60) × 0,55, sem abaixar na fala e sem nivelamento; as
+  entradas e saídas suaves continuam.
+  (d) História comum (música do app): Automático é o de antes (baixinha, mais baixa quando a voz lê), no volume
+  de fábrica (60): o controle deslizante, escondido, não vale em tela nenhuma; Manual fica no volume do controle (× o nível da história, 0,22), sem abaixar quando a voz lê.
+  Sem medição.
+  Limites: trilha mais de 6 dB acima ou abaixo do ponto de fator 1 (-32,8 dB) fica fora do alvo, porque o fator para
+  em 0,5 e 2; a medida é da soma dos dois canais (o analisador junta em um), então música muito aberta em estéreo sai
+  até 3 dB acima do alvo.
 
 ### Critérios de aceite
 
@@ -118,13 +145,22 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA29 | A produção e os créditos dizem de onde veio cada coisa, e nada vem da ElevenLabs | bloco 12 |
 | CA30 | No app, vinda do acervo: abre em faixas (11 falas, 5 sons, capa, nomes de quem fala), as três faixas tocam juntas e a tela bloqueada mostra título e capa | bloco 12 |
 | CA31 | Com o volume de fábrica, enquanto alguém fala a música fica em no máximo 0,20; num trecho sem fala fica perto de 0,55, e entre duas falas próximas sobe sem passar disso | blocos 2, 6 e 14 |
-| CA32 | Na história há um controle de volume da música no volume guardado; baixar para 30 leva a música da história a perto de 0,28 sem fala e 0,10 na fala, guarda o valor e muda o controle das Configurações (e o contrário); cabe em 360 px com os botões do topo na mesma linha; some com a música desligada | bloco 13; `teste/musica.js`, bloco 7 |
+| CA32 | Na história, no Manual (desde a 1.32.2; antes, sempre), há um controle de volume da música no volume guardado; baixar para 30 leva a música da história a perto de 0,28, com ou sem fala (até a 1.32.1, 0,10 na fala), guarda o valor e muda o controle das Configurações (e o contrário); cabe em 360 px com os botões do topo na mesma linha; some com a música desligada | bloco 13; `teste/musica.js`, bloco 7 |
 | CA33 | No topo do app há um botão 🎶 com nome e dica; em 360 px ele e os outros botões cabem, mesmo com 🎤 e cofre à mostra; um toque desliga a música (🔇, guardado), outro liga, e o botão da história acompanha | `teste/musica.js`, bloco 7 |
 | CA34 | Com a música do app tocando, ao abrir uma história em faixas ela desce aos poucos: meio segundo depois ainda toca, mais baixa; com 1 s ainda não parou; depois para | bloco 14 |
 | CA35 | No primeiro play a música da história entra do zero, vai subindo e chega a 0,55 num trecho sem fala | bloco 14 |
 | CA36 | Ao pausar e ao sair da história tocando, a música desce antes de parar (0,4 s depois ainda toca, mais baixa) e só então para; as vozes param na hora | bloco 14 (pausar e fechar também nos blocos 3, 4 e 5) |
 | CA37 | Ao continuar depois da pausa, a música volta do zero, sobe e chega de novo ao nível cheio | bloco 14 |
 | CA38 | Quando uma fala vai começar, a música abaixa sem degrau: leva mais de 0,4 s para ir de 0,50 a 0,25 | bloco 14 |
+| CA39 | Na história em faixas há três posições, Automático, Manual e Desligada, e o padrão é Automático: o controle deslizante não aparece, o texto diz "Volume da música: automático", o volume guardado (30) não vale (música em 0,55 sem fala) e em 360 px tudo aparece, com os botões do alto na mesma linha | bloco 15 |
+| CA40 | Tocar em Manual mostra o controle deslizante no volume guardado (cabe em 360 px) e guarda a escolha; no Manual vale o controle (30 → 0,28), a música não abaixa enquanto alguém fala e não há nivelamento (o que sai é a música vezes o ganho) | bloco 15 (e 13) |
+| CA41 | Desligada: a música da história fica sem som, as vozes seguem, o botão 🎶 vira 🔇 na história e no topo, e fica guardado; o 🎶 liga de novo na posição em que estava; com a música desligada, tocar em Manual (ou Automático) liga | bloco 15 |
+| CA42 | No Automático, duas trilhas iguais, uma 12 dB mais forte que a outra, ficam depois de 8 s a no máximo 3 dB uma da outra na saída, e as duas a no máximo 3 dB do alvo (-38 dB). Medido: -38,0 dB e -38,6 dB | bloco 16 |
+| CA43 | O fator do nivelamento nunca sai de 0,5 a 2 e não dá degrau: duas leituras seguidas (100 ms) diferem menos de 15 %; a trilha forte é abaixada aos poucos (o fator ainda está a caminho quando a música entra) e a fraca é levantada | bloco 16 |
+| CA44 | Música em silêncio (5 s no meio da trilha) não faz o fator disparar: quando o som volta, o fator é o de antes do silêncio | bloco 16 |
+| CA45 | Nas Configurações e na história comum, em 360 px, em PT e EN: as três posições, o padrão Automático sem controle deslizante; no Automático a música abaixa com a voz lendo (0,072), no Manual não (0,132); Desligada para a música e o 🎶, o interruptor e as três posições das Configurações acompanham; tocar em Automático liga de novo | `teste/musica.js`, bloco 8 (e 4 e 7) |
+| CA46 | Dado uma história em capítulos (com `serie`), em faixas ou comum, quando abro em 360 px, então acima do título do capítulo há uma linha de destaque com o nome do livro (`#lt-livro`, maior que a linha miúda, inteira na tela), a barra do alto mostra o nome do livro, e a linha miúda diz "capítulo N de M" sem repetir o nome; história solta fica como antes, sem a linha | bloco 17 |
+| CA47 | Dado uma trilha gravada mais baixa num trecho (a produção abaixa a música na fala), quando toca no Automático, então o fator não corre atrás do trecho baixo (menos de 1,6 vez o de antes, cinco segundos depois) e o trecho continua mais de 5 dB abaixo na saída: o nivelamento acerta a trilha inteira, não desfaz o sobe e desce gravado | bloco 16 |
 
 ### Dados
 `historias.json` (campos `faixas` e `capa`) e `faixas/<id da história>/` (`partitura.json`, `vozes.mp3`, `efeitos.mp3`,
@@ -181,3 +217,11 @@ responde (o servidor de teste é uma imitação).
   corrigidas para os níveis novos. Pedido do dono depois de ouvir uma história em faixas no app. O bloco 14 também
   prova, com a música do app tocando de verdade, que ela se cala na história em faixas (achado 3 da revisão da 1.31.0).
   Não conferido: como soa (os níveis foram medidos, não ouvidos); iPhone e Safari; aparelho sem WebAudio.
+- 24/12/2026, 1.32.2: RN-24 (volume da música Automático, Manual e Desligada; nivelamento medido no Automático da
+  história em faixas), CA39 a CA45; RN-22 (a) e (e) e CA32 ajustadas: o controle deslizante passa a ser do Manual, e no
+  Manual a música não abaixa na fala. Pedido do dono. O nível foi medido no sinal de verdade (antes dos ganhos e na
+  saída), no Chromium. Não conferido: como soa; iPhone e Safari (o analisador com `<audio>` no WebAudio); aparelho sem
+  WebAudio; trilha de verdade (as de teste são tons).
+  Na mesma versão, CA46: nome do livro em destaque na tela da história em capítulos (dono, 24/12/2026: "Na tela da
+  história, era o nome do cap 1 q me confundiu"); vale também para a história comum. `app.js` (`Leitor.abrir`) e
+  `index.html` (`#lt-livro`).

@@ -1,6 +1,7 @@
 /* Teste da música de fundo (v1.28.0): abertura, escolher a história, história baixinha, fim da história, ligar/desligar,
    trocar, escolher a música, sair do app, outro som tocando e o service worker guardando para tocar sem internet.
-   Tudo local (internet de mentira, voz do aparelho de mentira). Uso: node teste/musica.js */
+   Tudo local (internet de mentira, voz do aparelho de mentira). Uso: node teste/musica.js
+   Desde a 1.32.2 (bloco 8): as três posições do volume da música, Automático, Manual e Desligada. */
 const { contexto, semear, vozDeMentira, vigiar, iniciar } = require('./comum');
 
 const HISTORIA = { id: 'teste_1', titulo: 'Historia de teste', idade: '6-9', tema: 'lua', personagens: '', serie: '', ordem: 0,
@@ -23,7 +24,8 @@ async function abrir(browser, base, cfg, opc) {
   await vozDeMentira(ctx);
   await ctx.addInitScript(espiar);
   await ctx.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '#assist-balao,#assist-dica,#assist-btn{display:none!important}'; document.head.appendChild(e); }); });
-  await semear(ctx, { ch_config: Object.assign({ motorVoz: 'nativo', carregarGithub: false }, cfg || {}), ch_historias: [HISTORIA], ch_assist: { tour: true, vistas: {} } });
+  await semear(ctx, Object.assign({ ch_config: Object.assign({ motorVoz: 'nativo', carregarGithub: false }, cfg || {}), ch_historias: [HISTORIA], ch_assist: { tour: true, vistas: {} } },
+    opc && opc.idioma ? { 'dgo:global:idioma': JSON.stringify(opc.idioma) } : {}));
   const page = await ctx.newPage();
   const erros = []; vigiar(page, erros);
   await page.goto(base + '/index.html');
@@ -37,6 +39,8 @@ const estado = (page) => page.evaluate(() => {
 });
 const esperar = async (page, fn, ms) => { const t0 = Date.now(); let e; while (Date.now() - t0 < (ms || 8000)) { e = await estado(page); if (fn(e)) return e; await page.waitForTimeout(150); } return e; };
 const perto = (v, alvo) => v !== null && Math.abs(v - alvo) < 0.02;
+// toca num botão como a pessoa; false = o botão não existe ou não aparece
+const tocarEm = async (page, sel) => { const b = await page.$(sel); if (!b || !(await b.isVisible())) return false; await b.click(); return true; };
 
 (async () => {
   const { base, browser, fechar } = await iniciar();
@@ -100,6 +104,7 @@ const perto = (v, alvo) => v !== null && Math.abs(v - alvo) < 0.02;
     e = await esperar(page, (x) => x.arq === 'city-sunshine.mp3');
     conf(e.arq === 'city-sunshine.mp3', 'escolher na lista "Enquanto escolhe a história": toca a escolhida');
     await page.selectOption('#mu-sel-historia', '1');
+    await tocarEm(page, '#modo-musica button[data-modo=manual]');   // desde a 1.32.2 o controle deslizante é do Manual
     await page.fill('#rng-musica', '100'); await page.dispatchEvent('#rng-musica', 'change');
     e = await esperar(page, (x) => perto(x.vol, 0.45), 4000);
     conf(perto(e.vol, 0.45), 'volume da música a 100%: 0,45 enquanto escolhe');
@@ -200,6 +205,7 @@ const perto = (v, alvo) => v !== null && Math.abs(v - alvo) < 0.02;
       await page.click('#lista-acervo .hist[data-id=teste_1]');
       e = await esperar(page, (x) => x && perto(x.vol, 0.132));
       const LEITOR = ['#btn-fechar-leitor', '#btn-inicio-leitor', '#btn-musica-leitor', '#btn-fav', '#btn-menu-hist'];
+      await tocarEm(page, '#modo-musica-leitor button[data-modo=manual]');   // desde a 1.32.2 o controle deslizante é do Manual
       f = await fora(LEITOR.concat(['#rng-musica-leitor']));
       const linha = await page.evaluate((ss) => new Set(ss.map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top))).size, LEITOR);
       conf(f.length === 0 && linha === 1, 'na história, em 360 px, o controle de volume da música cabe e os botões do topo continuam na mesma linha' + (f.length ? ' — fora: ' + f.join(', ') : ''));
@@ -219,6 +225,73 @@ const perto = (v, alvo) => v !== null && Math.abs(v - alvo) < 0.02;
       t = await page.evaluate(() => ({ leitor: (document.querySelector('#rng-musica-leitor') || {}).value, txt: (document.querySelector('#lbl-musica-leitor') || {}).textContent }));
       conf(t.leitor === '80' && t.txt === '80', 'mexer em Configurações também muda o controle da história (' + JSON.stringify(t) + ')');
       conf(erros.length === 0, 'sem erro de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''));
+      await ctx.close();
+    }
+
+    console.log('8. Volume da música: Automático, Manual e Desligada, nas Configurações e na história comum (1.32.2)');
+    {
+      ({ ctx, page, erros } = await abrir(browser, base, null, { largura: 360, altura: 740 }));
+      const fora = (sels) => page.evaluate((ss) => ss.map((s) => { const el = document.querySelector(s); if (!el) return s + ' (não existe)';
+        const r = el.getBoundingClientRect(); return (r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= window.innerWidth + 0.5) ? '' : s + ' (' + Math.round(r.left) + ' a ' + Math.round(r.right) + ')'; }).filter(Boolean)
+        .concat(document.documentElement.scrollWidth > window.innerWidth + 1 ? ['a página rola para o lado'] : []), sels);
+      // o que a pessoa vê: `grupo` são os três botões, `rng` o controle deslizante, `caixa` onde está o texto
+      const tela = (grupo, rng, caixa) => page.evaluate(([g, r, c]) => { const el = document.querySelector(r), cx = document.querySelector(g) && document.querySelector(g).closest(c);
+        return { on: Array.from(document.querySelectorAll(g + ' button.on')).map((b) => b.dataset.modo).join(','), botoes: Array.from(document.querySelectorAll(g + ' button')).map((b) => b.textContent.trim()).join('|'),
+          rng: !!el && el.offsetParent !== null, txt: cx ? cx.innerText : '', cabe: !!cx && cx.scrollWidth <= cx.clientWidth + 1,
+          nota: document.querySelector('#btn-musica-leitor').textContent, topo: (document.querySelector('#btn-musica-topo') || {}).textContent,
+          tg: document.querySelector('#tg-musica').classList.contains('on'), cfg: JSON.parse(localStorage.getItem('ch_config')) }; }, [grupo, rng, caixa]);
+      const CFG = ['#modo-musica', '#rng-musica', '.card'], HIST = ['#modo-musica-leitor', '#rng-musica-leitor', '#vol-musica-leitor'];
+      const modos = (g) => ['auto', 'manual', 'desligada'].map((m) => g + ' button[data-modo=' + m + ']');
+
+      await page.click('nav.tabs button[data-tela=config]'); await page.waitForTimeout(300);
+      let t = await tela(...CFG);
+      conf(t.on === 'auto' && t.botoes === 'Automático|Manual|Desligada', 'nas Configurações há três posições, Automático, Manual e Desligada, e o padrão é Automático (' + t.botoes + '; ligada: ' + t.on + ')');
+      conf(!t.rng && /Volume da música: automático/.test(t.txt), 'no Automático o controle deslizante não aparece e o texto diz "Volume da música: automático"');
+      let f = await fora(modos('#modo-musica'));
+      conf(f.length === 0 && t.cabe, 'em 360 px as três posições cabem nas Configurações' + (f.length ? ' — fora: ' + f.join(', ') : ''));
+
+      await page.click('nav.tabs button[data-tela=acervo]');
+      await page.click('#lista-acervo .hist[data-id=teste_1]');
+      let e = await esperar(page, (x) => x && perto(x.vol, 0.132));
+      t = await tela(...HIST);
+      conf(t.on === 'auto' && !t.rng && /Volume da música: automático/.test(t.txt), 'na história comum o padrão também é Automático, sem controle deslizante, com o texto "Volume da música: automático" (' + JSON.stringify({ on: t.on, rng: t.rng }) + ')');
+      const LEITOR = ['#btn-fechar-leitor', '#btn-inicio-leitor', '#btn-musica-leitor', '#btn-fav', '#btn-menu-hist'];
+      const linha = () => page.evaluate((ss) => new Set(ss.map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top))).size, LEITOR);
+      f = await fora(LEITOR.concat(modos('#modo-musica-leitor')));
+      conf(f.length === 0 && t.cabe && (await linha()) === 1, 'em 360 px tudo aparece na história, nada passa da borda e os botões do alto continuam na mesma linha' + (f.length ? ' — fora: ' + f.join(', ') : ''));
+
+      // a voz de mentira demora em cada frase, para dar tempo de trocar de posição com a voz lendo
+      await page.evaluate(() => { window.speechSynthesis.speak = (u) => { window.__falas.push(u.text); setTimeout(() => { try { u.onend && u.onend({}); } catch (x) {} }, 3500); }; });
+      const lendo = () => page.evaluate(() => document.querySelector('#btn-play').textContent === '⏸');
+      await page.click('#btn-play');
+      e = await esperar(page, (x) => perto(x.vol, 0.072), 4000);
+      conf(perto(e.vol, 0.072), 'Automático, com a voz lendo: a música abaixa, como sempre (0,072)');
+      const trocou = await tocarEm(page, '#modo-musica-leitor button[data-modo=manual]');
+      e = await esperar(page, (x) => perto(x.vol, 0.132), 3000);
+      conf(trocou && perto(e.vol, 0.132) && await lendo(), 'Manual, com a voz lendo: a música NÃO abaixa, fica no volume do controle (' + (e && e.vol) + ')');
+      t = await tela(...HIST);
+      f = await fora(LEITOR.concat(modos('#modo-musica-leitor'), ['#rng-musica-leitor']));
+      conf(trocou && t.on === 'manual' && t.rng && t.cfg.modoMusica === 'manual' && f.length === 0 && t.cabe && (await linha()) === 1, 'Manual: o controle deslizante aparece, cabe em 360 px, e a escolha fica guardada' + (f.length ? ' — fora: ' + f.join(', ') : ''));
+      conf((await tela(...CFG)).on === 'manual', 'as Configurações acompanham (Manual)');
+
+      const desligou = await tocarEm(page, '#modo-musica-leitor button[data-modo=desligada]');
+      e = await esperar(page, (x) => x.parada, 3000);
+      t = await tela(...HIST);
+      conf(desligou && e.parada && t.on === 'desligada' && t.nota === '🔇' && t.topo === '🔇' && t.cfg.musica === false, 'Desligada: a música para, o botão 🎶 vira 🔇 (na história e no topo) e fica guardado');
+      conf(desligou && !t.rng && !/automático/.test(t.txt) && !t.tg && (await tela(...CFG)).on === 'desligada', 'desligada: sem controle deslizante nem texto do automático; nas Configurações, o interruptor e as três posições acompanham');
+      const voltou = await tocarEm(page, '#modo-musica-leitor button[data-modo=auto]');
+      e = await esperar(page, (x) => !x.parada, 3000);
+      t = await tela(...HIST);
+      conf(voltou && !e.parada && t.on === 'auto' && t.nota === '🎶' && t.tg && t.cfg.musica === true && t.cfg.modoMusica === 'auto', 'tocar em Automático com a música desligada: liga de novo, no Automático');
+      conf(erros.length === 0, 'sem erro de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''));
+      await ctx.close();
+
+      ({ ctx, page, erros } = await abrir(browser, base, null, { largura: 360, altura: 740, idioma: 'en' }));
+      await page.click('nav.tabs button[data-tela=config]'); await page.waitForTimeout(300);
+      t = await tela(...CFG);
+      conf(t.botoes === 'Automatic|Manual|Off' && /Music volume: automatic/.test(t.txt), 'em inglês: Automatic, Manual, Off e "Music volume: automatic" (' + t.botoes + ')');
+      f = await fora(modos('#modo-musica'));
+      conf(f.length === 0 && t.cabe, 'em inglês também cabe em 360 px' + (f.length ? ' — fora: ' + f.join(', ') : ''));
       await ctx.close();
     }
   } finally { await fechar(); }

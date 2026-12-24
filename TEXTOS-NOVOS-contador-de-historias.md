@@ -642,3 +642,18 @@ Nenhum texto novo de tela.
 | Aviso ao tocar no 🎶 do topo | 🎶 Música de fundo ligada · 🔇 Música de fundo desligada | 🎶 Background music on · 🔇 Background music off (os mesmos do botão da história) |
 
 Nenhum texto novo de tradução: todos já existiam no botão 🎶 da história e nas Configurações.
+
+# v1.32.2 — Volume da música: Automático, Manual e Desligada
+
+| Onde | PT | EN |
+|---|---|---|
+| Novidades (`HISTORICO`) | cinco linhas, PT e EN | idem |
+| História (logo abaixo do botão 🎶) e Configurações → 🎶 Música de fundo: as três posições | Automático · Manual · Desligada | Automatic · Manual · Off |
+| As três posições, nome do grupo para leitor de tela | Volume da música | Music volume |
+| Abaixo das três posições, no Automático | Volume da música: automático | Music volume: automatic |
+| Abaixo das três posições, no Manual | Volume da música: N% (o de antes) | Music volume: N% |
+
+Os textos novos estão no `app.js` (`Musica.pintar`, com `T('pt','en')`); nada novo no `diretrizes-config.js`.
+
+Nome do livro em destaque na história em capítulos: nenhum texto novo de tela. A linha nova mostra o nome do livro como
+ele está na história; a linha miúda só deixou de repetir esse nome ("capítulo N de M · …", o texto de antes).

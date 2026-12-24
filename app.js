@@ -129,7 +129,8 @@ const configPadrao = {
   fonte:19, telaAcesa:true, destaque:true, usarVozGuardada:true,
   protegerNomes:true, comandosVoz:false, comandosIA:false,
   tema:'escuro', reduzirAnimacoes:false,
-  musica:true, volMusica:60, musicaAbertura:0, musicaNavegar:0, musicaHistoria:0
+  musica:true, volMusica:60, musicaAbertura:0, musicaNavegar:0, musicaHistoria:0,
+  modoMusica:'auto'   // volume da música (v1.32.2): 'auto' (o app cuida) ou 'manual' (vale o controle deslizante)
 };
 const statsPadrao = { leituras:0, segundos:0, ultimaNoite:'', sequencia:0 };
 
@@ -744,8 +745,9 @@ const Musica = (function(){
     return aberturaFeita ? 'navegar' : 'abertura';
   }
   function nivelAgora(){
-    const base = (Number(cfg.volMusica)||0)/100;
-    if(modo==='historia') return base * ((vozFalando() || outros.size) ? NIVEL.falando : NIVEL.historia);
+    const base = (cfg.modoMusica==='manual' ? (Number(cfg.volMusica)||0) : configPadrao.volMusica)/100;   // no Automático o controle não vale (v1.32.2)
+    // no Manual (v1.32.2) a música da história fica no volume do controle, sem abaixar quando a voz lê
+    if(modo==='historia') return base * ((cfg.modoMusica!=='manual' && (vozFalando() || outros.size)) ? NIVEL.falando : NIVEL.historia);
     return outros.size ? 0 : base * NIVEL[modo];
   }
   function montar(){
@@ -834,7 +836,13 @@ const Musica = (function(){
       : T('Começa no próximo toque na tela.','Starts on the next tap on the screen.');
     ['abertura','navegar','historia'].forEach(k=>{ const s = $('#mu-sel-'+k); if(s) s.value = String(lerFaixa(k)); });
     $$('#btn-musica-leitor,#btn-musica-topo').forEach(b=>{ b.textContent = cfg.musica ? '🎶' : '🔇'; b.setAttribute('aria-label', cfg.musica ? T('Desligar a música de fundo','Turn background music off') : T('Ligar a música de fundo','Turn background music on')); b.setAttribute('aria-pressed', String(!!cfg.musica)); b.title = T('Música de fundo','Background music'); });
-    const vl = $('#vol-musica-leitor'); if(vl) vl.classList.toggle('oculto', !cfg.musica);
+    // volume da música (v1.32.2): Automático, Manual ou Desligada; o controle deslizante só aparece no Manual
+    const pos = !cfg.musica ? 'desligada' : cfg.modoMusica==='manual' ? 'manual' : 'auto';
+    const nomes = { auto: T('Automático','Automatic'), manual: T('Manual','Manual'), desligada: T('Desligada','Off') };
+    $$('#modo-musica,#modo-musica-leitor').forEach(g=>g.setAttribute('aria-label', T('Volume da música','Music volume')));
+    $$('#modo-musica button,#modo-musica-leitor button').forEach(b=>{ b.textContent = nomes[b.dataset.modo]; b.classList.toggle('on', b.dataset.modo===pos); b.setAttribute('aria-pressed', String(b.dataset.modo===pos)); });
+    $$('.vm-auto').forEach(e=>{ e.textContent = T('Volume da música: automático','Music volume: automatic'); e.classList.toggle('oculto', pos!=='auto'); });
+    $$('.vm-manual').forEach(e=>e.classList.toggle('oculto', pos!=='manual'));
     $$('#rng-musica,#rng-musica-leitor').forEach(r=>{ r.value = cfg.volMusica; });
     $$('#lbl-musica,#lbl-musica-leitor').forEach(l=>{ l.textContent = cfg.volMusica; });
   }
@@ -863,6 +871,13 @@ const Musica = (function(){
     $$('#rng-musica,#rng-musica-leitor').forEach(rng=>{
       rng.addEventListener('input', ()=>{ cfg.volMusica = Number(rng.value); pintar(); if(modo) volume(nivelAgora(), 0.2); });
       rng.addEventListener('change', salvarCfg); });
+    // as três posições, nas Configurações e na história: Desligada é o desligar de sempre; as outras ligam, se preciso
+    $$('#modo-musica button,#modo-musica-leitor button').forEach(b=>b.addEventListener('click', ()=>{
+      if(b.dataset.modo==='desligada'){ ligarDesligar(false); return; }
+      cfg.modoMusica = b.dataset.modo;
+      if(!cfg.musica){ ligarDesligar(true); return; }
+      salvarCfg(); pintar(); if(modo) volume(nivelAgora(), 0.4);
+    }));
     const tr = $('#btn-musica-trocar'); if(tr) tr.addEventListener('click', ()=>{ if(!cfg.musica) ligarDesligar(true); comecou = true; dormindo = false; proxima(); });
     $$('#btn-musica-leitor,#btn-musica-topo').forEach(bl=>bl.addEventListener('click', ()=>{ ligarDesligar(); toast(cfg.musica ? T('🎶 Música de fundo ligada','🎶 Background music on') : T('🔇 Música de fundo desligada','🔇 Background music off')); }));
     document.addEventListener('dgo:idioma', pintar);
@@ -1869,8 +1884,10 @@ const Leitor = (function(){
   function montarFaixas(h, partitura){
     fx = ContadorFaixas.montar({ partitura, pasta: h.faixas || '', url: partitura.enderecos, onde: $('#lt-texto'),
       // os ajustes do app valem: com os volumes de fábrica (35 e 60) os efeitos tocam como foram produzidos
-      // e a música fica no nível da história (NIVEL_MUSICA, no faixas.js)
-      volumes: ()=>({ efeitos: cfg.efeitos ? (Number(cfg.volEfeitos)||0)/35 : 0, musica: cfg.musica ? (Number(cfg.volMusica)||0)/60 : 0 }),
+      // e a música fica no nível da história (NIVEL_MUSICA, no faixas.js). Volume da música (v1.32.2): no Automático
+      // o controle deslizante não vale (o tocador abaixa na fala e nivela pelo que mede); no Manual vale só ele
+      volumes: ()=>{ const manual = cfg.modoMusica==='manual';
+        return { efeitos: cfg.efeitos ? (Number(cfg.volEfeitos)||0)/35 : 0, musica: !cfg.musica ? 0 : manual ? (Number(cfg.volMusica)||0)/60 : 1, musicaAuto: !manual }; },
       destacar: ()=>!!cfg.destaque,
       rolar: el=>{ const c=$('#leitor-corpo'), r=el.getBoundingClientRect(), rc=c.getBoundingClientRect();
         if(r.top < rc.top+70 || r.bottom > rc.bottom-70) c.scrollBy({ top: r.top - rc.top - c.clientHeight*0.34, behavior:'smooth' }); },
@@ -1967,9 +1984,12 @@ const Leitor = (function(){
       const iCap = caps.findIndex(c=>c.id===h.id);
       $('#btn-cap-ant').classList.toggle('oculto', !(iCap>0));
       $('#btn-cap-prox').classList.toggle('oculto', !(iCap>=0 && iCap+1<caps.length));
-      $('#leitor-titulo').textContent = h.titulo;
+      // história em capítulos (v1.32.2): o nome do livro em destaque, no alto e acima do título do capítulo
+      $('#leitor-titulo').textContent = h.serie || h.titulo;
+      $('#lt-livro').textContent = h.serie || '';
+      $('#lt-livro').classList.toggle('oculto', !h.serie);
       $('#lt-h2').textContent = h.titulo;
-      const pref = h.serie ? `${h.serie} · capítulo ${Math.max(1,iCap+1)} de ${caps.length} · ` : '';
+      const pref = h.serie ? `capítulo ${Math.max(1,iCap+1)} de ${caps.length} · ` : '';
       $('#lt-sub').textContent = pref + `${rotuloIdade(h.idade)} · ${minutosDe(h.texto)} min de leitura · ${h.leituras||0}× lida`;
       $('#lt-texto').style.fontSize = cfg.fonte+'px';
       $('#leitor-corpo').scrollTop=0;
@@ -3896,6 +3916,13 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.32.2','24/12/2026', [
+    ['O volume da música de fundo agora tem três posições: Automático, Manual e Desligada. O Automático já vem escolhido','Background music volume now has three positions: Automatic, Manual and Off. Automatic comes selected'],
+    ['No Automático, o app cuida do volume sozinho: nas histórias em faixas ele mede a música e deixa todas as histórias no mesmo volume, e abaixa quando alguém fala, para não atrapalhar a voz','In Automatic, the app looks after the volume by itself: in multi-track stories it measures the music and keeps every story at the same level, and lowers it when someone speaks so it does not get in the way of the voice'],
+    ['No Manual, vale o controle de volume: a música fica no volume que você escolheu, sem abaixar na fala','In Manual, the volume control applies: the music stays at the volume you chose, without lowering during speech'],
+    ['As três posições ficam na história, logo abaixo do botão 🎶, e em Configurações, em Música de fundo','The three positions are in the story, right below the 🎶 button, and in Settings, under Background music'],
+    ['Nas histórias em capítulos, o nome do livro aparece em destaque no alto da história','In stories with chapters, the book name now stands out at the top of the story']
+  ]],
   ['1.32.1','24/12/2026', [
     ['Nas histórias em faixas, a música ficou mais baixa para a voz aparecer: bem baixinha enquanto alguém fala, e sobe um pouco quando ninguém está falando','In multi-track stories, the music is now quieter so the voice stands out: very soft while someone speaks, and a little louder when nobody is speaking'],
     ['A música não começa nem para mais de uma vez: entra aos poucos, desce aos poucos ao pausar, ao sair e no fim, e a música do app some devagar quando a história abre','Music no longer starts or stops abruptly: it fades in, fades out when you pause, leave or reach the end, and the app music fades away gently when the story opens'],
