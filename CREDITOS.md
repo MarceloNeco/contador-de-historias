@@ -30,6 +30,24 @@ Como foram escolhidas (sem ouvir, por medida): animadas e claras na abertura (mu
 médias para escolher a história e, para a hora da história, as de poucos ataques por segundo e som mais escuro
 (kalimba e piano), para ficar por baixo da voz sem disputar com ela.
 
+## História em faixas "O barulho no quintal" (`faixas/h_barulho_no_quintal/`, desde a 1.31.0)
+
+Tudo aberto e gratuito. Nada veio da ElevenLabs.
+
+| Peça | O que é | Autor | Licença | Onde |
+|---|---|---|---|---|
+| Vozes | Kokoro-82M, vozes `pf_dora`, `pm_alex`, `pm_santa` (a Lia e o Tito são vozes de adulto com o tom levantado) | hexgrad | Apache 2.0 | huggingface.co/hexgrad/Kokoro-82M |
+| Tempo das palavras e conferência | Whisper "small", pelo faster-whisper | OpenAI / SYSTRAN | MIT | github.com/SYSTRAN/faster-whisper |
+| Música | "Shining Stars" (a mesma de `musicas/shining-stars.mp3`, no volume da mistura) | ver a lista acima | domínio público (CC0), FreePD | ver acima |
+| Grilos | "Outdoors_Night_CloseCrickets.wav" | MrFossy | Creative Commons 0 | freesound.org/people/MrFossy/sounds/521844/ |
+| Porta | "Gentle Door Close.wav" | monochromerose0 | Creative Commons 0 | freesound.org/people/monochromerose0/sounds/619695/ |
+| Motor | "CarArriveAndStop.wav" (um carro chegando no cascalho e desligando) | jmdh | Creative Commons 0 | freesound.org/people/jmdh/sounds/136536/ |
+| Passos | "walk_indoor_barefoot.mp3" | dragonmin | Creative Commons 0 | freesound.org/people/dragonmin/sounds/554592/ |
+| Capa | desenho vetorial feito em código (sem IA de imagem) | equipe | do próprio projeto | — |
+
+A licença de cada efeito foi lida na página do próprio som em 24/12/2026. A receita de produção está em
+`docs/piloto-faixas/`.
+
 ## Amostra da voz premium
 
 `amostra-voz-premium.wav`: gravada pelo dono do projeto com a voz configurada no RootifyONE.

@@ -621,3 +621,12 @@ casos. Os textos da janela do cofre vêm do master (`cofre.js` 1.6.1).
 | Novidades (`HISTORICO`) | uma linha, PT e EN | idem |
 
 Nenhum texto novo de tela.
+
+# v1.31.0 — Primeira história em faixas ("O barulho no quintal")
+
+| Onde | PT | EN |
+|---|---|---|
+| Novidades (`HISTORICO`) | duas linhas, PT e EN | idem |
+| A história | só em português (texto e vozes) | não há versão em inglês |
+
+Nenhum texto novo de tela.

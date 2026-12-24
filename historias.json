@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-10-09T10:46:04.545881+00:00",
+ "atualizadoEm": "2026-12-24T12:46:43.603062+00:00",
  "historias": [
   {
    "id": "h_00_a-p-rola-m-gica-do-lago-cris",
@@ -505,6 +505,21 @@
    "favorita": false,
    "serie": "",
    "ordem": 0
+  },
+  {
+   "id": "h_barulho_no_quintal",
+   "titulo": "O barulho no quintal",
+   "texto": "Era uma noite fresquinha na casa amarela do fim da rua. Lá fora, os grilos cantavam baixinho, e a lua espiava pela janela do quarto do Tito e da Lia.\n\n— Hora de dormir, meus amores. Amanhã tem passeio no sítio do vovô.\n\n— Ah, mamãe... só mais uma historinha? Bem pequenininha!\n\nA mamãe sorriu, apagou a luz e fechou a porta, bem devagar.\n\nTudo ficou quietinho. Mas, de repente... o Tito ouviu um barulho lá fora.\n\n— Lia! Você ouviu isso? Parece um motor... vindo do quintal!\n\n— Será que é um disco voador?\n\nOs dois foram até a janela, na pontinha dos pés. E sabe o que eles viram?\n\n— Oi, crianças! Sou eu! Trouxe a caminhonete do vovô para o passeio de amanhã.\n\n— É o papai!\n\nTito e Lia riram, voltaram para a cama e fecharam os olhinhos. E os grilos continuaram cantando... até todo mundo dormir.",
+   "idade": "2-5",
+   "tema": "um barulho no quintal na hora de dormir",
+   "personagens": "Tito, Lia, a mamãe e o papai",
+   "criadaEm": "2026-12-24T12:46:43.603062+00:00",
+   "origem": "manual",
+   "leituras": 0,
+   "favorita": false,
+   "serie": "",
+   "ordem": 0,
+   "faixas": "faixas/h_barulho_no_quintal/"
   }
  ]
 }
