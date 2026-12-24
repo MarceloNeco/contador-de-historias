@@ -3602,7 +3602,7 @@ const Copia = (function(){
   async function criar(senha, andamento, nomes){
     const ajustes = {}; Object.keys(cfg).forEach(k=>{ if(!segredo(k)) ajustes[k] = cfg[k]; });
     Object.assign(ajustes, nomes || {});     // os nomes das crianças só vão aqui, dentro do conteúdo embaralhado
-    const conteudo = new TextEncoder().encode(JSON.stringify({ app:'contador-de-historias', versao:VERSAO, em:new Date().toISOString(), historias, cfg:ajustes, stats }));
+    const conteudo = new TextEncoder().encode(JSON.stringify({ app:'contador-de-historias', versao:VERSAO, em:new Date().toISOString(), historias: historias.filter(h=>!h.particular), cfg:ajustes, stats }));
     const bruta = aleatorio(32), codigo = codigoNovo(), iv = aleatorio(12);
     const chave = await crypto.subtle.importKey('raw', bruta, 'AES-GCM', false, ['encrypt']);
     const dados = b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, chave, conteudo)));
@@ -4344,7 +4344,7 @@ const Comandos = (function(){
     const acoes = ['tocar','pausar','voltar','avancar','capProx','capAnt','inicio','rapido','devagar','favorita','lida','fechar','sugestao','acervo','criar','abrirTitulo','nenhum'];
     const prompt = 'Você traduz pedidos falados por uma família num app de histórias infantis em UM comando.\n' +
       'Comandos possíveis: '+acoes.join(', ')+'.\n' +
-      'Títulos disponíveis: '+historias.slice(0,80).map(h=>h.titulo).join(' | ')+'\n' +
+      'Títulos disponíveis: '+historias.filter(h=>!h.particular).slice(0,80).map(h=>h.titulo).join(' | ')+'\n' +
       'Pedido: "'+frase+'"\n' +
       'Responda só com JSON, sem comentários: {"acao":"...","titulo":"(se abrirTitulo)","tema":"(se criar)"}';
     try{
@@ -5037,10 +5037,18 @@ var Particulares = (function(){
     if(conta && conta!==id){ tirar(); esquecer(); conta = ''; }
     const lista = await porta.listar();
     if(meu!==vez || Plataforma.uid()!==id) return;   // entrou outro pedido ou a conta mudou enquanto esperava
-    const e = lerEstado(), salvo = (e.conta===id && e.h) || {};
-    const tinha = tirar(); conta = id;
-    lista.forEach(h=>{ if(!historias.some(x=>x.id===h.id)) historias.push(Object.assign({ leituras:0, favorita:false, lida:false, posFrase:0, frasesTotal:0, ouvidaEm:'' }, h, salvo[h.id]||{})); });
-    if(tinha || lista.length){ historias.sort((a,b)=> (b.criadaEm||'').localeCompare(a.criadaEm||'')); pintarTudo(); }
+    if(lista===null){ conta = conta || id; return; }  // não deu para saber (sem internet): fica o que já está na tela
+    const e = lerEstado(), salvo = (e.conta===id && e.h) || {}, ids = new Set(lista.map(h=>h.id));
+    conta = id;
+    // quem saiu da pasta some; quem continua é atualizado NO LUGAR (o leitor aberto e o andamento seguem valendo)
+    const antes = historias.length; let mudou = false;
+    historias = historias.filter(h=>!h.particular || ids.has(h.id)); if(historias.length!==antes) mudou = true;
+    lista.forEach(h=>{
+      const j = historias.find(x=>x.id===h.id);
+      if(j){ if(j.particular) Object.keys(h).forEach(k=>{ if(j[k]!==h[k]){ j[k] = h[k]; mudou = true; } }); return; }   // id igual ao de uma história comum: a comum fica
+      historias.push(Object.assign({ leituras:0, favorita:false, lida:false, posFrase:0, frasesTotal:0, ouvidaEm:'' }, h, salvo[h.id]||{})); mudou = true;
+    });
+    if(mudou){ historias.sort((a,b)=> (b.criadaEm||'').localeCompare(a.criadaEm||'')); pintarTudo(); }
   }
   document.addEventListener('ch:conta', ()=>{ sincronizar().catch(()=>{}); });
   Dados.esperar().then(()=>sincronizar()).catch(()=>{});
@@ -5069,7 +5077,8 @@ const Nuvem = (function(){
   const igual = (a, b) => JSON.stringify(a)===JSON.stringify(b);
   const q = encodeURIComponent;
   const iso = x => { const d = new Date(x); return isNaN(d) ? '' : d.toISOString(); };
-  const doAcervo = h => /^h_/.test(h.id);          // as do acervo do app (historias.json) já estão no site para todos
+  const doAcervo = h => /^h_/.test(h.id) || !!h.particular;   // particular: mora na pasta fechada da conta, não sobe por aqui
+  // (abaixo, "do acervo" quer dizer: o app não leva para a nuvem das histórias da pessoa)          // as do acervo do app (historias.json) já estão no site para todos
   const nid = h => h.nuvemId || h.id;               // id na conta (o do aparelho, salvo quando o banco não aceita)
   const cont = h => ({ titulo:h.titulo||'', texto:h.texto||'', idade:h.idade||'', tema:h.tema||'', personagens:h.personagens||'',
     serie:h.serie||'', ordem:Number(h.ordem)||0, criadaEm:h.criadaEm||'', origem:h.origem||'' });

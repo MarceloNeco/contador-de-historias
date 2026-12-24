@@ -19,7 +19,8 @@
         return fetch(api + '/' + caminho, opc);
       }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
     }
-    // a lista da conta; conta sem pasta, sem internet ou lista estragada = lista vazia (nunca erro na tela)
+    // a lista da conta. Conta sem pasta = lista vazia. Sem internet ou servidor fora = null (não deu para saber:
+    // quem chama mantém o que já tinha). Nunca erro na tela.
     function listar() {
       var id = o.uid();
       if (!id) return Promise.resolve([]);
@@ -30,7 +31,7 @@
           return { id: String(h.id), titulo: String(h.titulo), texto: String(h.texto), idade: h.idade || '6-9', tema: h.tema || '', personagens: h.personagens || '',
             serie: h.serie || '', ordem: Number(h.ordem) || 0, criadaEm: h.criadaEm || '', origem: 'particular', pasta: h.pasta, particular: id };
         });
-      }, function () { return []; });
+      }, function (e) { return /^http 4\d\d$/.test(String(e && e.message)) ? [] : null; });
     }
     // abre uma história: devolve a partitura conferida e url(arquivo) com o endereço assinado de cada arquivo dela
     function abrir(h) {

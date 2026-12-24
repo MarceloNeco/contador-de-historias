@@ -83,7 +83,8 @@
 
     // ---- som: um <audio> por faixa ----
     // o.url(arquivo): quem monta pode dar o endereço de cada arquivo (história particular: endereço assinado do depósito)
-    function novo(arquivo) { var a = new Audio(); a.preload = 'auto'; a.src = o.url ? o.url(arquivo) : endereco(o.pasta, arquivo); return a; }
+    function novo(arquivo) { var a = new Audio(); a.preload = 'auto'; if (o.url) a.crossOrigin = 'anonymous';   // de outro endereço: sem isto o WebAudio entrega silêncio
+      a.src = o.url ? o.url(arquivo) : endereco(o.pasta, arquivo); return a; }
     var aVozes = novo(p.faixas.vozes.arquivo);
     var aEfeitos = p.faixas.efeitos && p.faixas.efeitos.arquivo ? novo(p.faixas.efeitos.arquivo) : null;
     var aMusica = mus && mus.arquivo ? novo(mus.arquivo) : null;
