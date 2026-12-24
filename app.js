@@ -788,11 +788,13 @@ const Musica = (function(){
       volume(nivelAgora(), 1.2);
     }
   }
+  // devagar: true = fim da história (8 s); número = segundos da descida; sem nada = meio segundo
   function parar(devagar){
     if(!audio) return;
     const m = modo; modo = '';
-    volume(0, devagar ? 8 : 0.5);
-    setTimeout(()=>{ if(!modo && audio) audio.pause(); }, devagar ? 9000 : 700);
+    const seg = devagar===true ? 8 : (devagar || 0.5);
+    volume(0, seg);
+    setTimeout(()=>{ if(!modo && audio) audio.pause(); }, devagar===true ? 9000 : seg*1000 + 200);
     if(m) pintar();
   }
   function terminou(){
@@ -810,7 +812,7 @@ const Musica = (function(){
   function atualizar(){
     if(!comecou) return;
     const m = modoAgora();
-    if(!m){ if(modo) parar(); return; }
+    if(!m){ if(modo) parar(document.body.classList.contains('com-faixas') ? 1.5 : 0); return; }   // a história em faixas traz a música dela: a do app sai aos poucos
     // a abertura não volta depois de ter tocado; e se a pessoa já foi para a história, a abertura conta como feita
     if(m==='historia') aberturaFeita = true;
     tocar(m, (m===modo && faixa>=0) ? faixa : lerFaixa(m));
@@ -831,7 +833,10 @@ const Musica = (function(){
       : dormindo ? T('Quietinha: a história terminou. Volta quando você mexer no app.','Quiet: the story ended. It comes back when you use the app.')
       : T('Começa no próximo toque na tela.','Starts on the next tap on the screen.');
     ['abertura','navegar','historia'].forEach(k=>{ const s = $('#mu-sel-'+k); if(s) s.value = String(lerFaixa(k)); });
-    const b = $('#btn-musica-leitor'); if(b){ b.textContent = cfg.musica ? '🎶' : '🔇'; b.setAttribute('aria-label', cfg.musica ? T('Desligar a música de fundo','Turn background music off') : T('Ligar a música de fundo','Turn background music on')); b.setAttribute('aria-pressed', String(!!cfg.musica)); }
+    $$('#btn-musica-leitor,#btn-musica-topo').forEach(b=>{ b.textContent = cfg.musica ? '🎶' : '🔇'; b.setAttribute('aria-label', cfg.musica ? T('Desligar a música de fundo','Turn background music off') : T('Ligar a música de fundo','Turn background music on')); b.setAttribute('aria-pressed', String(!!cfg.musica)); b.title = T('Música de fundo','Background music'); });
+    const vl = $('#vol-musica-leitor'); if(vl) vl.classList.toggle('oculto', !cfg.musica);
+    $$('#rng-musica,#rng-musica-leitor').forEach(r=>{ r.value = cfg.volMusica; });
+    $$('#lbl-musica,#lbl-musica-leitor').forEach(l=>{ l.textContent = cfg.volMusica; });
   }
   function ligarDesligar(ligar){
     cfg.musica = ligar===undefined ? !cfg.musica : !!ligar; salvarCfg();
@@ -854,16 +859,17 @@ const Musica = (function(){
       tg.addEventListener('click', ()=>ligarDesligar());
       tg.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ligarDesligar(); } });
     }
-    const rng = $('#rng-musica'), lbl = $('#lbl-musica');
-    if(rng){ rng.value = cfg.volMusica; if(lbl) lbl.textContent = cfg.volMusica;
-      rng.addEventListener('input', ()=>{ cfg.volMusica = Number(rng.value); if(lbl) lbl.textContent = cfg.volMusica; if(modo) volume(nivelAgora(), 0.2); });
-      rng.addEventListener('change', salvarCfg); }
+    // volume: o controle das Configurações e o da história mexem no mesmo ajuste (a pintura acerta os dois)
+    $$('#rng-musica,#rng-musica-leitor').forEach(rng=>{
+      rng.addEventListener('input', ()=>{ cfg.volMusica = Number(rng.value); pintar(); if(modo) volume(nivelAgora(), 0.2); });
+      rng.addEventListener('change', salvarCfg); });
     const tr = $('#btn-musica-trocar'); if(tr) tr.addEventListener('click', ()=>{ if(!cfg.musica) ligarDesligar(true); comecou = true; dormindo = false; proxima(); });
-    const bl = $('#btn-musica-leitor'); if(bl) bl.addEventListener('click', ()=>{ ligarDesligar(); toast(cfg.musica ? T('🎶 Música de fundo ligada','🎶 Background music on') : T('🔇 Música de fundo desligada','🔇 Background music off')); });
+    $$('#btn-musica-leitor,#btn-musica-topo').forEach(bl=>bl.addEventListener('click', ()=>{ ligarDesligar(); toast(cfg.musica ? T('🎶 Música de fundo ligada','🎶 Background music on') : T('🔇 Música de fundo desligada','🔇 Background music off')); }));
+    document.addEventListener('dgo:idioma', pintar);
     // o navegador só deixa tocar depois de um toque; economia de dados ligada → só quando a pessoa ligar
     const poupar = !!(navigator.connection && navigator.connection.saveData);
     const primeiroToque = e=>{
-      if(e.target && e.target.closest && e.target.closest('#tg-musica,#btn-musica-leitor')) return;   // esses botões decidem sozinhos
+      if(e.target && e.target.closest && e.target.closest('#tg-musica,#btn-musica-leitor,#btn-musica-topo')) return;   // esses botões decidem sozinhos
       document.removeEventListener('pointerdown', primeiroToque, true); document.removeEventListener('keydown', primeiroToque, true);
       if(!poupar) comecar();
     };
@@ -1862,7 +1868,8 @@ const Leitor = (function(){
   }
   function montarFaixas(h, partitura){
     fx = ContadorFaixas.montar({ partitura, pasta: h.faixas || '', url: partitura.enderecos, onde: $('#lt-texto'),
-      // os ajustes do app valem: com os volumes de fábrica (35 e 60) as faixas tocam como foram produzidas
+      // os ajustes do app valem: com os volumes de fábrica (35 e 60) os efeitos tocam como foram produzidos
+      // e a música fica no nível da história (NIVEL_MUSICA, no faixas.js)
       volumes: ()=>({ efeitos: cfg.efeitos ? (Number(cfg.volEfeitos)||0)/35 : 0, musica: cfg.musica ? (Number(cfg.volMusica)||0)/60 : 0 }),
       destacar: ()=>!!cfg.destaque,
       rolar: el=>{ const c=$('#leitor-corpo'), r=el.getBoundingClientRect(), rc=c.getBoundingClientRect();
@@ -3889,6 +3896,12 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.32.1','24/12/2026', [
+    ['Nas histórias em faixas, a música ficou mais baixa para a voz aparecer: bem baixinha enquanto alguém fala, e sobe um pouco quando ninguém está falando','In multi-track stories, the music is now quieter so the voice stands out: very soft while someone speaks, and a little louder when nobody is speaking'],
+    ['A música não começa nem para mais de uma vez: entra aos poucos, desce aos poucos ao pausar, ao sair e no fim, e a música do app some devagar quando a história abre','Music no longer starts or stops abruptly: it fades in, fades out when you pause, leave or reach the end, and the app music fades away gently when the story opens'],
+    ['Na história, logo abaixo do botão 🎶, há um controle de volume da música. É o mesmo de Configurações','In the story, right below the 🎶 button, there is a music volume control. It is the same one as in Settings'],
+    ['No alto da tela, um botão 🎶 liga e desliga a música de fundo sem precisar abrir as Configurações','At the top of the screen, a 🎶 button turns background music on and off without opening Settings']
+  ]],
   ['1.32.0','24/12/2026', [
     ['Novo: histórias particulares da conta. Quem entra com uma conta que tem histórias guardadas só para ela vê essas histórias no Acervo, com um cadeado, e ouve em faixas. Ninguém mais vê','New: private stories for your account. If your account has stories kept just for you, they show up in the Library with a padlock and play as multi-track stories. Nobody else sees them'],
     ['Ao sair da conta, as histórias particulares somem deste aparelho','When you sign out, private stories leave this device']

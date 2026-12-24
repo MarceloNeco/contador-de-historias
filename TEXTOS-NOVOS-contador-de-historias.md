@@ -630,3 +630,15 @@ Nenhum texto novo de tela.
 | A história | só em português (texto e vozes) | não há versão em inglês |
 
 Nenhum texto novo de tela.
+
+# v1.32.1 — Música mais baixa e sem cortes, volume na história, 🎶 no topo
+
+| Onde | PT | EN |
+|---|---|---|
+| Novidades (`HISTORICO`) | quatro linhas, PT e EN | idem |
+| História, logo abaixo do botão 🎶 | Volume da música: N% | Music volume: N% (o mesmo texto das Configurações, já no `diretrizes-config.js`) |
+| Botão 🎶 do topo, nome para leitor de tela | Desligar a música de fundo · Ligar a música de fundo | Turn background music off · Turn background music on |
+| Botão 🎶 do topo e da história, dica | Música de fundo | Background music |
+| Aviso ao tocar no 🎶 do topo | 🎶 Música de fundo ligada · 🔇 Música de fundo desligada | 🎶 Background music on · 🔇 Background music off (os mesmos do botão da história) |
+
+Nenhum texto novo de tradução: todos já existiam no botão 🎶 da história e nas Configurações.

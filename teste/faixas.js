@@ -70,6 +70,26 @@ const estado = (page) => page.evaluate(() => {
     status: document.querySelector('#leitor-status').textContent };
 });
 const esperar = async (page, fn, ms) => { const t0 = Date.now(); let e; while (Date.now() - t0 < (ms || 8000)) { e = await estado(page); if (fn(e)) return e; await page.waitForTimeout(120); } return e; };
+const perto = (v, alvo) => v !== null && Math.abs(v - alvo) <= 0.03;
+// mexe num controle deslizante como a pessoa (arrasta e solta); false = o controle não existe
+const mexer = async (page, sel, valor) => { if (!(await page.$(sel))) return false; await page.fill(sel, String(valor)); await page.dispatchEvent(sel, 'change'); return true; };
+// partitura com um trecho comprido sem fala (só a última, de 8 a 11 s): dá para ver a música no nível cheio
+const SO_A_ULTIMA_FALA = (j) => { j.faixas.vozes.falas = j.faixas.vozes.falas.slice(2); };
+// mede o volume de um som de 50 em 50 ms, por `ms`, a partir de quando ele existe (e de quando a página ganha a `classe`):
+// [{ t: milissegundos, g: ganho, p: parado }]
+const medir = (page, nome, ms, classe) => page.evaluate(([n, dur, cl]) => new Promise((ok) => {
+  const l = []; let t0 = 0;
+  const r = setInterval(() => {
+    const g = window.__g[n], el = window.__el[n];
+    if (!g || (cl && !document.body.classList.contains(cl))) return;
+    if (!t0) t0 = performance.now();
+    const t = Math.round(performance.now() - t0);
+    l.push({ t, g: Math.round(g.gain.value * 1000) / 1000, p: el.paused });
+    if (t >= dur) { clearInterval(r); ok(l); }
+  }, 50);
+  setTimeout(() => { clearInterval(r); ok(l); }, dur + 8000);
+}), [nome, ms, classe || '']);
+const em = (l, ms) => l.find((x) => x.t >= ms) || l[l.length - 1] || {};
 const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('ch_dados', 1); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('historias'); q.onsuccess = () => ok((JSON.parse(q.result || '[]')).find((h) => h.id === 'teste_faixas') || null); }; r.onerror = () => ok(null); }));
 
 (async () => {
@@ -93,11 +113,12 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
     conf(Math.abs(e.tv - e.te) < 0.3, 'CA2 efeitos no mesmo ponto das vozes (' + e.tv + ' s e ' + e.te + ' s)');
     conf(e.play === '⏸', 'CA2 o botão vira ⏸');
     conf(e.agora.length === 1 && /Era uma vez um sino/.test(e.agora[0]), 'CA3 a fala do momento fica marcada');
-    conf(e.gm !== null && e.gm < 0.6, 'CA4 a música abaixa enquanto alguém fala (' + e.gm + ')');
     conf(await page.evaluate(() => { const m = Object.keys(window.__el).filter((k) => !/^(vozes|efeitos|infinite-peace)\.mp3$/.test(k)); return m.every((k) => window.__el[k].paused); }), 'CA6 a música de fundo do app fica calada na história em faixas');
-    e = await esperar(page, (x) => x.tv > 4.5 && x.tv < 4.85);
+    e = await esperar(page, (x) => x.tv > 3 && x.tv < 3.9);
+    conf(e.gm !== null && e.gm > 0.1 && e.gm <= 0.2, 'CA4/CA31 enquanto alguém fala, a música fica bem baixa: no máximo 0,20 (' + e.gm + ')');
+    e = await esperar(page, (x) => x.tv > 4.65 && x.tv < 4.88);
     conf(e.agora.length === 0, 'CA3 entre duas falas nada fica marcado');
-    conf(e.gm > 0.85, 'CA4 entre as falas a música volta (' + e.gm + ')');
+    conf(e.gm > 0.4 && e.gm <= 0.58, 'CA4/CA31 entre as falas a música sobe de novo, sem passar de 0,55 (' + e.gm + ')');
     conf(await page.$eval('#lt-texto .fx-som', (el) => el.classList.contains('fx-agora')), 'CA3 o efeito do momento fica marcado');
     e = await esperar(page, (x) => x.tv > 5.3 && x.tv < 6.8);
     conf(e.agora.length === 1 && /Quem tocou o sino/.test(e.agora[0]), 'CA3 a marca passa para a fala seguinte');
@@ -105,7 +126,7 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
     console.log('3. Pausar, pular, tocar numa fala');
     await page.click('#btn-play');
     e = await esperar(page, (x) => x.pv === true);
-    const parado = e.tv; await page.waitForTimeout(500); e = await estado(page);
+    const parado = e.tv; await page.waitForTimeout(1100); e = await estado(page);   // a música desce (0,8 s) antes de parar
     conf(e.pv && e.pe && e.pm && Math.abs(e.tv - parado) < 0.05 && e.play === '▶', 'CA7 pausar para as três faixas');
     await page.click('#btn-avancar-fr'); await page.waitForTimeout(300); e = await estado(page);
     conf(Math.abs(e.tv - 8) < 0.2, 'CA7 ⏭ vai para o começo da próxima fala (' + e.tv + ' s)');
@@ -117,7 +138,7 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
     console.log('4. Fechar no meio e voltar');
     await page.click('#lt-texto .fx-fala:nth-of-type(3) .fr'); await page.waitForTimeout(200);
     await page.click('#btn-play'); await esperar(page, (x) => x.tv > 8.6);
-    await page.click('#btn-fechar-leitor'); await page.waitForTimeout(500);
+    await page.click('#btn-fechar-leitor'); await page.waitForTimeout(1100);
     e = await estado(page);
     conf(e.pv && e.pe && e.pm, 'CA9 fechar a história para as três faixas');
     conf(await page.evaluate(() => !document.body.classList.contains('com-faixas')), 'CA9 fora da história o modo de faixas sai');
@@ -131,7 +152,7 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
     console.log('5. Fim da história');
     e = await esperar(page, (x) => /fim da história/.test(x.status), 9000);
     conf(/fim da história/.test(e.status) && e.play === '▶', 'CA8 no fim: "fim da história" e o botão volta a ▶');
-    e = await estado(page);
+    await page.waitForTimeout(1100); e = await estado(page);
     conf(e.pe && e.pm, 'CA8 no fim, efeitos e música param');
     g = await guardada(page);
     conf(g && g.lida === true && g.leituras === 1 && !g.posFrase, 'CA8 a história fica marcada como lida, com uma leitura, e sem ponto de retomada');
@@ -146,10 +167,10 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
     conf(e.gm === 0, 'CA5 "Música de fundo" desligada: a música da história fica muda');
     conf(e.pv === false, 'CA5 as vozes tocam mesmo assim');
     await ctx.close();
-    ({ ctx, page, erros } = await abrir(browser, base, { cfg: { volEfeitos: 35, volMusica: 60 } }));
+    ({ ctx, page, erros } = await abrir(browser, base, { cfg: { volEfeitos: 35, volMusica: 60 }, partitura: SO_A_ULTIMA_FALA }));
     await abrirHistoria(page);
-    await page.click('#btn-play'); e = await esperar(page, (x) => x.tv > 4.5 && x.tv < 4.85);
-    conf(e.ge === 1 && e.gm > 0.85 && e.gm <= 1, 'CA5 com os volumes de fábrica, as faixas tocam como foram produzidas (efeitos ' + e.ge + ', música ' + e.gm + ')');
+    await page.click('#btn-play'); e = await esperar(page, (x) => x.tv > 3 && x.tv < 4);
+    conf(e.ge === 1 && perto(e.gm, 0.55), 'CA5/CA31 com os volumes de fábrica, os efeitos tocam como foram produzidos e a música fica em 0,55 (efeitos ' + e.ge + ', música ' + e.gm + ')');
     await ctx.close();
 
     console.log('7. Quando as faixas não abrem, vale o leitor comum');
@@ -352,6 +373,77 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
         conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
         await ctx.close();
       }
+    }
+
+    console.log('13. Volume da música ao alcance da mão, na história em faixas (1.32.1)');
+    {
+      ({ ctx, page, erros } = await abrir(browser, base, { partitura: SO_A_ULTIMA_FALA }));
+      await abrirHistoria(page);
+      const ctl = await page.evaluate(() => { const r = document.querySelector('#rng-musica-leitor'); return r ? { visivel: r.offsetParent !== null, valor: r.value } : null; });
+      conf(!!ctl && ctl.visivel && ctl.valor === '60', 'CA32 na história há um controle de volume da música, no volume guardado (' + JSON.stringify(ctl) + ')');
+      await page.click('#btn-play');
+      await esperar(page, (x) => x.tv > 0.3);
+      const mexeu = await mexer(page, '#rng-musica-leitor', 30);
+      let e = await esperar(page, (x) => x.tv > 3 && x.tv < 4);
+      conf(mexeu && perto(e.gm, 0.275), 'CA32 baixar o controle para 30 baixa a música da história: perto de 0,28 sem fala (' + e.gm + ')');
+      e = await esperar(page, (x) => x.tv > 9.6 && x.tv < 10.9, 12000);
+      conf(mexeu && perto(e.gm, 0.1), 'CA32 e perto de 0,10 durante a fala (' + e.gm + ')');
+      const c = await page.evaluate(() => JSON.parse(localStorage.getItem('ch_config')));
+      conf(mexeu && c.volMusica === 30, 'CA32 o volume escolhido fica guardado (' + c.volMusica + ')');
+      const cfgTela = await page.evaluate(() => ({ v: document.querySelector('#rng-musica').value, l: document.querySelector('#lbl-musica').textContent }));
+      conf(mexeu && cfgTela.v === '30' && cfgTela.l === '30', 'CA32 o controle de Configurações acompanha (' + JSON.stringify(cfgTela) + ')');
+      conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
+      await ctx.close();
+    }
+
+    console.log('14. Sem cortes secos na música (1.32.1)');
+    {
+      const DO_APP = 'happy-whistling-ukulele.mp3', DELA = 'infinite-peace.mp3';
+      const ganhoDe = (nome) => page.evaluate((n) => window.__g[n] ? window.__g[n].gain.value : 0, nome);
+      ({ ctx, page, erros } = await abrir(browser, base, { partitura: SO_A_ULTIMA_FALA }));
+      await page.keyboard.press('Shift');   // o primeiro toque (ou tecla) começa a música do app
+      await page.waitForFunction((n) => window.__g[n] && window.__g[n].gain.value > 0.42, DO_APP, { timeout: 8000 }).catch(() => {});
+      await page.click('nav.tabs button[data-tela=acervo]');
+      let antes = await ganhoDe(DO_APP);
+      let m = medir(page, DO_APP, 2600, 'com-faixas');
+      await page.click('#lista-acervo .hist[data-id=teste_faixas]');
+      let l = await m;
+      conf(antes > 0.42 && !em(l, 500).p && em(l, 500).g >= antes * 0.25 && !em(l, 1000).p, 'CA34 ao abrir a história, a música do app desce aos poucos: meio segundo depois ainda toca, mais baixa (de ' + Math.round(antes * 100) / 100 + ' para ' + em(l, 500).g + '), e com 1 s ainda não parou');
+      conf(l.length > 0 && l[l.length - 1].p && l[l.length - 1].g < antes * 0.1, 'CA34 e só então para (' + JSON.stringify(l[l.length - 1]) + ')');
+
+      m = medir(page, DELA, 2600);
+      await page.click('#btn-play');
+      l = await m;
+      conf(l.length > 0 && l[0].g < 0.1 && em(l, 1000).g > 0.2 && em(l, 1000).g < 0.5, 'CA35 no primeiro play a música da história entra do zero e vai subindo (' + (l[0] || {}).g + ' no começo, ' + em(l, 1000).g + ' com 1 s)');
+      conf(l.length > 0 && perto(l[l.length - 1].g, 0.55) && !l[l.length - 1].p, 'CA35 e chega ao nível cheio, 0,55, num trecho sem fala (' + (l[l.length - 1] || {}).g + ')');
+
+      antes = await ganhoDe(DELA);
+      m = medir(page, DELA, 1400);
+      await page.click('#btn-play');   // pausa
+      l = await m;
+      conf(!em(l, 400).p && em(l, 400).g < antes * 0.8, 'CA36 ao pausar, a música desce antes de parar: 0,4 s depois ainda toca, mais baixa (de ' + Math.round(antes * 100) / 100 + ' para ' + em(l, 400).g + ')');
+      conf(l.length > 0 && l[l.length - 1].p && (await estado(page)).pv === true, 'CA36 e para depois da descida, com as vozes já paradas');
+
+      m = medir(page, DELA, 1900);
+      await page.click('#btn-play');   // continua
+      l = await m;
+      const volta = l.findIndex((x) => !x.p), depois = volta < 0 ? {} : (l.find((x) => x.t >= l[volta].t + 250) || {});
+      conf(volta >= 0 && l[volta].g < 0.2 && depois.g > 0.1 && depois.g < 0.5, 'CA37 ao continuar, a música volta do zero e sobe (' + (l[volta] || {}).g + ' na volta, ' + depois.g + ' um quarto de segundo depois)');
+      conf(volta >= 0 && perto(l[l.length - 1].g, 0.55), 'CA37 e chega de novo ao nível cheio (' + (l[l.length - 1] || {}).g + ')');
+
+      await esperar(page, (x) => x.tv > 7.55, 9000);
+      l = await medir(page, DELA, 1700);
+      const t50 = (l.find((x) => x.g < 0.5) || {}).t, t25 = (l.find((x) => x.g < 0.25) || {}).t;
+      conf(t50 >= 0 && t25 - t50 >= 400, 'CA38 quando a fala vai começar, a música abaixa sem degrau: leva mais de 0,4 s de 0,50 a 0,25 (' + (t25 - t50) + ' ms)');
+
+      antes = await ganhoDe(DELA);
+      m = medir(page, DELA, 1400);
+      await page.click('#btn-fechar-leitor');
+      l = await m;
+      conf(!em(l, 400).p && em(l, 400).g < antes, 'CA36 ao sair da história tocando, a música desce antes de parar (0,4 s depois ainda toca, em ' + em(l, 400).g + ')');
+      conf(l.length > 0 && l[l.length - 1].p, 'CA36 e para depois da descida');
+      conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
+      await ctx.close();
     }
   } finally { await fechar(); }
   console.log(falhas ? '\n' + falhas + ' falha(s).' : '\nTudo certo.');

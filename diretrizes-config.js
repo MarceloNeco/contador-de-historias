@@ -14,7 +14,7 @@ DGO.iniciar({
                                 marceloneco.github.io, e e isto que impede os
                                 dados de um vazarem para o outro. */
   nome: { pt: 'UM Contador de Histórias', en: 'ONE Storyteller' },
-  versaoApp: '1.32.0',
+  versaoApp: '1.32.1',
   cor: '#a78bfa',
   corFundoBarra: '#140b22',
 
@@ -82,7 +82,7 @@ DGO.iniciar({
     '[data-motor="solverone"]',  /* botões da SolverONE: o app escreve o texto em PT/EN (muda com o plano) */
     '#sv-conta',                 /* cartão da conta SolverONE: o app escreve em PT/EN (muda ao entrar e sair) */
     '#nv-conta', '#nv-selo',
-    '#mu-tocando', '#btn-musica-leitor'   /* música de fundo (v1.28.0): o app escreve em PT/EN */,     /* nuvem (v1.20.0): o app escreve em PT/EN */
+    '#mu-tocando', '#btn-musica-leitor', '#btn-musica-topo'   /* música de fundo (v1.28.0; 🎶 do topo na v1.32.1): o app escreve em PT/EN */,     /* nuvem (v1.20.0): o app escreve em PT/EN */
     '#cofre-painel', '#aviso-voz-arquivo',  /* cofre (v1.22.0): o app escreve em PT/EN */
     /* campos de chave e de nomes: o app troca o placeholder (aviso "guardado no cofre"); o tradutor guardaria o texto
        velho e o poria de volta */

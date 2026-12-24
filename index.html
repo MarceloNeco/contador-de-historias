@@ -48,6 +48,10 @@ header{
 @media (min-width:600px){.hd{gap:10px;padding:12px 16px}}
 /* padrão comum (diretriz do topo e menu): ☰ + nome (= Início) | … | 🔍 📥 👤 — todos com 44 px de toque */
 .hd .icobtn{width:44px;height:44px;flex:none}
+/* 🎶 no topo (v1.32.1): em celular estreito o topo aperta para todos os botões caberem, mesmo com 🎤 e cofre à mostra;
+   abaixo de 346 px não cabe, e a música fica no 👤 e nas Configurações */
+@media (max-width:379px){.hd{gap:4px;padding:10px 8px}}
+@media (max-width:345px){#btn-musica-topo{display:none}}
 #btn-cofre{width:38px;font-size:18px}
 small[data-guardado]{display:block;margin:4px 2px 0;font-size:12px;font-weight:700;color:#6ee7b7}
 small[data-guardado][hidden],#btn-cofre[hidden],[data-mostrar][hidden],[data-olho][hidden]{display:none !important}
@@ -280,6 +284,11 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .leitor .top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
   border-bottom:1px solid var(--line);background:rgba(20,15,34,.9);backdrop-filter:blur(10px)}
 .leitor .top b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* volume da música ao alcance da mão (v1.32.1): uma linha logo abaixo dos botões */
+.leitor .top{flex-wrap:wrap}
+.leitor .top .volmus{flex:0 0 100%;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--dim)}
+.leitor .top .volmus label{white-space:nowrap}
+.leitor .top .volmus input{flex:1;min-width:0;height:28px}
 .leitor .corpo{flex:1;overflow-y:auto;padding:22px 20px 30px;-webkit-overflow-scrolling:touch}
 .leitor .corpo .txt{max-width:680px;margin:0 auto;font-size:var(--fs,19px);line-height:1.85}
 .leitor .corpo h2{font-size:26px;margin-bottom:6px;color:var(--gold)}
@@ -430,6 +439,7 @@ details.saiba > :not(summary){margin-top:4px}
     <h1 id="hd-marca" role="button" tabindex="0" aria-label="UM Contador de Histórias — ir para o Início"><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M3 17v39c10-3 20-3 29 2 9-5 19-5 29-2V17z" fill="#E3A04A"/><path d="M32 13C24 8 14 8 6 11v40c8-3 18-3 26 3zM32 13c8-5 18-5 26-2v40c-8-3-18-3-26 3z" fill="#F7E8C9" stroke="#9A5F1E" stroke-width="3" stroke-linejoin="round"/><path d="M11 21c5-1.6 10-1.4 16 1M11 29c5-1.6 10-1.4 16 1M11 37c5-1.6 10-1.4 16 1M37 22c6-2.4 11-2.6 16-1M37 30c6-2.4 11-2.6 16-1M37 38c6-2.4 11-2.6 16-1" stroke="#C99A5B" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span>UM Contador de Histórias<small id="sub-hd">boa noite, meninas</small></h1>
     <button class="icobtn btn-mic oculto" id="btn-mic-topo" type="button" aria-label="Comando de voz">🎤</button>
     <button class="icobtn" id="btn-cofre" type="button" hidden data-dgo-ignorar aria-label="Cofre"></button>
+    <button class="icobtn" id="btn-musica-topo" type="button" aria-pressed="true" aria-label="Desligar a música de fundo" title="Música de fundo">🎶</button>
     <button class="icobtn" id="btn-busca-topo" type="button" aria-label="Buscar">🔍</button>
     <button class="icobtn" id="btn-inbox-topo" type="button" aria-label="Mensagens">📥<span class="badge" id="inbox-badge" hidden></span></button>
     <span class="perfil-nome" id="perfil-nome" aria-hidden="true"></span>
@@ -1002,6 +1012,10 @@ details.saiba > :not(summary){margin-top:4px}
     <button class="icobtn" id="btn-musica-leitor" aria-pressed="true" aria-label="Desligar a música de fundo" title="Música de fundo">🎶</button>
     <button class="icobtn" id="btn-fav">☆</button>
     <button class="icobtn" id="btn-menu-hist">⋯</button>
+    <div class="volmus" id="vol-musica-leitor">
+      <label for="rng-musica-leitor">Volume da música: <span id="lbl-musica-leitor">60</span>%</label>
+      <input type="range" id="rng-musica-leitor" min="0" max="100" step="5" value="60">
+    </div>
   </div>
   <div class="corpo" id="leitor-corpo">
     <div class="txt">

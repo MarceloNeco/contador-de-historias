@@ -161,6 +161,66 @@ const perto = (v, alvo) => v !== null && Math.abs(v - alvo) < 0.02;
       conf(tocou, 'sem internet: a música guardada toca');
       await c3.close();
     }
+
+    console.log('7. Celular de 360 px: botão 🎶 no topo e volume da música na história (1.32.1)');
+    {
+      ({ ctx, page, erros } = await abrir(browser, base, null, { largura: 360, altura: 740 }));
+      // quem não existe, não aparece ou passa da borda da tela
+      const fora = (sels) => page.evaluate((ss) => ss.map((s) => { const el = document.querySelector(s); if (!el) return s + ' (não existe)';
+        const r = el.getBoundingClientRect(); return (r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= window.innerWidth + 0.5) ? '' : s + ' (' + Math.round(r.left) + ' a ' + Math.round(r.right) + ')'; }).filter(Boolean)
+        .concat(document.documentElement.scrollWidth > window.innerWidth + 1 ? ['a página rola para o lado'] : []), sels);
+      const botao = (sel) => page.evaluate((s) => { const b = document.querySelector(s); return b ? { txt: b.textContent, ligado: b.getAttribute('aria-pressed'), nome: b.getAttribute('aria-label'), dica: b.title } : {}; }, sel);
+      const mexer = async (sel, valor) => { if (!(await page.$(sel))) return false; await page.fill(sel, String(valor)); await page.dispatchEvent(sel, 'change'); return true; };
+      const TOPO = ['#btn-menu', '#btn-musica-topo', '#btn-busca-topo', '#btn-inbox-topo', '#btn-perfil-topo'];
+      let b = await botao('#btn-musica-topo');
+      conf(b.txt === '🎶' && b.ligado === 'true' && b.nome === 'Desligar a música de fundo' && b.dica === 'Música de fundo', 'no topo há um botão 🎶 da música de fundo, com nome e dica (' + JSON.stringify(b) + ')');
+      let f = await fora(TOPO);
+      conf(f.length === 0, 'em 360 px, o 🎶 e os outros botões do topo cabem na tela' + (f.length ? ' — fora: ' + f.join(', ') : ''));
+      await page.evaluate(() => { document.querySelector('#btn-mic-topo').classList.remove('oculto'); const c = document.querySelector('#btn-cofre'); c.hidden = false; c.textContent = '🔒'; });
+      f = await fora(TOPO.concat(['#btn-mic-topo', '#btn-cofre']));
+      conf(f.length === 0, 'com o 🎤 e o cofre à mostra (o topo mais cheio), nenhum botão sai da tela' + (f.length ? ' — fora: ' + f.join(', ') : ''));
+      await page.evaluate(() => { document.querySelector('#btn-mic-topo').classList.add('oculto'); document.querySelector('#btn-cofre').hidden = true; });
+      await page.keyboard.press('Shift');   // o primeiro toque (ou tecla) começa a música
+      let e = await esperar(page, (x) => x && !x.parada && x.tempo > 0.3);
+      conf(e && !e.parada, 'a música começa');
+      const temTopo = !!(await page.$('#btn-musica-topo'));
+      if (temTopo) await page.click('#btn-musica-topo');
+      e = await esperar(page, (x) => x && x.parada, 3000);
+      b = await botao('#btn-musica-topo');
+      let c = await page.evaluate(() => JSON.parse(localStorage.getItem('ch_config')));
+      conf(temTopo && e && e.parada && c.musica === false, 'um toque no 🎶 do topo desliga a música (e fica guardado)');
+      conf(b.txt === '🔇' && b.ligado === 'false' && b.nome === 'Ligar a música de fundo', 'o botão vira 🔇 e passa a dizer "Ligar a música de fundo" (' + JSON.stringify(b) + ')');
+      conf(temTopo && (await botao('#btn-musica-leitor')).txt === '🔇', 'o botão 🎶 da história acompanha (🔇)');
+      if (temTopo) await page.click('#btn-musica-topo');
+      e = await esperar(page, (x) => x && !x.parada, 3000);
+      b = await botao('#btn-musica-topo');
+      conf(temTopo && e && !e.parada && b.txt === '🎶' && b.ligado === 'true' && (await botao('#btn-musica-leitor')).txt === '🎶', 'outro toque liga de novo (🎶 no topo e na história)');
+
+      await page.click('nav.tabs button[data-tela=acervo]');
+      await page.click('#lista-acervo .hist[data-id=teste_1]');
+      e = await esperar(page, (x) => x && perto(x.vol, 0.132));
+      const LEITOR = ['#btn-fechar-leitor', '#btn-inicio-leitor', '#btn-musica-leitor', '#btn-fav', '#btn-menu-hist'];
+      f = await fora(LEITOR.concat(['#rng-musica-leitor']));
+      const linha = await page.evaluate((ss) => new Set(ss.map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top))).size, LEITOR);
+      conf(f.length === 0 && linha === 1, 'na história, em 360 px, o controle de volume da música cabe e os botões do topo continuam na mesma linha' + (f.length ? ' — fora: ' + f.join(', ') : ''));
+      const mexeu = await mexer('#rng-musica-leitor', 30);
+      e = await esperar(page, (x) => x && perto(x.vol, 0.066), 4000);
+      c = await page.evaluate(() => JSON.parse(localStorage.getItem('ch_config')));
+      conf(mexeu && perto(e.vol, 0.066) && c.volMusica === 30, 'baixar o controle da história para 30: a música baixa na hora (0,066) e o volume fica guardado (' + (e && e.vol) + ', ' + c.volMusica + ')');
+      let t = await page.evaluate(() => ({ cfg: document.querySelector('#rng-musica').value, cfgTxt: document.querySelector('#lbl-musica').textContent, aqui: (document.querySelector('#lbl-musica-leitor') || {}).textContent }));
+      conf(mexeu && t.cfg === '30' && t.cfgTxt === '30' && t.aqui === '30', 'o controle de Configurações acompanha (' + JSON.stringify(t) + ')');
+      await page.click('#btn-musica-leitor');
+      conf(mexeu && await page.evaluate(() => document.querySelector('#rng-musica-leitor').offsetParent === null), 'música desligada: o controle de volume some da história');
+      await page.click('#btn-musica-leitor');
+      conf(mexeu && await page.evaluate(() => document.querySelector('#rng-musica-leitor').offsetParent !== null), 'música ligada de novo: o controle volta');
+      await page.click('#btn-fechar-leitor');
+      await page.click('nav.tabs button[data-tela=config]'); await page.waitForTimeout(300);
+      await mexer('#rng-musica', 80);
+      t = await page.evaluate(() => ({ leitor: (document.querySelector('#rng-musica-leitor') || {}).value, txt: (document.querySelector('#lbl-musica-leitor') || {}).textContent }));
+      conf(t.leitor === '80' && t.txt === '80', 'mexer em Configurações também muda o controle da história (' + JSON.stringify(t) + ')');
+      conf(erros.length === 0, 'sem erro de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''));
+      await ctx.close();
+    }
   } finally { await fechar(); }
   console.log(falhas ? '\n' + falhas + ' falha(s).' : '\nTudo certo.');
   process.exit(falhas ? 1 : 0);
