@@ -25,7 +25,7 @@
   // nivelamento do Automático (v1.32.2): a música é medida antes do ganho e levada ao mesmo nível, seja qual for a trilha
   var ALVO = 0.0126;   // RMS da música na saída quando ninguém fala (-38 dBFS); na fala vale o ABAIXA em cima disso
   var FATOR_MIN = 0.5, FATOR_MAX = 2;   // o nivelamento multiplica o ganho por um fator entre estes dois
-  var ALISA = 3;       // segundos da média do que foi medido
+  var PULA = 1, ESPERA = 0.5;   // segundos: o começo da trilha (ainda subindo) não entra na conta; depois, o mínimo medido para o fator agir
   var ACOMODA = 1;     // constante de tempo, em segundos, com que o fator muda (devagar, sem degrau)
   var SILENCIO = 0.001;   // abaixo disto a própria música está em silêncio: não conta, o fator fica como estava
   var PASSO = 0.15;    // quanto os efeitos podem sair do passo das vozes, em segundos
@@ -103,7 +103,7 @@
     var aMusica = mus && mus.arquivo ? novo(mus.arquivo) : null;
     if (aMusica) aMusica.loop = !!mus.repete;
     var ctx = null, gEfeitos = null, gMusica = null, ativo = false, fechado = false, relogio = 0, ultimaFala = -2, acertouEm = 0;
-    var anMusica = null, gNivel = null, amostras = null, soma = 0, peso = 0, fator = 1, mediuEm = 0;   // nivelamento da música
+    var anMusica = null, gNivel = null, amostras = null, soma = 0, medido = -PULA, fator = 1, mediuEm = 0;   // nivelamento da música
     var entraAte = 0, tSai = 0;   // até quando vale a entrada do primeiro play; relógio da descida da música
     if (aEfeitos) aEfeitos.addEventListener('error', function () { aEfeitos = null; });   // sem efeitos, a história toca assim mesmo
     if (aMusica) aMusica.addEventListener('error', function () { aMusica = null; });
@@ -130,16 +130,18 @@
       for (var q = 0, i = 0; i < amostras.length; i++) q += amostras[i] * amostras[i];
       return Math.sqrt(q / amostras.length);
     }
-    // Automático: mede, alisa em uns 3 s e leva a música ao ALVO, devagar. Sem medida (sem WebAudio, áudio de outro
+    // Automático: mede a trilha (média de tudo o que já tocou) e leva a música ao ALVO, devagar. Sem medida (sem WebAudio, áudio de outro
     // endereço sem permissão: só zeros) o fator fica 1. Manual: sem nivelamento.
     function nivelar(auto) {
       if (!gNivel) return;
       var agora = ctx.currentTime, dt = Math.min(0.5, agora - mediuEm), rms = auto ? medirMusica() : 0;
       mediuEm = agora;
       if (rms >= SILENCIO) {
-        var k = 1 - Math.exp(-dt / ALISA);
-        soma += (rms * rms - soma) * k; peso += (1 - peso) * k;   // média que já vale desde as primeiras medidas
-        if (peso > 0) fator = Math.max(FATOR_MIN, Math.min(FATOR_MAX, ALVO / (Math.sqrt(soma / peso) * NIVEL_MUSICA)));
+        // média de TUDO o que a trilha já tocou, e não dos últimos segundos: o fator acerta o volume da trilha inteira
+        // e não desfaz o sobe e desce que a produção gravou nela (mais baixa na fala, mais alta nas pausas)
+        medido += dt;
+        if (medido > 0) soma += (rms * rms - soma) * Math.min(1, dt / medido);
+        if (medido >= ESPERA) fator = Math.max(FATOR_MIN, Math.min(FATOR_MAX, ALVO / (Math.sqrt(soma) * NIVEL_MUSICA)));
       }
       gNivel.gain.setTargetAtTime(auto ? fator : 1, agora, ACOMODA);
     }

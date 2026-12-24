@@ -745,7 +745,7 @@ const Musica = (function(){
     return aberturaFeita ? 'navegar' : 'abertura';
   }
   function nivelAgora(){
-    const base = (Number(cfg.volMusica)||0)/100;
+    const base = (cfg.modoMusica==='manual' ? (Number(cfg.volMusica)||0) : configPadrao.volMusica)/100;   // no Automático o controle não vale (v1.32.2)
     // no Manual (v1.32.2) a música da história fica no volume do controle, sem abaixar quando a voz lê
     if(modo==='historia') return base * ((cfg.modoMusica!=='manual' && (vozFalando() || outros.size)) ? NIVEL.falando : NIVEL.historia);
     return outros.size ? 0 : base * NIVEL[modo];

@@ -587,6 +587,14 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       conf(calada >= 20, 'a trilha de teste fica mesmo em silêncio no meio (' + calada + ' leituras abaixo de 0,001)');
       conf(!!antes && !!depois && depois.f < antes.f * 1.15 && depois.f > antes.f * 0.85, 'CA44 música em silêncio não faz o fator disparar: quando o som volta, o fator é o de antes do silêncio (' + r2((antes || {}).f) + ' antes, ' + r2((depois || {}).f) + ' depois)');
       conf(!!antes && antes.f < 0.75, 'CA44 (e antes do silêncio o nivelamento já tinha agido: fator ' + r2((antes || {}).f) + ')');
+
+      // CA47: a trilha que a produção gravou mais baixa na fala (aqui, 9 dB abaixo do segundo 5 em diante) continua mais baixa:
+      // o nivelamento acerta o volume da trilha inteira, não desfaz o sobe e desce gravado nela
+      const aba = await tocarEOuvir('tom-que-abaixa.mp3');
+      const fa = fatores(aba, 0.005), f4 = fa.filter((x) => x.t < 4.8).pop(), f10 = fa.filter((x) => x.t < 10.5).pop();
+      const alto = nivel(aba, 'd', 3, 4.8), baixo = nivel(aba, 'd', 8.5, 10.5);
+      conf(!!f4 && !!f10 && f10.f < f4.f * 1.6, 'CA47 o fator não corre atrás do trecho mais baixo da trilha (' + r2((f4 || {}).f) + ' antes, ' + r2((f10 || {}).f) + ' cinco segundos depois de ela abaixar)');
+      conf(alto !== null && baixo !== null && alto - baixo > 5, 'CA47 e o trecho gravado 9 dB mais baixo continua bem mais baixo na saída (' + r2(alto) + ' dB e ' + r2(baixo) + ' dB)');
     }
 
     console.log('17. História em capítulos: o nome do livro em destaque na tela da história (1.32.2)');

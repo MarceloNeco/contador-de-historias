@@ -95,15 +95,16 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
   e desligando, e ao ligar volta a posição em que estava). No Automático o controle deslizante some e aparece
   "Volume da música: automático"; no Manual aparece o controle. A escolha fica em `cfg.modoMusica` (`'auto'` ou `'manual'`).
   (b) História em faixas, Automático: a RN-22 (0,55; 0,35 disso na fala; entradas e saídas suaves) mais o nivelamento
-  medido. Um analisador mede a música antes de qualquer ganho; a cada pulso (100 ms) o tocador lê o RMS, alisa em uns
-  3 s e multiplica o ganho por um fator que leva a música a 0,0126 (-38 dBFS) na saída quando ninguém fala (na fala
-  vale o 0,35 em cima disso). O fator fica entre 0,5 e 2 e muda devagar (constante de tempo de 1 s, sem degrau);
+  medido. Um analisador mede a música antes de qualquer ganho; a cada pulso (100 ms) o tocador lê o RMS, faz a
+  média de TUDO o que a trilha já tocou (e não dos últimos segundos, para não desfazer o sobe e desce gravado na
+  trilha: mais baixa na fala, mais alta nas pausas) e, passado o começo (o primeiro segundo não entra na conta), multiplica o ganho por um fator que leva
+  a média da trilha a 0,0126 (-38 dBFS) na saída (na fala vale o 0,35 em cima disso). O fator fica entre 0,5 e 2 e muda devagar (constante de tempo de 1 s, sem degrau);
   trecho de silêncio da própria música (RMS abaixo de 0,001) não conta, o fator fica como estava; sem medida (sem
   WebAudio, áudio de outro endereço sem permissão) o fator fica 1. O controle deslizante não vale.
   (c) História em faixas, Manual: ganho fixo = (volume ÷ 60) × 0,55, sem abaixar na fala e sem nivelamento; as
   entradas e saídas suaves continuam.
-  (d) História comum (música do app): Automático é o de antes (baixinha, mais baixa quando a voz lê; continua usando
-  o volume guardado); Manual fica no volume do controle (× o nível da história, 0,22), sem abaixar quando a voz lê.
+  (d) História comum (música do app): Automático é o de antes (baixinha, mais baixa quando a voz lê), no volume
+  de fábrica (60): o controle deslizante, escondido, não vale em tela nenhuma; Manual fica no volume do controle (× o nível da história, 0,22), sem abaixar quando a voz lê.
   Sem medição.
   Limites: trilha mais de 6 dB acima ou abaixo do ponto de fator 1 (-32,8 dB) fica fora do alvo, porque o fator para
   em 0,5 e 2; a medida é da soma dos dois canais (o analisador junta em um), então música muito aberta em estéreo sai
@@ -159,6 +160,7 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA44 | Música em silêncio (5 s no meio da trilha) não faz o fator disparar: quando o som volta, o fator é o de antes do silêncio | bloco 16 |
 | CA45 | Nas Configurações e na história comum, em 360 px, em PT e EN: as três posições, o padrão Automático sem controle deslizante; no Automático a música abaixa com a voz lendo (0,072), no Manual não (0,132); Desligada para a música e o 🎶, o interruptor e as três posições das Configurações acompanham; tocar em Automático liga de novo | `teste/musica.js`, bloco 8 (e 4 e 7) |
 | CA46 | Dado uma história em capítulos (com `serie`), em faixas ou comum, quando abro em 360 px, então acima do título do capítulo há uma linha de destaque com o nome do livro (`#lt-livro`, maior que a linha miúda, inteira na tela), a barra do alto mostra o nome do livro, e a linha miúda diz "capítulo N de M" sem repetir o nome; história solta fica como antes, sem a linha | bloco 17 |
+| CA47 | Dado uma trilha gravada mais baixa num trecho (a produção abaixa a música na fala), quando toca no Automático, então o fator não corre atrás do trecho baixo (menos de 1,6 vez o de antes, cinco segundos depois) e o trecho continua mais de 5 dB abaixo na saída: o nivelamento acerta a trilha inteira, não desfaz o sobe e desce gravado | bloco 16 |
 
 ### Dados
 `historias.json` (campos `faixas` e `capa`) e `faixas/<id da história>/` (`partitura.json`, `vozes.mp3`, `efeitos.mp3`,
