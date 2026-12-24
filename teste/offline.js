@@ -97,6 +97,8 @@ async function irAoAcervo(page) {
     await page.waitForSelector('#leitor.on, #leitor.aberto, #leitor[open]', { timeout: 3000 }).catch(() => {});
     const texto = await page.evaluate(() => (document.getElementById('lt-texto').textContent || '').trim().length);
     conf(texto > 200, 'a história abre com o texto (' + texto + ' letras)');
+    const emFaixas = await page.evaluate(() => document.querySelectorAll('#lt-texto .fx-fala').length);
+    conf(emFaixas === 0, 'história em faixas nunca ouvida, sem internet: abre no leitor comum, não em faixas');
     await page.click('#btn-play');
     await page.waitForFunction(() => window.__falas && window.__falas.length > 0, null, { timeout: 6000 }).catch(() => {});
     const falas = await page.evaluate(() => window.__falas.length);
@@ -119,9 +121,10 @@ async function irAoAcervo(page) {
     conf(n3 === n1, 'acervo refeito a partir do historias.json guardado (' + n3 + ' cartões)');
 
     conf(falhou.length === 0, 'nenhum pedido ao próprio site falhou sem internet' + (falhou.length ? ': ' + falhou.join(', ') : ''));
-    const SO_ONLINE = /(^|\/)(anuncios|recados)\.json|\/solverone-dados\/|\/kids\//;
+    // história em faixas nunca ouvida: sem internet a partitura não vem, e a história abre no leitor comum (passo 3)
+    const SO_ONLINE = /(^|\/)(anuncios|recados)\.json|\/solverone-dados\/|\/kids\/|\/faixas\/[^/]+\/partitura\.json/;
     const fora = ruins.filter((x) => !SO_ONLINE.test(x));
-    conf(fora.length === 0, 'só anúncios, recados e dados do portal respondem "sem internet"' + (ruins.length ? ' (' + [...new Set(ruins)].join(', ') + ')' : ''));
+    conf(fora.length === 0, 'só anúncios, recados, dados do portal e a partitura nunca baixada respondem "sem internet"' + (ruins.length ? ' (' + [...new Set(ruins)].join(', ') + ')' : ''));
     conf(erros.length === 0, 'nenhum erro na página' + (erros.length ? ': ' + erros.join(' | ') : ''));
     await ctx.close();
   } finally { await browser.close(); servidor.close(); }
