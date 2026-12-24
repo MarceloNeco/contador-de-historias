@@ -1,6 +1,8 @@
 /* Teste da história em faixas (v1.30.0, ficha docs/specs/historia-em-faixas.md): vozes, efeitos e música tocando juntos
    pela partitura, texto acompanhando, capa, ajustes do app, fim, retomar, volta ao leitor comum e uso sem internet.
-   Tudo local: história de mentira em teste/faixas-exemplo/ (tons gerados, sem voz). Uso: node teste/faixas.js */
+   Tudo local: história de mentira em teste/faixas-exemplo/ (tons gerados, sem voz). Uso: node teste/faixas.js
+   Desde a 1.32.2 (blocos 15 e 16): Automático, Manual e Desligada, e o nivelamento medido da música (o som é medido de
+   verdade, antes dos ganhos e na saída). */
 const fs = require('fs'), path = require('path');
 const { contexto, semear, vozDeMentira, vigiar, iniciar } = require('./comum');
 
@@ -19,7 +21,19 @@ function espiar() {
   const cm = AC.prototype.createMediaElementSource;
   const nomeDe = (el) => (el.getAttribute('src') || '').replace(/^.*\//, '');
   window.__el = {}; window.__g = {}; window.__webaudio = [];
-  AC.prototype.createMediaElementSource = function (el) { el.__ganho = this.__ultimo; window.__webaudio.push(el); return cm.call(this, el); };
+  // (1.32.2) o som de cada <audio> ligado ao WebAudio, medido de verdade: antes de qualquer ganho (__antes) e na saída,
+  // depois de todos (__depois). A conta é pelo sinal, não pelo número guardado no ganho.
+  const con = AudioNode.prototype.connect;
+  const sonda = (c) => { const a = c.createAnalyser(); a.fftSize = 2048; return a; };
+  const origem = (no) => no.__el || (no.__de || []).map(origem).find(Boolean) || null;
+  AC.prototype.createMediaElementSource = function (el) { el.__ganho = this.__ultimo; window.__webaudio.push(el);
+    const no = cm.call(this, el); no.__el = el; el.__antes = sonda(this); con.call(no, el.__antes); return no; };
+  AudioNode.prototype.connect = function (para) {
+    if (para instanceof AudioNode) { (para.__de = para.__de || []).push(this);
+      if (para === this.context.destination) { const el = origem(this); if (el && !el.__depois) { el.__depois = sonda(this.context); con.call(this, el.__depois); } } }
+    return con.apply(this, arguments);
+  };
+  window.__rms = (an) => { if (!an) return null; const b = new Float32Array(an.fftSize); an.getFloatTimeDomainData(b); let q = 0; for (let i = 0; i < b.length; i++) q += b[i] * b[i]; return Math.sqrt(q / b.length); };
   const pl = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () { const n = nomeDe(this); window.__el[n] = this; if (this.__ganho) window.__g[n] = this.__ganho; return pl.call(this); };
   // tela bloqueada do celular: o que o app entrega ao aparelho (capa, posição e botões)
@@ -33,7 +47,7 @@ function espiar() {
 }
 async function abrir(browser, base, opc) {
   opc = opc || {};
-  const { ctx } = await contexto(browser, base);
+  const { ctx } = await contexto(browser, base, opc);   // opc.largura e opc.altura: o tamanho da tela
   await vozDeMentira(ctx);
   await ctx.addInitScript(espiar);
   // celular mais antigo: tem a tela bloqueada, mas não tem "pular para um ponto" nem posição
@@ -89,6 +103,31 @@ const medir = (page, nome, ms, classe) => page.evaluate(([n, dur, cl]) => new Pr
   }, 50);
   setTimeout(() => { clearInterval(r); ok(l); }, dur + 8000);
 }), [nome, ms, classe || '']);
+// (1.32.2) ouve a música de 100 em 100 ms, por `ms`, a partir de quando ela existe:
+// [{ t: segundo da história, a: RMS antes dos ganhos, d: RMS na saída, g: ganho da mistura (o de sempre), dt: ms desde a leitura anterior }]
+const ouvir = (page, nome, ms) => page.evaluate(([n, dur]) => new Promise((ok) => {
+  const l = []; let t0 = 0, antes = 0;
+  const r = setInterval(() => {
+    const el = window.__el[n], g = window.__g[n], agora = performance.now();
+    if (!el || !g) return;
+    if (!t0) t0 = antes = agora;
+    l.push({ t: (window.__el['vozes.mp3'] || {}).currentTime || 0, a: window.__rms(el.__antes), d: window.__rms(el.__depois), g: g.gain.value, dt: Math.round(agora - antes) });
+    antes = agora;
+    if (agora - t0 >= dur) { clearInterval(r); ok(l); }
+  }, 100);
+  setTimeout(() => { clearInterval(r); ok(l); }, dur + 8000);
+}), [nome, ms]);
+const dB = (x) => Math.round(200 * Math.log10(x || 1e-9)) / 10;
+// nível médio (RMS, em dB) de um campo das leituras entre dois segundos da história
+const nivel = (l, campo, de, ate) => { const v = l.filter((x) => x.t >= de && x.t <= ate).map((x) => x[campo] * x[campo]); return v.length ? dB(Math.sqrt(v.reduce((a, b) => a + b, 0) / v.length)) : null; };
+// o fator do nivelamento, pelo sinal: (saída ÷ entrada) ÷ ganho da mistura; só onde há música e a mistura já entrou
+const fatores = (l, minimo) => l.filter((x) => x.g >= 0.3 && x.a > (minimo || 0.005)).map((x) => ({ t: x.t, dt: x.dt, f: x.d / x.a / x.g }));
+// toca num botão como a pessoa; false = o botão não existe ou não aparece
+const tocarEm = async (page, sel) => { const b = await page.$(sel); if (!b || !(await b.isVisible())) return false; await b.click(); return true; };
+// quem não existe, não aparece ou passa da borda da tela
+const fora = (page, sels) => page.evaluate((ss) => ss.map((s) => { const el = document.querySelector(s); if (!el) return s + ' (não existe)';
+  const r = el.getBoundingClientRect(); return (r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= window.innerWidth + 0.5) ? '' : s + ' (' + Math.round(r.left) + ' a ' + Math.round(r.right) + ')'; }).filter(Boolean)
+  .concat(document.documentElement.scrollWidth > window.innerWidth + 1 ? ['a página rola para o lado'] : []), sels);
 const em = (l, ms) => l.find((x) => x.t >= ms) || l[l.length - 1] || {};
 const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('ch_dados', 1); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('historias'); q.onsuccess = () => ok((JSON.parse(q.result || '[]')).find((h) => h.id === 'teste_faixas') || null); }; r.onerror = () => ok(null); }));
 
@@ -375,9 +414,9 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       }
     }
 
-    console.log('13. Volume da música ao alcance da mão, na história em faixas (1.32.1)');
+    console.log('13. Volume da música ao alcance da mão, na história em faixas (1.32.1; desde a 1.32.2 o controle é do Manual)');
     {
-      ({ ctx, page, erros } = await abrir(browser, base, { partitura: SO_A_ULTIMA_FALA }));
+      ({ ctx, page, erros } = await abrir(browser, base, { partitura: SO_A_ULTIMA_FALA, cfg: { modoMusica: 'manual' } }));
       await abrirHistoria(page);
       const ctl = await page.evaluate(() => { const r = document.querySelector('#rng-musica-leitor'); return r ? { visivel: r.offsetParent !== null, valor: r.value } : null; });
       conf(!!ctl && ctl.visivel && ctl.valor === '60', 'CA32 na história há um controle de volume da música, no volume guardado (' + JSON.stringify(ctl) + ')');
@@ -387,7 +426,7 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       let e = await esperar(page, (x) => x.tv > 3 && x.tv < 4);
       conf(mexeu && perto(e.gm, 0.275), 'CA32 baixar o controle para 30 baixa a música da história: perto de 0,28 sem fala (' + e.gm + ')');
       e = await esperar(page, (x) => x.tv > 9.6 && x.tv < 10.9, 12000);
-      conf(mexeu && perto(e.gm, 0.1), 'CA32 e perto de 0,10 durante a fala (' + e.gm + ')');
+      conf(mexeu && perto(e.gm, 0.275), 'CA32/CA40 e continua perto de 0,28 durante a fala: no Manual a música não abaixa (' + e.gm + ')');
       const c = await page.evaluate(() => JSON.parse(localStorage.getItem('ch_config')));
       conf(mexeu && c.volMusica === 30, 'CA32 o volume escolhido fica guardado (' + c.volMusica + ')');
       const cfgTela = await page.evaluate(() => ({ v: document.querySelector('#rng-musica').value, l: document.querySelector('#lbl-musica').textContent }));
@@ -444,6 +483,110 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       conf(l.length > 0 && l[l.length - 1].p, 'CA36 e para depois da descida');
       conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
       await ctx.close();
+    }
+
+    console.log('15. Volume da música: Automático, Manual e Desligada, na história em faixas (1.32.2)');
+    {
+      const DELA = 'infinite-peace.mp3', TOPO = ['#btn-fechar-leitor', '#btn-inicio-leitor', '#btn-musica-leitor', '#btn-fav', '#btn-menu-hist'];
+      const MODOS = ['auto', 'manual', 'desligada'].map((m) => '#modo-musica-leitor button[data-modo=' + m + ']');
+      const tela = () => page.evaluate(() => { const v = (s) => { const el = document.querySelector(s); return !!el && el.offsetParent !== null; };
+        return { on: Array.from(document.querySelectorAll('#modo-musica-leitor button.on')).map((b) => b.dataset.modo).join(','),
+          botoes: Array.from(document.querySelectorAll('#modo-musica-leitor button')).map((b) => b.textContent.trim()).join('|'),
+          rng: v('#rng-musica-leitor'), valor: (document.querySelector('#rng-musica-leitor') || {}).value, txt: (document.querySelector('#vol-musica-leitor') || {}).innerText || '',
+          cabe: (() => { const c = document.querySelector('#vol-musica-leitor'); return !!c && c.scrollWidth <= c.clientWidth + 1; })(),
+          linha: new Set(['#btn-fechar-leitor', '#btn-inicio-leitor', '#btn-musica-leitor', '#btn-fav', '#btn-menu-hist'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top))).size,
+          nota: document.querySelector('#btn-musica-leitor').textContent, topo: (document.querySelector('#btn-musica-topo') || {}).textContent,
+          cfg: JSON.parse(localStorage.getItem('ch_config')) }; });
+      const som = () => page.evaluate((n) => { const el = window.__el[n]; return el ? { a: window.__rms(el.__antes), d: window.__rms(el.__depois), g: window.__g[n].gain.value } : {}; }, DELA);
+
+      // o volume guardado é 30: no Automático ele não vale
+      ({ ctx, page, erros } = await abrir(browser, base, { partitura: SO_A_ULTIMA_FALA, cfg: { volMusica: 30 }, largura: 360, altura: 740 }));
+      await abrirHistoria(page);
+      let t = await tela();
+      conf(t.on === 'auto' && t.botoes === 'Automático|Manual|Desligada', 'CA39 na história há três posições, Automático, Manual e Desligada, e o padrão é Automático (' + t.botoes + '; ligada: ' + t.on + ')');
+      conf(!t.rng && /Volume da música: automático/.test(t.txt), 'CA39 no Automático o controle deslizante não aparece e o texto diz "Volume da música: automático" (' + JSON.stringify(t.txt) + ')');
+      let f = await fora(page, TOPO.concat(MODOS));
+      conf(f.length === 0 && t.cabe && t.linha === 1, 'CA39 em 360 px tudo aparece, nada passa da borda e os botões do alto continuam na mesma linha' + (f.length ? ' — fora: ' + f.join(', ') : ''));
+      await page.click('#btn-play');
+      let e = await esperar(page, (x) => x.tv > 3 && x.tv < 4);
+      conf(perto(e.gm, 0.55), 'CA39 no Automático o volume guardado (30) não vale: a música fica no nível de sempre, 0,55 sem fala (' + e.gm + ')');
+      const trocou = await tocarEm(page, MODOS[1]);
+      t = await tela();
+      conf(trocou && t.on === 'manual' && t.rng && t.valor === '30' && !/automático/.test(t.txt), 'CA40 tocar em Manual mostra o controle deslizante, no volume guardado (' + JSON.stringify({ on: t.on, rng: t.rng, valor: t.valor }) + ')');
+      conf(trocou && t.cfg.modoMusica === 'manual', 'CA40 a escolha fica guardada (' + t.cfg.modoMusica + ')');
+      f = await fora(page, TOPO.concat(MODOS, ['#rng-musica-leitor']));
+      conf(trocou && f.length === 0 && t.cabe && t.linha === 1, 'CA40 em 360 px o controle deslizante cabe' + (f.length ? ' — fora: ' + f.join(', ') : ''));
+      e = await esperar(page, (x) => x.tv > 6.6 && x.tv < 7.7);
+      conf(trocou && perto(e.gm, 0.275), 'CA40 no Manual vale o controle: 30 leva a música a perto de 0,28 (' + e.gm + ')');
+      e = await esperar(page, (x) => x.tv > 9.8 && x.tv < 10.8, 12000);
+      const s = await som();
+      conf(trocou && perto(e.gm, 0.275), 'CA40 no Manual a música NÃO abaixa enquanto alguém fala (' + e.gm + ')');
+      conf(trocou && s.a > 0.001 && Math.abs(s.d / s.a / s.g - 1) < 0.1, 'CA40 no Manual não há nivelamento: o que sai é a música vezes o ganho, mais nada (fator ' + Math.round(s.d / s.a / s.g * 100) / 100 + ')');
+      conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
+      await ctx.close();
+
+      ({ ctx, page, erros } = await abrir(browser, base, { partitura: SO_A_ULTIMA_FALA, largura: 360, altura: 740 }));
+      await abrirHistoria(page);
+      await page.click('#btn-play');
+      await esperar(page, (x) => x.tv > 2.5);
+      const desligou = await tocarEm(page, MODOS[2]);
+      await page.waitForTimeout(1800);
+      e = await estado(page); t = await tela(); let so = await som();
+      conf(desligou && e.gm === 0 && so.d < 0.0005 && e.pv === false, 'CA41 Desligada: a música da história fica sem som e as vozes seguem (ganho ' + e.gm + ', saída ' + so.d + ')');
+      conf(desligou && t.on === 'desligada' && t.nota === '🔇' && t.topo === '🔇' && t.cfg.musica === false, 'CA41 o botão 🎶 acompanha (🔇 na história e no topo) e fica guardado (' + JSON.stringify({ on: t.on, nota: t.nota, topo: t.topo, musica: t.cfg.musica }) + ')');
+      conf(desligou && !t.rng && !/automático/.test(t.txt), 'CA41 desligada, não aparece nem o controle deslizante nem o texto do automático');
+      await page.click('#btn-musica-leitor');
+      t = await tela();
+      conf(desligou && t.on === 'auto' && t.nota === '🎶' && t.topo === '🎶' && t.cfg.musica === true, 'CA41 o botão 🎶 liga de novo, na posição em que estava (' + t.on + ')');
+      e = await esperar(page, (x) => x.gm > 0.3 || x.tv > 7.6);
+      conf(desligou && e.gm > 0.3, 'CA41 e a música volta (' + e.gm + ')');
+      await page.click('#btn-musica-leitor');
+      const ligou = await tocarEm(page, MODOS[1]);
+      t = await tela();
+      conf(ligou && t.on === 'manual' && t.nota === '🎶' && t.cfg.musica === true && t.cfg.modoMusica === 'manual' && t.rng, 'CA41 com a música desligada, tocar em Manual liga a música no Manual (' + JSON.stringify({ on: t.on, nota: t.nota }) + ')');
+      conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
+      await ctx.close();
+    }
+
+    console.log('16. Automático: o app mede a música e leva todas ao mesmo nível (1.32.2)');
+    {
+      // trilhas de teste (teste/faixas-exemplo/LEIA-ME.md): o mesmo tom, uma 12 dB mais forte que a outra, e a forte com 5 s de silêncio
+      const ALVO = -38, r2 = (x) => Math.round(x * 100) / 100;
+      const SEM_FALA = (arquivo) => (j) => { j.faixas.musica = { arquivo, t: 0, fim: 12 }; j.faixas.vozes.falas = [{ t: 11.4, fim: 11.9, quem: 'narrador', texto: 'Fim.' }]; };
+      const tocarEOuvir = async (arquivo) => {
+        ({ ctx, page, erros } = await abrir(browser, base, { partitura: SEM_FALA(arquivo) }));
+        await abrirHistoria(page);
+        const m = ouvir(page, arquivo, 10700);
+        await page.click('#btn-play');
+        const l = await m;
+        conf(erros.length === 0, arquivo + ': sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
+        await ctx.close();
+        return l;
+      };
+      const forte = await tocarEOuvir('tom-forte.mp3'), fraco = await tocarEOuvir('tom-fraco.mp3');
+      const af = nivel(forte, 'a', 8, 10.6), aq = nivel(fraco, 'a', 8, 10.6), nf = nivel(forte, 'd', 8, 10.6), nq = nivel(fraco, 'd', 8, 10.6);
+      conf(af !== null && aq !== null && Math.abs(af - aq - 12) < 1.5, 'as duas trilhas de teste são o mesmo tom, uma 12 dB mais forte que a outra (' + af + ' dB e ' + aq + ' dB, antes do ganho)');
+      conf(nf !== null && nq !== null && Math.abs(nf - nq) <= 3, 'CA42 depois de 8 s, na saída, as duas ficam a no máximo 3 dB uma da outra (' + nf + ' dB e ' + nq + ' dB; diferença ' + r2(Math.abs(nf - nq)) + ' dB)');
+      conf(nf !== null && nq !== null && Math.abs(nf - ALVO) <= 3 && Math.abs(nq - ALVO) <= 3, 'CA42 e as duas a no máximo 3 dB do alvo, ' + ALVO + ' dB (' + nf + ' dB e ' + nq + ' dB)');
+
+      for (const [nome, l] of [['forte', forte], ['fraca', fraco]]) {
+        const fs2 = fatores(l), v = fs2.map((x) => x.f), min = Math.min(...v), max = Math.max(...v);
+        conf(v.length > 60 && min >= 0.5 * 0.97 && max <= 2 * 1.03, 'CA43 trilha ' + nome + ': o fator nunca sai dos limites, 0,5 a 2 (de ' + r2(min) + ' a ' + r2(max) + ', em ' + v.length + ' leituras)');
+        let pares = 0, pior = 0;
+        for (let i = 1; i < fs2.length; i++) { if (fs2[i].dt > 130) continue; pares++; pior = Math.max(pior, Math.abs(fs2[i].f - fs2[i - 1].f) / fs2[i - 1].f); }
+        conf(pares > 50 && pior < 0.15, 'CA43 trilha ' + nome + ': sem degrau, duas leituras seguidas (100 ms) nunca diferem 15 % (a maior diferença: ' + Math.round(pior * 1000) / 10 + ' %, em ' + pares + ' pares)');
+      }
+      const pf = fatores(forte), pq = fatores(fraco);
+      const f0 = (pf[0] || {}).f, f9 = (pf[pf.length - 1] || {}).f, q9 = (pq[pq.length - 1] || {}).f;
+      conf(f0 > 0.7 && f9 < 0.62, 'CA43 a trilha forte é abaixada aos poucos: o fator ainda está a caminho quando a música entra e chega perto de 0,54 (' + r2(f0) + ' → ' + r2(f9) + ')');
+      conf(q9 > 1.7, 'CA43 a trilha fraca é levantada (fator ' + r2(q9) + ')');
+
+      const sil = await tocarEOuvir('tom-com-silencio.mp3');
+      const calada = sil.filter((x) => x.t > 4.5 && x.t < 8.5 && x.a < 0.001).length;
+      const fs3 = fatores(sil, 0.03), antes = fs3.filter((x) => x.t < 3.9).pop(), depois = fs3.find((x) => x.t > 9.15);
+      conf(calada >= 20, 'a trilha de teste fica mesmo em silêncio no meio (' + calada + ' leituras abaixo de 0,001)');
+      conf(!!antes && !!depois && depois.f < antes.f * 1.15 && depois.f > antes.f * 0.85, 'CA44 música em silêncio não faz o fator disparar: quando o som volta, o fator é o de antes do silêncio (' + r2((antes || {}).f) + ' antes, ' + r2((depois || {}).f) + ' depois)');
+      conf(!!antes && antes.f < 0.75, 'CA44 (e antes do silêncio o nivelamento já tinha agido: fator ' + r2((antes || {}).f) + ')');
     }
   } finally { await fechar(); }
   console.log(falhas ? '\n' + falhas + ' falha(s).' : '\nTudo certo.');
