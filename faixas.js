@@ -68,7 +68,7 @@
       .concat(sons.map(function (s, i) { return { t: s.t, som: i }; }))
       .sort(function (a, b) { return a.t - b.t; });
     o.onde.innerHTML =
-      (p.capa !== false ? '<div class="fx-capa"><img alt="" src="' + esc(o.pasta + (p.capa || 'capa.jpg')) + '"></div>' : '') +
+      (p.capa !== false ? '<div class="fx-capa"><img alt="" src="' + esc(o.url ? o.url(p.capa) : o.pasta + (p.capa || 'capa.jpg')) + '"></div>' : '') +
       linhas.map(function (l) {
         if (l.som !== undefined) return '<p class="fx-som" data-som="' + l.som + '">♪ ' + esc(sons[l.som].nome) + '</p>';
         var f = falas[l.fala];
@@ -82,7 +82,9 @@
     });
 
     // ---- som: um <audio> por faixa ----
-    function novo(arquivo) { var a = new Audio(); a.preload = 'auto'; a.src = endereco(o.pasta, arquivo); return a; }
+    // o.url(arquivo): quem monta pode dar o endereço de cada arquivo (história particular: endereço assinado do depósito)
+    function novo(arquivo) { var a = new Audio(); a.preload = 'auto'; if (o.url) a.crossOrigin = 'anonymous';   // de outro endereço: sem isto o WebAudio entrega silêncio
+      a.src = o.url ? o.url(arquivo) : endereco(o.pasta, arquivo); return a; }
     var aVozes = novo(p.faixas.vozes.arquivo);
     var aEfeitos = p.faixas.efeitos && p.faixas.efeitos.arquivo ? novo(p.faixas.efeitos.arquivo) : null;
     var aMusica = mus && mus.arquivo ? novo(mus.arquivo) : null;

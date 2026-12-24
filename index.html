@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- CSP (v1.23.0; 1.30.1: só as pastas do Tesseract, não o jsDelivr e o unpkg inteiros): script só do próprio site (e do Tesseract da leitura de foto); falar com a rede só com as origens que o app usa:
      Gemini, OpenAI, ElevenLabs, Anthropic e o Supabase da conta SolverONE. Estilos escritos nos elementos seguem liberados (unsafe-inline só para estilo). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://unpkg.com/tesseract.js@5.1.1/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: data: https://generativelanguage.googleapis.com https://api.openai.com https://api.elevenlabs.io https://api.anthropic.com https://qvdvkqydhnadhewcidia.supabase.co https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://unpkg.com/tesseract.js@5.1.1/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data: https://qvdvkqydhnadhewcidia.supabase.co; font-src 'self' data:; connect-src 'self' blob: data: https://generativelanguage.googleapis.com https://api.openai.com https://api.elevenlabs.io https://api.anthropic.com https://qvdvkqydhnadhewcidia.supabase.co https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171029">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -1059,6 +1059,7 @@ details.saiba > :not(summary){margin-top:4px}
 <script src="tarefas.js"></script>
 
 <script src="faixas.js"></script>
+<script src="particular.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

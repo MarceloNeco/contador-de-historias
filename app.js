@@ -298,7 +298,7 @@ const Dados = (function(){
   }
   function salvar(){
     if(!carregado){ pendente = true; return; }
-    const txt = JSON.stringify(historias);
+    const txt = JSON.stringify(historias.filter(h=>!h.particular));   // as particulares moram na conta, não no aparelho
     if(!usaIDB){ try{ localStorage.setItem(CHAVE_H, txt); }catch(e){ toast(T('Sem espaço no celular 😕','No space left on the phone 😕')); } return; }
     gravar('historias', txt).catch(()=>toast(T('Sem espaço no aparelho para salvar 😕','No space on the device to save 😕')));
   }
@@ -312,7 +312,7 @@ const Dados = (function(){
   const apagarKV = k => !usaIDB ? Promise.resolve() : new Promise((ok, falha)=>{ const tx = db.transaction('kv','readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = ()=>ok(); tx.onerror = ()=>falha(tx.error); });
   return { iniciar, salvar, apagar, lerKV, gravarKV, apagarKV, carregou: ()=>carregado, esperar: ()=> carregado ? Promise.resolve() : new Promise(r=>esperando.push(r)), noIndexedDB: ()=>usaIDB };
 })();
-const salvarHistorias = ()=>{ Dados.salvar(); avisarNuvem(); };
+const salvarHistorias = ()=>{ Dados.salvar(); avisarNuvem(); try{ Particulares.guardarEstado(); }catch(e){} };
 
 /* ----------------------------- texto / marcadores ----------------------------- */
 // quanto tempo cada ambiente fica tocando antes de sumir devagar
@@ -1861,7 +1861,7 @@ const Leitor = (function(){
     salvarHistorias();
   }
   function montarFaixas(h, partitura){
-    fx = ContadorFaixas.montar({ partitura, pasta: h.faixas, onde: $('#lt-texto'),
+    fx = ContadorFaixas.montar({ partitura, pasta: h.faixas || '', url: partitura.enderecos, onde: $('#lt-texto'),
       // os ajustes do app valem: com os volumes de fábrica (35 e 60) as faixas tocam como foram produzidas
       volumes: ()=>({ efeitos: cfg.efeitos ? (Number(cfg.volEfeitos)||0)/35 : 0, musica: cfg.musica ? (Number(cfg.volMusica)||0)/60 : 0 }),
       destacar: ()=>!!cfg.destaque,
@@ -1913,6 +1913,13 @@ const Leitor = (function(){
   return {
     // partitura: undefined = ainda não procurou; objeto = história em faixas; false = não deu, vale o leitor comum
     abrir(h, jaPediu, partitura){
+      if(partitura===undefined && h && h.particular && h.pasta && window.ContadorFaixas){
+        // história particular: a partitura e os endereços assinados vêm do depósito da conta (espera até 8 s)
+        const meu = ++pedidoAbrir;
+        Promise.race([Particulares.abrir(h).then(r=>{ Object.defineProperty(r.partitura, 'enderecos', { value: r.url }); return r.partitura; }, ()=>false),
+          new Promise(ok=>setTimeout(()=>ok(false), 8000))]).then(p=>{ if(meu===pedidoAbrir) Leitor.abrir(h, jaPediu, p); });
+        return;
+      }
       if(partitura===undefined && pastaDeFaixas(h)){
         // a partitura vem da rede: espera no máximo 4 s, e desiste se nesse meio-tempo a pessoa abriu outra história,
         // fechou o leitor ou trocou de aba (senão a história abriria sozinha por cima do que ela está fazendo)
@@ -1936,7 +1943,7 @@ const Leitor = (function(){
       document.body.classList.toggle('com-faixas', !!partitura);
       if(eraFaixas && !partitura) Musica.atualizar();   // de uma história em faixas para uma comum: a música do app volta
       // as faixas não abriram: o leitor comum começa do início (o ponto guardado era em segundos das faixas)
-      if(partitura===false && h.faixas){ h.posFrase = 0; h.posicao = 0; }
+      if(partitura===false && (h.faixas || h.particular)){ h.posFrase = 0; h.posicao = 0; }
       hist=h; contou = !!partitura && pontoFaixas(h, partitura) > partitura.duracao*0.5;   // parou depois da metade: essa leitura já foi contada
       memoria=new Map(); partes = partitura ? [] : analisar(h.texto);
       // voz do celular escolhida + voz de internet guardada → usa a guardada (se o ajuste permitir)
@@ -2739,6 +2746,7 @@ function cartaoHistoria(h, opc){
   tags.push(`<span>${minutosDe(h.texto)} min</span>`);
   if(pct) tags.push(`<span>⏸ parou em ${pct}%</span>`);
   else if(h.leituras) tags.push(`<span>${h.leituras}× ouvida</span>`);
+  if(h.particular) tags.push(`<span class="selo" title="${T('Só aparece para quem entra com esta conta','Only shown to whoever signs in with this account')}">🔒 ${T('Só você','Only you')}</span>`);
   if(temAudio(h)) tags.push(`<span class="selo" title="${esc(vozesCompletas(h).map(nomeMarca).join(', '))}">⚡ voz guardada</span>`);
   else if(temAudioParcial(h)) tags.push(`<span class="selo meio" title="parte da voz já está no aparelho">◐ voz em parte</span>`);
   return `<div class="hist" data-id="${esc(h.id)}">
@@ -2794,7 +2802,7 @@ function cartaoSerie(nome, caps){
   return `<div class="hist serie" data-serie="${esc(nome)}">
     <div class="cap" data-n="${caps.length}">📺</div>
     <div class="info"><b>${esc(nome)}</b><div class="meta">
-      <span class="tag">série</span>
+      <span class="tag">série</span>${caps.some(c=>c.particular)?`<span class="selo">🔒 ${T('Só você','Only you')}</span>`:''}
       <span>${caps.length} capítulos · ${min} min</span>
       <span>${lidos? (lidos===caps.length? '✅ tudo ouvido' : 'no capítulo '+(lidos+1)) : 'ainda não começou'}</span>
     </div></div>
@@ -3594,7 +3602,7 @@ const Copia = (function(){
   async function criar(senha, andamento, nomes){
     const ajustes = {}; Object.keys(cfg).forEach(k=>{ if(!segredo(k)) ajustes[k] = cfg[k]; });
     Object.assign(ajustes, nomes || {});     // os nomes das crianças só vão aqui, dentro do conteúdo embaralhado
-    const conteudo = new TextEncoder().encode(JSON.stringify({ app:'contador-de-historias', versao:VERSAO, em:new Date().toISOString(), historias, cfg:ajustes, stats }));
+    const conteudo = new TextEncoder().encode(JSON.stringify({ app:'contador-de-historias', versao:VERSAO, em:new Date().toISOString(), historias: historias.filter(h=>!h.particular), cfg:ajustes, stats }));
     const bruta = aleatorio(32), codigo = codigoNovo(), iv = aleatorio(12);
     const chave = await crypto.subtle.importKey('raw', bruta, 'AES-GCM', false, ['encrypt']);
     const dados = b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, chave, conteudo)));
@@ -3881,6 +3889,10 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.32.0','24/12/2026', [
+    ['Novo: histórias particulares da conta. Quem entra com uma conta que tem histórias guardadas só para ela vê essas histórias no Acervo, com um cadeado, e ouve em faixas. Ninguém mais vê','New: private stories for your account. If your account has stories kept just for you, they show up in the Library with a padlock and play as multi-track stories. Nobody else sees them'],
+    ['Ao sair da conta, as histórias particulares somem deste aparelho','When you sign out, private stories leave this device']
+  ]],
   ['1.31.0','24/12/2026', [
     ['Novo: a primeira história em faixas, “O barulho no quintal”. Várias vozes, sons e música tocam juntos, com o texto acompanhando e a capa da história','New: the first multi-track story, “O barulho no quintal” (in Portuguese). Several voices, sounds and music play together, with the text following along and the story cover'],
     ['Depois de ouvida uma vez, ela fica guardada no aparelho e toca sem internet','Once played, it stays on the device and plays without internet']
@@ -4332,7 +4344,7 @@ const Comandos = (function(){
     const acoes = ['tocar','pausar','voltar','avancar','capProx','capAnt','inicio','rapido','devagar','favorita','lida','fechar','sugestao','acervo','criar','abrirTitulo','nenhum'];
     const prompt = 'Você traduz pedidos falados por uma família num app de histórias infantis em UM comando.\n' +
       'Comandos possíveis: '+acoes.join(', ')+'.\n' +
-      'Títulos disponíveis: '+historias.slice(0,80).map(h=>h.titulo).join(' | ')+'\n' +
+      'Títulos disponíveis: '+historias.filter(h=>!h.particular).slice(0,80).map(h=>h.titulo).join(' | ')+'\n' +
       'Pedido: "'+frase+'"\n' +
       'Responda só com JSON, sem comentários: {"acao":"...","titulo":"(se abrirTitulo)","tema":"(se criar)"}';
     try{
@@ -4997,9 +5009,51 @@ var Plataforma = (function(){   // var: outros trechos perguntam typeof Platafor
     const s = servicos.find(x=>x && x.plano) || {};
     return { email: sessao.email||'', plano: s.plano||'', planoNome: nomePlano(s.plano||''), desde: sessao.desde||0 };
   }
-  return { iniciar, atualizar, disponivel, voz, texto, nomeVoz, resumoCofre, convite, entrar: janelaEntrar, sair, encerrar, conectado:()=>!!lerSessao(), conta, rpc, rest, uid };
+  return { iniciar, atualizar, disponivel, voz, texto, nomeVoz, resumoCofre, convite, entrar: janelaEntrar, sair, encerrar, conectado:()=>!!lerSessao(), conta, rpc, rest, uid, token, base: SB, chave: CHAVE };
 })();
 Plataforma.iniciar();
+
+/* ---------- histórias particulares da conta (v1.32.0, ficha docs/specs/livro-particular.md) ----------
+   A conta pode ter uma pasta fechada no servidor (particular.js fala com ela). Entrou na conta: as histórias dela
+   aparecem aqui, com o cadeado. Saiu ou trocou de conta: somem. Elas não entram na lista guardada no aparelho; só o
+   andamento de cada uma (lida, onde parou, favorita) fica guardado, e sai junto quando a pessoa sai da conta. */
+var Particulares = (function(){
+  const K = 'ch_particular_estado', CAMPOS = ['lida','leituras','posFrase','frasesTotal','posicao','ouvidaEm','favorita'];
+  const porta = window.ContadorParticular ? ContadorParticular.criar({ base: Plataforma.base, chave: Plataforma.chave, token: ()=>Plataforma.token(), uid: ()=>Plataforma.uid() }) : null;
+  let conta = '', vez = 0;
+  const lerEstado = ()=>{ try{ return JSON.parse(localStorage.getItem(K)||'null') || {}; }catch(e){ return {}; } };
+  const esquecer = ()=>{ try{ localStorage.removeItem(K); }catch(e){} };
+  function tirar(){ const n = historias.length; historias = historias.filter(h=>!h.particular); return n!==historias.length; }
+  function guardarEstado(){
+    const l = historias.filter(h=>h.particular && h.particular===conta);
+    if(!conta || !l.length) return;
+    const m = { conta, h:{} };
+    l.forEach(h=>{ const e = {}; CAMPOS.forEach(c=>{ if(h[c]) e[c] = h[c]; }); m.h[h.id] = e; });
+    try{ localStorage.setItem(K, JSON.stringify(m)); }catch(e){}
+  }
+  async function sincronizar(){
+    const meu = ++vez, id = Plataforma.uid();
+    if(!porta || !id){ const mudou = tirar(); conta = ''; esquecer(); if(mudou) pintarTudo(); return; }
+    if(conta && conta!==id){ tirar(); esquecer(); conta = ''; }
+    const lista = await porta.listar();
+    if(meu!==vez || Plataforma.uid()!==id) return;   // entrou outro pedido ou a conta mudou enquanto esperava
+    if(lista===null){ conta = conta || id; return; }  // não deu para saber (sem internet): fica o que já está na tela
+    const e = lerEstado(), salvo = (e.conta===id && e.h) || {}, ids = new Set(lista.map(h=>h.id));
+    conta = id;
+    // quem saiu da pasta some; quem continua é atualizado NO LUGAR (o leitor aberto e o andamento seguem valendo)
+    const antes = historias.length; let mudou = false;
+    historias = historias.filter(h=>!h.particular || ids.has(h.id)); if(historias.length!==antes) mudou = true;
+    lista.forEach(h=>{
+      const j = historias.find(x=>x.id===h.id);
+      if(j){ if(j.particular) Object.keys(h).forEach(k=>{ if(j[k]!==h[k]){ j[k] = h[k]; mudou = true; } }); return; }   // id igual ao de uma história comum: a comum fica
+      historias.push(Object.assign({ leituras:0, favorita:false, lida:false, posFrase:0, frasesTotal:0, ouvidaEm:'' }, h, salvo[h.id]||{})); mudou = true;
+    });
+    if(mudou){ historias.sort((a,b)=> (b.criadaEm||'').localeCompare(a.criadaEm||'')); pintarTudo(); }
+  }
+  document.addEventListener('ch:conta', ()=>{ sincronizar().catch(()=>{}); });
+  Dados.esperar().then(()=>sincronizar()).catch(()=>{});
+  return { sincronizar, guardarEstado, abrir: h => porta ? porta.abrir(h) : Promise.reject(new Error('sem porta')) };
+})();
 
 /* ---------- minhas histórias na conta (v1.20.0, Etapa 2c do plano da nuvem) ----------
    As histórias da pessoa (não as do acervo do app, que já vêm no site), onde parou, favoritas, ajustes (sem chaves de
@@ -5023,7 +5077,8 @@ const Nuvem = (function(){
   const igual = (a, b) => JSON.stringify(a)===JSON.stringify(b);
   const q = encodeURIComponent;
   const iso = x => { const d = new Date(x); return isNaN(d) ? '' : d.toISOString(); };
-  const doAcervo = h => /^h_/.test(h.id);          // as do acervo do app (historias.json) já estão no site para todos
+  const doAcervo = h => /^h_/.test(h.id) || !!h.particular;   // particular: mora na pasta fechada da conta, não sobe por aqui
+  // (abaixo, "do acervo" quer dizer: o app não leva para a nuvem das histórias da pessoa)          // as do acervo do app (historias.json) já estão no site para todos
   const nid = h => h.nuvemId || h.id;               // id na conta (o do aparelho, salvo quando o banco não aceita)
   const cont = h => ({ titulo:h.titulo||'', texto:h.texto||'', idade:h.idade||'', tema:h.tema||'', personagens:h.personagens||'',
     serie:h.serie||'', ordem:Number(h.ordem)||0, criadaEm:h.criadaEm||'', origem:h.origem||'' });
