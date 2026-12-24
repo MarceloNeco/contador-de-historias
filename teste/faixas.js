@@ -22,6 +22,14 @@ function espiar() {
   AC.prototype.createMediaElementSource = function (el) { el.__ganho = this.__ultimo; window.__webaudio.push(el); return cm.call(this, el); };
   const pl = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () { const n = nomeDe(this); window.__el[n] = this; if (this.__ganho) window.__g[n] = this.__ganho; return pl.call(this); };
+  // tela bloqueada do celular: o que o app entrega ao aparelho (capa, posição e botões)
+  window.__acoes = {}; window.__pos = undefined;
+  if (navigator.mediaSession) {
+    const sa = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession);
+    navigator.mediaSession.setActionHandler = (nome, fn) => { window.__acoes[nome] = fn; return sa(nome, fn); };
+    const sp = navigator.mediaSession.setPositionState.bind(navigator.mediaSession);
+    navigator.mediaSession.setPositionState = (e) => { window.__pos = e || null; return sp(e); };
+  }
 }
 async function abrir(browser, base, opc) {
   opc = opc || {};
@@ -243,6 +251,41 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       await page.click('#btn-fechar-leitor'); await page.waitForTimeout(400);
       g = await guardada(page);
       conf(g && g.lida === true && !g.posFrase, 'CA19 depois do fim, fechar não guarda ponto de retomada (' + (g && g.posFrase) + ')');
+      await ctx.close();
+    }
+
+    console.log('11. Tela bloqueada do celular: capa, posição e botões');
+    {
+      const telaBloqueada = (page) => page.evaluate(() => { const m = navigator.mediaSession.metadata;
+        return { titulo: m && m.title, capa: m && m.artwork && m.artwork[0] ? m.artwork[0].src.replace(/^https?:\/\/[^/]+\//, '') : '', pos: window.__pos, pular: typeof window.__acoes.seekto }; });
+      const COMUM = Object.assign(historia(), { id: 'teste_comum', titulo: 'A lua de papel', faixas: undefined });
+      ({ ctx, page, erros } = await abrir(browser, base, { historias: [historia(), COMUM] }));
+      await abrirHistoria(page);
+      await page.click('#btn-play');
+      await esperar(page, (x) => x.tv > 1.2);
+      let t = await telaBloqueada(page);
+      conf(t.titulo === 'O sino da noite' && t.capa === 'teste/faixas-exemplo/capa.jpg', 'CA20 a tela bloqueada mostra o título e a capa da história (' + t.capa + ')');
+      conf(t.pos && t.pos.duration === 12 && t.pos.position > 1 && t.pos.position <= 12, 'CA21 e a posição na história (' + JSON.stringify(t.pos) + ')');
+      conf(t.pular === 'function', 'CA21 o aparelho pode pedir para pular para um ponto');
+      await page.evaluate(() => window.__acoes.seekto({ seekTime: 6 })); await page.waitForTimeout(500);
+      let e = await estado(page);
+      conf(e.tv >= 6 && e.tv < 8, 'CA21 pular pela tela bloqueada leva a história para o ponto pedido (' + e.tv + ' s)');
+      // da história em faixas para uma comum: a capa volta a ser o ícone e a posição some
+      await page.click('#btn-fechar-leitor'); await page.waitForTimeout(400);
+      await page.click('#lista-acervo .hist[data-id=teste_comum]'); await page.waitForTimeout(900);
+      await page.click('#btn-play'); await page.waitForTimeout(1200);
+      t = await telaBloqueada(page);
+      conf(t.titulo === 'A lua de papel' && /icone-180\.png$/.test(t.capa), 'CA22 numa história comum a tela bloqueada mostra o ícone do app (' + t.capa + ')');
+      conf(t.pular !== 'function' && !t.pos, 'CA22 e não oferece pular nem posição');
+      conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
+      await ctx.close();
+      // história em faixas sem a capa: fica o ícone do app
+      ({ ctx, page, erros } = await abrir(browser, base, { falta: ['capa.jpg'] }));
+      await abrirHistoria(page);
+      await page.click('#btn-play');
+      await esperar(page, (x) => x.tv > 0.8);
+      t = await telaBloqueada(page);
+      conf(/icone-180\.png$/.test(t.capa), 'CA23 história em faixas sem capa: a tela bloqueada mostra o ícone do app (' + t.capa + ')');
       await ctx.close();
     }
   } finally { await fechar(); }

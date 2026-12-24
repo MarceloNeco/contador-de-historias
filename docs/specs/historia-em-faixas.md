@@ -50,6 +50,9 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
   meio-tempo, a história não abre sozinha. 🟢 `app.js`, `Leitor.abrir`.
 - RN-18 No menu ⋯ da história em faixas não aparecem "Baixar a voz" nem "Pôr na fila de voz". 🟢 `app.js`.
 - RN-16 "Velocidade" e "Tom" não valem na história em faixas; comando de voz e controles da tela bloqueada valem. 🟢 `app.js`.
+- RN-19 Na tela bloqueada do celular, a história em faixas mostra a **capa dela** (quando a capa abriu; senão, o ícone
+  do app), a **posição** na história, e aceita **pular para um ponto**. Na história comum fica como sempre: ícone do
+  app, sem posição e sem pular. 🟢 `app.js`, `midia` (1.30.2, pedido do dono em 24/12/2026).
 - RN-14 Nada gerado na ElevenLabs entra no app sem a aprovação dela por escrito (política de uso, item 1, 09/10/2026).
   🔴 depende do Marcelo (pergunta 3 do quadro, página C).
 
@@ -76,6 +79,10 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA17 | Dado que a partitura demora e a pessoa troca de aba, então a história não abre sozinha depois | bloco 10 |
 | CA18 | Tocar numa fala da segunda metade sem ouvir não conta como leitura | bloco 10 |
 | CA19 | Dado uma partitura com duração maior que a faixa de vozes, depois do fim fechar não guarda ponto de retomada | bloco 10 |
+| CA20 | Tocando uma história em faixas, a tela bloqueada recebe o título e a capa da história | bloco 11 |
+| CA21 | E recebe a posição na história; pular pela tela bloqueada leva a história para o ponto pedido | bloco 11 |
+| CA22 | Saindo para uma história comum, a tela bloqueada volta ao ícone do app, sem posição e sem pular | bloco 11 |
+| CA23 | História em faixas sem a capa: a tela bloqueada mostra o ícone do app | bloco 11 |
 
 ### Dados
 `historias.json` (campos `faixas` e `capa`) e `faixas/<id da história>/` (`partitura.json`, `vozes.mp3`, `efeitos.mp3`,
@@ -112,3 +119,5 @@ responde (o servidor de teste é uma imitação).
 - 23/12/2026, 1.30.0: fatia 1 (tocador, encaixe no leitor, gaveta do `sw.js`, `mesclar` com `faixas` e `capa`). Depois da
   revisão do quadro (página F): ponto de retomada nos campos de sempre, retirada, partitura e capa na gaveta fixa, vozes
   fora do WebAudio, próximo capítulo, gaveta em pedaços (o navegador não deixa pular de ponto sem isso).
+- 24/12/2026, 1.30.2: RN-19 (capa, posição e pular na tela bloqueada), CA20 a CA23. Hoje nenhuma história pública tem
+  faixas nem capa, então na prática nada muda para quem usa até a primeira história em faixas entrar.
