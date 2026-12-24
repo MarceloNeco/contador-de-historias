@@ -1560,8 +1560,13 @@ const Leitor = (function(){
     if(!('mediaSession' in navigator) || !hist) return;
     try{
       if(estado){ navigator.mediaSession.playbackState = estado; return; }
+      // história em faixas: a capa dela (só se abriu de verdade), a posição e pular para um ponto; na comum, o ícone do app
+      const capa = fx && $('#lt-texto .fx-capa img'), temCapa = capa && capa.complete && capa.naturalWidth > 0;
       navigator.mediaSession.metadata = new MediaMetadata({ title: hist.titulo, artist: 'UM Contador de Histórias',
-        album: hist.serie||'', artwork:[{src:'icone-180.png', sizes:'180x180', type:'image/png'}] });
+        album: hist.serie||'', artwork:[temCapa ? {src:capa.currentSrc||capa.src, sizes:capa.naturalWidth+'x'+capa.naturalHeight, type:/\.png$/i.test(capa.src) ? 'image/png' : 'image/jpeg'}
+          : {src:'icone-180.png', sizes:'180x180', type:'image/png'}] });
+      navigator.mediaSession.setActionHandler('seekto', fx ? d=>{ if(fx && d && isFinite(d.seekTime)) fx.ir(d.seekTime); } : null);
+      if(!fx) navigator.mediaSession.setPositionState();
       navigator.mediaSession.setActionHandler('play', ()=>{ if(!tocando) playConferindo(); });
       navigator.mediaSession.setActionHandler('pause', ()=>{ if(tocando) pausar(); });
       navigator.mediaSession.setActionHandler('previoustrack', ()=>passo(-1));
@@ -1865,6 +1870,7 @@ const Leitor = (function(){
         if(!fx || !hist) return;
         if(ev.tipo==='tempo'){
           $('#pg-barra').style.width = Math.min(100, ev.t/ev.duracao*100)+'%';
+          if(tocando && 'mediaSession' in navigator) try{ navigator.mediaSession.setPositionState({ duration: ev.duracao, playbackRate: 1, position: Math.max(0, Math.min(ev.t, ev.duracao)) }); }catch(e){}
           if(tocando && !contou && ev.t > ev.duracao*0.5){ contou=true; registrarLeitura(); }   // só conta ouvindo, não ao tocar numa fala
         }else if(ev.tipo==='tocando'){
           if(!tocando){ tocando=true; iconePlay(true); manterTela(true); inicioLeitura=Date.now(); midia(); midia('playing'); }
@@ -1888,7 +1894,12 @@ const Leitor = (function(){
         }
       } });
   }
-  function soltarFaixas(){ if(fx){ const f = fx; fx = null; f.fechar(); } }
+  function soltarFaixas(){
+    if(!fx) return;
+    const f = fx; fx = null; f.fechar();
+    // a tela bloqueada não fica com a capa, a posição e o "pular" da história que saiu
+    if('mediaSession' in navigator) try{ navigator.mediaSession.metadata = null; navigator.mediaSession.setActionHandler('seekto', null); navigator.mediaSession.setPositionState(); navigator.mediaSession.playbackState = 'none'; }catch(e){}
+  }
 
   function marcarCheck(){
     const b=$('#chk-lida');
@@ -3866,6 +3877,9 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.30.2','24/12/2026', [
+    ['Por dentro: nas histórias em faixas, a tela bloqueada do celular vai mostrar a capa da história, por onde ela anda, e deixar pular para um ponto. Vale quando a primeira história assim chegar','Under the hood: for multi-track stories, the phone lock screen will show the story cover, how far along it is, and let you jump to a point. It applies once the first such story arrives']
+  ]],
   ['1.30.1','24/12/2026', [
     ['Mais segurança na entrada da conta: o link que chega por e-mail só conecta sozinho se for do e-mail que você pediu, na última hora. Nos outros casos o app pergunta antes','Safer account sign-in: the link you get by e-mail only connects by itself if it is for the e-mail you asked for, within the last hour. Otherwise the app asks first'],
     ['O cofre das chaves foi atualizado: com a digital ligada, a janela aparece primeiro e o leitor só abre quando você toca em "Abrir com a digital"','The key vault was updated: with fingerprint on, the window shows first and the reader only opens when you tap "Open with fingerprint"'],

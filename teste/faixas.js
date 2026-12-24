@@ -270,13 +270,14 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       await page.evaluate(() => window.__acoes.seekto({ seekTime: 6 })); await page.waitForTimeout(500);
       let e = await estado(page);
       conf(e.tv >= 6 && e.tv < 8, 'CA21 pular pela tela bloqueada leva a história para o ponto pedido (' + e.tv + ' s)');
-      // da história em faixas para uma comum: a capa volta a ser o ícone e a posição some
+      // ao sair da história em faixas, a tela bloqueada não guarda nada dela; a história comum segue como sempre
       await page.click('#btn-fechar-leitor'); await page.waitForTimeout(400);
+      t = await telaBloqueada(page);
+      conf(!t.titulo && !t.capa && !t.pos && t.pular !== 'function', 'CA22 ao sair da história em faixas, a tela bloqueada fica sem a capa, a posição e o pular dela');
       await page.click('#lista-acervo .hist[data-id=teste_comum]'); await page.waitForTimeout(900);
       await page.click('#btn-play'); await page.waitForTimeout(1200);
       t = await telaBloqueada(page);
-      conf(t.titulo === 'A lua de papel' && /icone-180\.png$/.test(t.capa), 'CA22 numa história comum a tela bloqueada mostra o ícone do app (' + t.capa + ')');
-      conf(t.pular !== 'function' && !t.pos, 'CA22 e não oferece pular nem posição');
+      conf(!/capa\.jpg/.test(t.capa) && t.pular !== 'function' && !t.pos, 'CA22 e a história comum aberta em seguida não herda capa, posição nem pular (' + (t.capa || 'sem capa') + ')');
       conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
       await ctx.close();
       // história em faixas sem a capa: fica o ícone do app

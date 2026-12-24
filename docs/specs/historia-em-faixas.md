@@ -51,8 +51,8 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 - RN-18 No menu ⋯ da história em faixas não aparecem "Baixar a voz" nem "Pôr na fila de voz". 🟢 `app.js`.
 - RN-16 "Velocidade" e "Tom" não valem na história em faixas; comando de voz e controles da tela bloqueada valem. 🟢 `app.js`.
 - RN-19 Na tela bloqueada do celular, a história em faixas mostra a **capa dela** (quando a capa abriu; senão, o ícone
-  do app), a **posição** na história, e aceita **pular para um ponto**. Na história comum fica como sempre: ícone do
-  app, sem posição e sem pular. 🟢 `app.js`, `midia` (1.30.2, pedido do dono em 24/12/2026).
+  do app), a **posição** na história, e aceita **pular para um ponto**. Ao sair da história em faixas, a tela bloqueada não guarda
+  nada dela. A história comum fica como sempre (ícone do app quando toca um áudio; sem posição e sem pular). 🟢 `app.js`, `midia` (1.30.2, pedido do dono em 24/12/2026).
 - RN-14 Nada gerado na ElevenLabs entra no app sem a aprovação dela por escrito (política de uso, item 1, 09/10/2026).
   🔴 depende do Marcelo (pergunta 3 do quadro, página C).
 
@@ -81,7 +81,7 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA19 | Dado uma partitura com duração maior que a faixa de vozes, depois do fim fechar não guarda ponto de retomada | bloco 10 |
 | CA20 | Tocando uma história em faixas, a tela bloqueada recebe o título e a capa da história | bloco 11 |
 | CA21 | E recebe a posição na história; pular pela tela bloqueada leva a história para o ponto pedido | bloco 11 |
-| CA22 | Saindo para uma história comum, a tela bloqueada volta ao ícone do app, sem posição e sem pular | bloco 11 |
+| CA22 | Ao sair da história em faixas, a tela bloqueada fica sem a capa, a posição e o pular dela, e a história comum aberta em seguida não herda nada | bloco 11 |
 | CA23 | História em faixas sem a capa: a tela bloqueada mostra o ícone do app | bloco 11 |
 
 ### Dados
