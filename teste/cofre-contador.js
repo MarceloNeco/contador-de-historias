@@ -763,8 +763,11 @@ const novaAba = async (ctx, base) => { const p = await ctx.newPage(); vigiar(p, 
       await verificado(true);
       // 6) "Mostrar a chave" usa a mesma janela: com a digital ligada, só abre depois do toque
       await irConfig(page);
+      await trancar(page); await page.waitForTimeout(400);
+      if (await j.isVisible().catch(() => false)) await agoraNao(page).click().catch(() => {});
       await page.click('#cfg-txt-gemini [data-mostrar=geminiKey]');
-      await page.waitForSelector('#solver-cofre [data-sc=digital]:not([disabled])', { timeout: 4000 }).then(() => page.click('#solver-cofre [data-sc=digital]'), () => {});
+      await page.waitForSelector('#solver-cofre [data-sc=digital]:not([disabled])', { timeout: 5000 }).then(() => true, () => false).then((ok) => conferir(ok, '"Mostrar a chave" com o cofre trancado abre a janela com o botão da digital'));
+      await page.click('#solver-cofre [data-sc=digital]');
       await page.waitForFunction(() => { const e = document.querySelector('#in-gemini-key'); return e && e.type === 'text' && e.value.length > 0; }, null, { timeout: 8000 })
         .then(() => true, () => false).then((ok) => conferir(ok, '"Mostrar a chave" abre pela digital (mesma janela) e mostra a chave'));
       // 7) tirar a digital pelo painel

@@ -18,6 +18,8 @@ function estaticos() {
   const fontes = csp.split(/[;\s]+/).filter(s => /^https:/.test(s));
   const soServico = fontes.filter(s => /^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com)\/?$/.test(s));
   conferir(soServico.length === 0, 'CA2 a CSP não libera um serviço de bibliotecas inteiro (achou: ' + (soServico.join(' ') || 'nada') + ')');
+  const largas = fontes.filter(s => /cdn\.jsdelivr\.net|unpkg\.com/.test(s) && !/\/npm\/(tesseract\.js(-core)?@v?\d+\.\d+\.\d+|@tesseract\.js-data)\/$|unpkg\.com\/tesseract\.js@\d+\.\d+\.\d+\/$/.test(s));
+  conferir(largas.length === 0, 'CA2 do jsDelivr e do unpkg só entram as pastas do Tesseract, com versão (largas demais: ' + (largas.join(' ') || 'nenhuma') + ')');
   conferir(!/tessdata\.projectnaptha\.com/.test(csp), 'CA2 a CSP não libera endereço que o app não usa (tessdata.projectnaptha.com)');
   // CA3: o que a leitura de foto baixa tem de caber na CSP (endereço começa por uma fonte liberada que termina em "/")
   const cabe = (url, lista) => lista.some(f => f.endsWith('/') ? url.startsWith(f) : (url === f || url.startsWith(f + '/')));
@@ -37,13 +39,20 @@ function estaticos() {
   const lista = (corpo.split(/\bfrom\b/i)[0] || '').replace(/^\s*select\s+/i, '');
   const soltas = lista.replace(/case when p\.estado = 'publicada' then p\.\w+ end/g, '').match(/p\.\w+/g) || [];
   const permitidas = ['p.id', 'p.estado', 'p.atualizado_em'];
+  conferir(/p\.estado = 'publicada' or p\.publicada_em is not null/.test(corpo), 'CA9 o que nunca foi publicado (em revisão, recusado) nem aparece na lista de mudanças');
   conferir(corpo && soltas.every(c => permitidas.includes(c)), 'CA9 conta_acervo_mudancas só solta id, publicada e atualizado_em do que não é público (soltas: ' + [...new Set(soltas)].join(', ') + ')');
 }
 
 /* ---------- 2. link de entrada: só o e-mail pedido, por 1 hora ---------- */
 const jwt = (email) => 'x.' + Buffer.from(JSON.stringify({ email, sub: 'u-' + email, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url') + '.y';
-async function retorno(browser, base, pedido, emailDoLink) {
+async function retorno(browser, base, pedido, emailDoLink, servidorDiz) {
   const { ctx } = await contexto(browser, base, { largura: 390, altura: 800 });
+  // o "servidor" diz de quem é o link (undefined = o mesmo e-mail escrito no link; null = recusa o link)
+  await ctx.route(/\/auth\/v1\/user(\?|$)/, (route) => {
+    const dono = servidorDiz === undefined ? emailDoLink : servidorDiz;
+    if (!dono) return route.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"msg":"invalid JWT"}' });
+    route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ id: 'u1', email: dono }) });
+  });
   await vozDeMentira(ctx);
   await semear(ctx, { ch_config: { motorTexto: 'gemini', motorVoz: 'nativo', saudarAntes: true }, ch_historias: [], ch_assist: { tour: true, vistas: {} } });
   if (pedido !== undefined) await ctx.addInitScript((p) => { if (!sessionStorage.getItem('__ped')) { sessionStorage.setItem('__ped', '1'); localStorage.setItem('ch_conta_pedido', p); } }, pedido);
@@ -54,7 +63,7 @@ async function retorno(browser, base, pedido, emailDoLink) {
   const estado = async () => page.evaluate(() => ({
     conta: (JSON.parse(localStorage.getItem('solverone.sessao.v1') || 'null') || {}).email || '',
     pergunta: !!document.querySelector('#sv-ret-sim'), texto: (document.querySelector('#sv-ret-sim') ? document.querySelector('#sv-ret-sim').closest('dialog, .modal, body').textContent : ''),
-    pedido: localStorage.getItem('ch_conta_pedido'), hash: location.hash }));
+    pedido: localStorage.getItem('ch_conta_pedido'), hash: location.hash, aviso: (document.querySelector('.toast, #toast') || {}).textContent || '' }));
   return { ctx, page, estado };
 }
 async function links(browser, base) {
@@ -91,6 +100,17 @@ async function links(browser, base) {
 
   r = await retorno(browser, base, undefined, 'ana@exemplo.com'); e = await r.estado();
   conferir(!e.conta && e.pergunta, 'CA8 sem pedido nenhum: pergunta');
+  await r.ctx.close();
+
+  // CA10: o e-mail que vale é o que o servidor diz, não o que está escrito no link (que qualquer um escreve)
+  r = await retorno(browser, base, ped('ana@exemplo.com', agora - 5 * 60e3), 'ana@exemplo.com', 'atacante@exemplo.com'); e = await r.estado();
+  conferir(!e.conta && e.pergunta && /atacante@exemplo\.com/.test(e.texto) && !/ana@exemplo\.com/.test(e.texto), 'CA10 link que DIZ ser de A mas o servidor diz que é de B: não entra, e a pergunta mostra B');
+  await r.ctx.close();
+  r = await retorno(browser, base, ped('ana@exemplo.com', agora - 5 * 60e3), 'ana@exemplo.com', null); e = await r.estado();
+  conferir(!e.conta && !e.pergunta, 'CA10 link que o servidor recusa: não entra nem pergunta');
+  await r.ctx.close();
+  r = await retorno(browser, base, ped('ana@exemplo.com', agora + 30 * 60e3), 'ana@exemplo.com'); e = await r.estado();
+  conferir(!e.conta && e.pergunta, 'CA11 pedido com hora no futuro (relógio mexido): pergunta');
   await r.ctx.close();
 }
 
