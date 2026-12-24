@@ -158,6 +158,7 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA43 | O fator do nivelamento nunca sai de 0,5 a 2 e não dá degrau: duas leituras seguidas (100 ms) diferem menos de 15 %; a trilha forte é abaixada aos poucos (o fator ainda está a caminho quando a música entra) e a fraca é levantada | bloco 16 |
 | CA44 | Música em silêncio (5 s no meio da trilha) não faz o fator disparar: quando o som volta, o fator é o de antes do silêncio | bloco 16 |
 | CA45 | Nas Configurações e na história comum, em 360 px, em PT e EN: as três posições, o padrão Automático sem controle deslizante; no Automático a música abaixa com a voz lendo (0,072), no Manual não (0,132); Desligada para a música e o 🎶, o interruptor e as três posições das Configurações acompanham; tocar em Automático liga de novo | `teste/musica.js`, bloco 8 (e 4 e 7) |
+| CA46 | Dado uma história em capítulos (com `serie`), em faixas ou comum, quando abro em 360 px, então acima do título do capítulo há uma linha de destaque com o nome do livro (`#lt-livro`, maior que a linha miúda, inteira na tela), a barra do alto mostra o nome do livro, e a linha miúda diz "capítulo N de M" sem repetir o nome; história solta fica como antes, sem a linha | bloco 17 |
 
 ### Dados
 `historias.json` (campos `faixas` e `capa`) e `faixas/<id da história>/` (`partitura.json`, `vozes.mp3`, `efeitos.mp3`,
@@ -219,3 +220,6 @@ responde (o servidor de teste é uma imitação).
   Manual a música não abaixa na fala. Pedido do dono. O nível foi medido no sinal de verdade (antes dos ganhos e na
   saída), no Chromium. Não conferido: como soa; iPhone e Safari (o analisador com `<audio>` no WebAudio); aparelho sem
   WebAudio; trilha de verdade (as de teste são tons).
+  Na mesma versão, CA46: nome do livro em destaque na tela da história em capítulos (dono, 24/12/2026: "Na tela da
+  história, era o nome do cap 1 q me confundiu"); vale também para a história comum. `app.js` (`Leitor.abrir`) e
+  `index.html` (`#lt-livro`).

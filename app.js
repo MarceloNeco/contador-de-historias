@@ -1984,9 +1984,12 @@ const Leitor = (function(){
       const iCap = caps.findIndex(c=>c.id===h.id);
       $('#btn-cap-ant').classList.toggle('oculto', !(iCap>0));
       $('#btn-cap-prox').classList.toggle('oculto', !(iCap>=0 && iCap+1<caps.length));
-      $('#leitor-titulo').textContent = h.titulo;
+      // história em capítulos (v1.32.2): o nome do livro em destaque, no alto e acima do título do capítulo
+      $('#leitor-titulo').textContent = h.serie || h.titulo;
+      $('#lt-livro').textContent = h.serie || '';
+      $('#lt-livro').classList.toggle('oculto', !h.serie);
       $('#lt-h2').textContent = h.titulo;
-      const pref = h.serie ? `${h.serie} · capítulo ${Math.max(1,iCap+1)} de ${caps.length} · ` : '';
+      const pref = h.serie ? `capítulo ${Math.max(1,iCap+1)} de ${caps.length} · ` : '';
       $('#lt-sub').textContent = pref + `${rotuloIdade(h.idade)} · ${minutosDe(h.texto)} min de leitura · ${h.leituras||0}× lida`;
       $('#lt-texto').style.fontSize = cfg.fonte+'px';
       $('#leitor-corpo').scrollTop=0;
@@ -3917,7 +3920,8 @@ const HISTORICO = [
     ['O volume da música de fundo agora tem três posições: Automático, Manual e Desligada. O Automático já vem escolhido','Background music volume now has three positions: Automatic, Manual and Off. Automatic comes selected'],
     ['No Automático, o app cuida do volume sozinho: nas histórias em faixas ele mede a música e deixa todas as histórias no mesmo volume, e abaixa quando alguém fala, para não atrapalhar a voz','In Automatic, the app looks after the volume by itself: in multi-track stories it measures the music and keeps every story at the same level, and lowers it when someone speaks so it does not get in the way of the voice'],
     ['No Manual, vale o controle de volume: a música fica no volume que você escolheu, sem abaixar na fala','In Manual, the volume control applies: the music stays at the volume you chose, without lowering during speech'],
-    ['As três posições ficam na história, logo abaixo do botão 🎶, e em Configurações, em Música de fundo','The three positions are in the story, right below the 🎶 button, and in Settings, under Background music']
+    ['As três posições ficam na história, logo abaixo do botão 🎶, e em Configurações, em Música de fundo','The three positions are in the story, right below the 🎶 button, and in Settings, under Background music'],
+    ['Nas histórias em capítulos, o nome do livro aparece em destaque no alto da história','In stories with chapters, the book name now stands out at the top of the story']
   ]],
   ['1.32.1','24/12/2026', [
     ['Nas histórias em faixas, a música ficou mais baixa para a voz aparecer: bem baixinha enquanto alguém fala, e sobe um pouco quando ninguém está falando','In multi-track stories, the music is now quieter so the voice stands out: very soft while someone speaks, and a little louder when nobody is speaking'],
