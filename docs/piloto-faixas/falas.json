@@ -1,0 +1,13 @@
+[
+ {"arq":"f01_narr","voz":"pm_santa","vel":0.9,"texto":"Era uma noite fresquinha na casa amarela do fim da rua. Lá fora, os grilos cantavam baixinho, e a lua espiava pela janela do quarto do Tito e da Lia."},
+ {"arq":"f02_mae","voz":"pf_dora","vel":0.95,"texto":"Hora de dormir, meus amores. Amanhã tem passeio no sítio do vovô."},
+ {"arq":"f03_menina","voz":"pf_dora","vel":1.0,"texto":"Ah, mamãe... só mais uma historinha? Bem pequenininha!"},
+ {"arq":"f04_narr","voz":"pm_santa","vel":0.9,"texto":"A mamãe sorriu, apagou a luz e fechou a porta, bem devagar."},
+ {"arq":"f05_narr","voz":"pm_santa","vel":0.9,"texto":"Tudo ficou quietinho. Mas, de repente... o Tito ouviu um barulho lá fora."},
+ {"arq":"f06_menino","voz":"pm_alex","vel":1.05,"texto":"Lia! Você ouviu isso? Parece um motor... vindo do quintal!"},
+ {"arq":"f07_menina","voz":"pf_dora","vel":0.95,"texto":"Será que é um disco voador?"},
+ {"arq":"f08_narr","voz":"pm_santa","vel":0.9,"texto":"Os dois foram até a janela, na pontinha dos pés. E sabe o que eles viram?"},
+ {"arq":"f09_pai","voz":"pm_alex","vel":0.95,"texto":"Oi, crianças! Sou eu! Trouxe a caminhonete do vovô para o passeio de amanhã."},
+ {"arq":"f10_menino","voz":"pm_alex","vel":1.05,"texto":"É o papai!"},
+ {"arq":"f11_narr","voz":"pm_santa","vel":0.88,"texto":"Tito e Lia riram, voltaram para a cama e fecharam os olhinhos. E os grilos continuaram cantando... até todo mundo dormir."}
+]
