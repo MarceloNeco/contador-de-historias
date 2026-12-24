@@ -1565,12 +1565,13 @@ const Leitor = (function(){
       navigator.mediaSession.metadata = new MediaMetadata({ title: hist.titulo, artist: 'UM Contador de Histórias',
         album: hist.serie||'', artwork:[temCapa ? {src:capa.currentSrc||capa.src, sizes:capa.naturalWidth+'x'+capa.naturalHeight, type:/\.png$/i.test(capa.src) ? 'image/png' : 'image/jpeg'}
           : {src:'icone-180.png', sizes:'180x180', type:'image/png'}] });
-      navigator.mediaSession.setActionHandler('seekto', fx ? d=>{ if(fx && d && isFinite(d.seekTime)) fx.ir(d.seekTime); } : null);
-      if(!fx) navigator.mediaSession.setPositionState();
       navigator.mediaSession.setActionHandler('play', ()=>{ if(!tocando) playConferindo(); });
       navigator.mediaSession.setActionHandler('pause', ()=>{ if(tocando) pausar(); });
       navigator.mediaSession.setActionHandler('previoustrack', ()=>passo(-1));
       navigator.mediaSession.setActionHandler('nexttrack', ()=>passo(1));
+      // por último e à parte: celular mais antigo não tem "pular" nem posição, e isso não pode derrubar os botões acima
+      try{ navigator.mediaSession.setActionHandler('seekto', fx ? d=>{ if(fx && d && isFinite(d.seekTime)) fx.ir(d.seekTime); } : null); }catch(e){}
+      if(!fx) try{ navigator.mediaSession.setPositionState(); }catch(e){}
     }catch(e){}
   }
   function tocarBlob(blob){
@@ -1870,7 +1871,7 @@ const Leitor = (function(){
         if(!fx || !hist) return;
         if(ev.tipo==='tempo'){
           $('#pg-barra').style.width = Math.min(100, ev.t/ev.duracao*100)+'%';
-          if(tocando && 'mediaSession' in navigator) try{ navigator.mediaSession.setPositionState({ duration: ev.duracao, playbackRate: 1, position: Math.max(0, Math.min(ev.t, ev.duracao)) }); }catch(e){}
+          if('mediaSession' in navigator) try{ navigator.mediaSession.setPositionState({ duration: ev.duracao, playbackRate: 1, position: Math.max(0, Math.min(ev.t, ev.duracao)) }); }catch(e){}
           if(tocando && !contou && ev.t > ev.duracao*0.5){ contou=true; registrarLeitura(); }   // só conta ouvindo, não ao tocar numa fala
         }else if(ev.tipo==='tocando'){
           if(!tocando){ tocando=true; iconePlay(true); manterTela(true); inicioLeitura=Date.now(); midia(); midia('playing'); }
@@ -1893,6 +1894,9 @@ const Leitor = (function(){
           Leitor.abrir(h2, false, false);
         }
       } });
+    // capa que termina de abrir com a história já tocando: a tela bloqueada troca o ícone por ela
+    const capa = $('#lt-texto .fx-capa img');
+    if(capa && !capa.complete) capa.addEventListener('load', ()=>{ if(fx && tocando) midia(); }, { once:true });
   }
   function soltarFaixas(){
     if(!fx) return;

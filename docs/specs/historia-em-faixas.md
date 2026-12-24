@@ -83,6 +83,9 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA21 | E recebe a posição na história; pular pela tela bloqueada leva a história para o ponto pedido | bloco 11 |
 | CA22 | Ao sair da história em faixas, a tela bloqueada fica sem a capa, a posição e o pular dela, e a história comum aberta em seguida não herda nada | bloco 11 |
 | CA23 | História em faixas sem a capa: a tela bloqueada mostra o ícone do app | bloco 11 |
+| CA24 | Capa que termina de abrir com a história já tocando: a tela bloqueada troca o ícone pela capa | bloco 11 |
+| CA25 | Com a história pausada, pular pela tela bloqueada manda a posição nova para o aparelho | bloco 11 |
+| CA26 | Celular que não tem "pular" nem posição: título e botões tocar, pausar e próxima continuam | bloco 11 |
 
 ### Dados
 `historias.json` (campos `faixas` e `capa`) e `faixas/<id da história>/` (`partitura.json`, `vozes.mp3`, `efeitos.mp3`,
@@ -121,3 +124,8 @@ responde (o servidor de teste é uma imitação).
   fora do WebAudio, próximo capítulo, gaveta em pedaços (o navegador não deixa pular de ponto sem isso).
 - 24/12/2026, 1.30.2: RN-19 (capa, posição e pular na tela bloqueada), CA20 a CA23. Hoje nenhuma história pública tem
   faixas nem capa, então na prática nada muda para quem usa até a primeira história em faixas entrar.
+  **Revisão independente** (uma rodada, por quem não construiu): "pode publicar". Três defeitos pequenos corrigidos antes
+  de publicar: celular antigo perdia os botões da tela bloqueada (CA26), capa atrasada não aparecia (CA24), posição não ia
+  com a história pausada (CA25). Uma conferência do teste dizia mais do que provava e foi reescrita (CA22, segunda linha).
+  Ficou só na leitura do código: história comum com voz da internet (o teste usa a voz do aparelho). Não conferido: a
+  tela bloqueada de verdade em Android e iPhone.
