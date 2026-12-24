@@ -1,6 +1,6 @@
 """Do roteiro para os LOTES de geração de voz (um pedido à ElevenLabs por lote, uma tomada só).
 
-Uso: python3 -I lotes.py roteiro.json lotes.json [max_caracteres=2500]
+Uso: python3 -I lotes.py roteiro.json lotes.json [max_caracteres=2500] [capítulos, ex.: 0-3]
 
 - narrador: um lote por capítulo, partido em pedaços parecidos de até uns max_caracteres;
 - cada outro personagem: um lote só com todas as falas dele no livro (são poucas; serve também de lote
@@ -9,6 +9,10 @@ Cada lote guarda: id, voice_id, o texto a mandar (falas separadas por linha em b
 quando há, vai na frente da fala) e a lista de falas (capítulo, índice no capítulo, texto) para o corte."""
 import sys, json
 r = json.load(open(sys.argv[1], encoding='utf-8')); MAX = int(sys.argv[3]) if len(sys.argv) > 3 else 2500
+CAPS = sys.argv[4] if len(sys.argv) > 4 else None     # ex.: "0-3" = só estes capítulos (produção em partes)
+if CAPS:
+    de, ate = (int(x) for x in CAPS.split('-'))
+    r['capitulos'] = [c for c in r['capitulos'] if de <= c['n'] <= ate]
 lotes = []
 def fecha(id_, quem, itens):
     txt = '\n\n'.join(((f['jeito'] + ' ') if f.get('jeito') else '') + f['texto'] for f in itens)
@@ -27,7 +31,7 @@ for c in r['capitulos']:
 for q in r['vozes']:
     if q == 'narrador': continue
     itens = [f for f in todas if f['quem'] == q]
-    if itens: fecha(f'livro_{q}', q, itens)
+    if itens: fecha((f'c{CAPS}_{q}' if CAPS else f'livro_{q}'), q, itens)
 json.dump(lotes, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 for l in lotes: print(l['id'], l['caracteres'], 'caracteres,', len(l['falas']), 'falas')
 print('total', sum(l['caracteres'] for l in lotes), 'caracteres em', len(lotes), 'lotes')
