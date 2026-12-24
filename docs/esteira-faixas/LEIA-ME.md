@@ -19,6 +19,7 @@ Feitos em 24/Dez/2026, na produção de uma história de 8 capítulos. Receita a
 | 7 | `capitulo.py` | monta o capítulo: tempo de cada fala, efeitos na hora da palavra certa, música em repetição que abaixa com a voz; escreve `partitura.json` e os três MP3 |
 | 8 | `testar_pagina.js` | abre a página num navegador de teste e passa por todos os capítulos (`node testar_pagina.js <endereço> <foto.png>`) |
 | 5 a 6, sem custo | `falar_kokoro.py` | no lugar dos passos 5 e 6: gera cada fala com as vozes abertas do Kokoro (três vozes; os personagens se separam pelo tom), confere com o Whisper e grava o mesmo `*.corte.json` |
+| 9 | `para_app.py` | converte os capítulos para o formato do app (`partitura/1`) e escreve o `acervo-entrada.json` da pasta particular |
 | — | `tem_fala.py` | confere que um efeito baixado não tem fala escondida |
 
 Precisa de: `ffmpeg`, `pip install faster-whisper` (modelo `small`, roda no processador), Playwright para o teste.
