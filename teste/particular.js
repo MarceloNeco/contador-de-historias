@@ -56,7 +56,22 @@ async function abrir(browser, base, opc) {
     }
     route.fulfill({ status: 404, headers: cab, body: 'nao' });
   });
-  const dados = { ch_config: { motorVoz: 'nativo', carregarGithub: false, saudarAntes: false }, ch_historias: [] };
+  // a nuvem da conta, de mentira: guarda o que o app mandar subir
+  const nuvem = opc.nuvem || { chave: [], hist: [] };
+  await ctx.route(SB + '/rest/v1/**', (route) => {
+    const r = route.request(), u = r.url().replace(SB + '/rest/v1/', ''), j = (b) => route.fulfill({ status: 200, headers: cab, contentType: 'application/json', body: JSON.stringify(b) });
+    if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cab });
+    const corpo = r.postData() ? JSON.parse(r.postData()) : null;
+    if (/^rpc\/conta_posso/.test(u)) return j(true);
+    if (/^conta_chave/.test(u)) { if (r.method() === 'POST') { nuvem.chave.push(Object.assign({ versao: 1 }, corpo)); return j([]); } return j(nuvem.chave); }
+    if (/^conta_historias/.test(u)) {
+      if (r.method() === 'POST') { const l = Object.assign({ versao: 1, atualizado_em: new Date().toISOString(), apagado_em: null }, corpo); nuvem.hist.push(l); return j([l]); }
+      if (r.method() === 'PATCH') return j([{ versao: 2 }]);
+      return j(nuvem.hist);
+    }
+    j([]);
+  });
+  const dados = { ch_config: { motorVoz: 'nativo', carregarGithub: false, saudarAntes: false }, ch_historias: opc.historias || [] };
   if (opc.conta) dados['solverone.sessao.v1'] = sessaoDe(opc.conta);
   await semear(ctx, dados);
   const page = await ctx.newPage(); const erros = []; vigiar(page, erros);
@@ -118,6 +133,57 @@ const noAcervo = async (page) => { await page.evaluate(() => { const l = documen
     await page.waitForTimeout(2500);
     const comum = await page.evaluate(() => ({ faixas: document.querySelectorAll('#lt-texto .fx-fala').length, texto: (document.querySelector('#lt-texto') || {}).textContent || '' }));
     conf(comum.faixas === 0 && /sino que só tocava/.test(comum.texto), 'CA-P6 sem a partitura, o capítulo abre no leitor comum com o texto');
+    await ctx.close();
+
+    console.log('Guardas da revisão independente (24/Dez/2026)');
+    const abrirCap = async (pg) => { await noAcervo(pg);
+      await pg.evaluate((s) => { const c = Array.from(document.querySelectorAll('#lista-acervo .hist.serie')).find((e) => e.dataset.serie === s); if (c) c.click(); }, SERIE); await pg.waitForTimeout(600);
+      await pg.evaluate(() => { const e = document.querySelector('#modal .cap-item[data-id=part_cap1]'); if (e) e.click(); }); await pg.waitForTimeout(1500); };
+    const MINHA = { id: 'minha_1', titulo: 'A minha história', texto: 'Era uma vez uma história comum, escrita pela pessoa. Fim.', idade: '6-9', tema: '', personagens: '', serie: '', ordem: 0, criadaEm: '2026-12-02T10:00:00.000Z', origem: 'manual' };
+
+    // G1: o som chega de verdade (áudio de outro endereço fica mudo no WebAudio se não pedir permissão de origem)
+    ({ ctx, page, erros, ped } = await abrir(browser, base, { conta: CONTA }));
+    const avisos = []; page.on('console', (m) => avisos.push(m.text()));
+    await page.evaluate(() => { window.__an = []; const C = window.AudioContext || window.webkitAudioContext, o = C.prototype.createMediaElementSource;
+      C.prototype.createMediaElementSource = function (el) { const f = o.call(this, el), a = this.createAnalyser(); f.connect(a); window.__an.push({ el, a, max: 0 }); return f; };
+      setInterval(() => window.__an.forEach((x) => { const d = new Float32Array(x.a.fftSize); x.a.getFloatTimeDomainData(d); d.forEach((v) => { x.max = Math.max(x.max, Math.abs(v)); }); }), 30); });
+    await abrirCap(page); await page.click('#btn-play'); await page.waitForTimeout(6000);
+    const sinal = await page.evaluate(() => window.__an.map((x) => [x.el.src.split('?')[0].split('/').pop(), x.el.crossOrigin, +x.max.toFixed(3)]));
+    conf(sinal.length >= 2 && sinal.every((x) => x[2] > 0.01) && !avisos.some((l) => /outputs zeroes|CORS/i.test(l)), 'G1 os efeitos e a música do depósito têm som de verdade (' + JSON.stringify(sinal) + ')');
+    await ctx.close();
+
+    // G2: a nuvem da conta não leva a história particular (leva a comum)
+    const nuvem = { chave: [], hist: [] };
+    ({ ctx, page, erros, ped } = await abrir(browser, base, { conta: CONTA, nuvem, historias: [MINHA] }));
+    await page.evaluate(() => { const b = document.querySelector('#nv-ligar'); if (b) b.click(); });
+    for (let i = 0; i < 2; i++) { await page.waitForTimeout(300); await page.click('#nv-seguir'); }
+    await page.check('#nv-anotei'); await page.click('#nv-seguir');
+    await page.check('#nv-autorizo'); await page.click('#nv-seguir'); await page.waitForTimeout(6000);
+    const subiu = nuvem.hist.map((h) => String(h.id));
+    conf(nuvem.hist.length === 1 && !subiu.some((i) => /^part_/.test(i)), 'G2 a nuvem recebe a história comum e nenhuma particular (' + nuvem.hist.length + ' linha(s): ' + subiu.join(', ') + ')');
+    await ctx.close();
+
+    // G3: a cópia protegida não leva a história particular
+    ({ ctx, page, erros, ped } = await abrir(browser, base, { conta: CONTA, historias: [MINHA] }));
+    await page.evaluate(() => { const o = crypto.subtle.encrypt.bind(crypto.subtle); crypto.subtle.encrypt = (a, k, d) => { const t = new TextDecoder().decode(d); if (t.includes('contador-de-historias')) window.__copia = t; return o(a, k, d); }; document.querySelector('#btn-exportar').click(); });
+    await page.fill('#cp-senha', 'estrela-27'); await page.fill('#cp-senha2', 'estrela-27'); await page.click('#cp-fazer'); await page.waitForTimeout(5000);
+    const copia = await page.evaluate(() => window.__copia || '');
+    conf(/minha_1/.test(copia) && !/part_cap1|sino que só tocava/.test(copia), 'G3 a cópia protegida leva a história comum e não leva a particular');
+    await ctx.close();
+
+    // G4: a conta "mexe" (internet voltou) com o capítulo aberto: o andamento e o favorito continuam valendo
+    ({ ctx, page, erros, ped } = await abrir(browser, base, { conta: CONTA }));
+    await abrirCap(page);
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent('ch:conta'))); await page.waitForTimeout(800);
+    await page.click('#btn-play'); await page.waitForTimeout(3000); await page.click('#btn-play'); await page.click('#btn-fav'); await page.waitForTimeout(300);
+    await page.evaluate(() => document.querySelector('#btn-fechar-leitor').click()); await page.waitForTimeout(400);
+    const est = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('ch_particular_estado') || '{}').h.part_cap1 || {}; } catch (e) { return {}; } });
+    conf(est.posFrase >= 2 && est.favorita === true, 'G4 depois de a conta avisar mudança com o capítulo aberto, onde parou e o favorito ficam guardados (' + JSON.stringify(est) + ')');
+    // G5: logado e sem internet, a lista falha: o livro continua na tela
+    await ctx.route(SB + '/storage/v1/**', (rt) => rt.abort());
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent('ch:conta'))); await page.waitForTimeout(800);
+    a = await noAcervo(page);
+    conf(a.serie && a.caps === '2', 'G5 logado, se a lista não chega (sem internet), o livro continua aparecendo (' + JSON.stringify(a) + ')');
     await ctx.close();
 
     console.log('Regras fixas');
