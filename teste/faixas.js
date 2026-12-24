@@ -588,6 +588,46 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       conf(!!antes && !!depois && depois.f < antes.f * 1.15 && depois.f > antes.f * 0.85, 'CA44 música em silêncio não faz o fator disparar: quando o som volta, o fator é o de antes do silêncio (' + r2((antes || {}).f) + ' antes, ' + r2((depois || {}).f) + ' depois)');
       conf(!!antes && antes.f < 0.75, 'CA44 (e antes do silêncio o nivelamento já tinha agido: fator ' + r2((antes || {}).f) + ')');
     }
+
+    console.log('17. História em capítulos: o nome do livro em destaque na tela da história (1.32.2)');
+    {
+      const LIVRO = 'O livro do sino e o mistério da noite mais comprida do mundo';   // comprido de propósito: tem de caber em 360 px
+      const TOPO = ['#btn-fechar-leitor', '#btn-inicio-leitor', '#btn-musica-leitor', '#btn-fav', '#btn-menu-hist'];
+      const cap1 = historia({ titulo: 'Capítulo 1 — O sino', serie: LIVRO, ordem: 1 });
+      const cap2 = Object.assign(historia({ id: 'teste_cap2', titulo: 'Capítulo 2 — A lua', serie: LIVRO, ordem: 2 }), { faixas: undefined });
+      const solta = Object.assign(historia({ id: 'teste_solta', titulo: 'A lua de papel' }), { faixas: undefined });
+      ({ ctx, page, erros } = await abrir(browser, base, { historias: [cap1, cap2, solta], largura: 360, altura: 740 }));
+      await page.click('nav.tabs button[data-tela=acervo]');
+      const abrirCap = async (id) => {
+        await page.evaluate((n) => { const c = Array.from(document.querySelectorAll('#lista-acervo .hist.serie')).find((e) => e.dataset.serie === n); if (c) c.click(); }, LIVRO);
+        await page.waitForTimeout(500);
+        await page.evaluate((i) => { const e = document.querySelector('#modal .cap-item[data-id=' + i + ']'); if (e) e.click(); }, id);
+        await page.waitForTimeout(1100);
+      };
+      // o que aparece no alto da história: null = não existe ou não aparece
+      const alto = () => page.evaluate((ss) => { const r = (q) => { const e = document.querySelector(q); if (!e || e.offsetParent === null) return null; const b = e.getBoundingClientRect();
+          return { txt: e.textContent.trim(), top: b.top, left: b.left, right: b.right, letra: parseFloat(getComputedStyle(e).fontSize) }; };
+        return { livro: r('#lt-livro'), h2: r('#lt-h2'), sub: r('#lt-sub'), topo: r('#leitor-titulo'), larg: window.innerWidth, rola: document.documentElement.scrollWidth > window.innerWidth + 1,
+          faixas: document.body.classList.contains('com-faixas'), linha: new Set(ss.map((q) => Math.round(document.querySelector(q).getBoundingClientRect().top))).size }; }, TOPO);
+      const destaque = (a) => !!a.livro && a.livro.txt === LIVRO && !!a.h2 && !!a.sub && a.livro.top < a.h2.top && a.livro.letra > a.sub.letra && a.livro.left >= 0 && a.livro.right <= a.larg + 0.5 && !a.rola;
+      const resumo = (a) => JSON.stringify({ livro: a.livro && a.livro.txt, letra: a.livro && a.livro.letra, miuda: a.sub && a.sub.letra, topo: a.topo && a.topo.txt, titulo: a.h2 && a.h2.txt, sub: a.sub && a.sub.txt });
+
+      for (const [id, titulo, n, emFaixas] of [['teste_faixas', 'Capítulo 1 — O sino', 1, true], ['teste_cap2', 'Capítulo 2 — A lua', 2, false]]) {
+        await abrirCap(id);
+        const a = await alto(), onde = emFaixas ? 'capítulo em faixas' : 'capítulo comum';
+        conf(a.faixas === emFaixas && destaque(a), 'CA46 ' + onde + ': acima do título há uma linha de destaque com o nome do livro, maior que a linha miúda, inteira dentro de 360 px (' + resumo(a) + ')');
+        conf(!!a.h2 && a.h2.txt === titulo, 'CA46 ' + onde + ': o título do capítulo continua logo abaixo (' + (a.h2 && a.h2.txt) + ')');
+        const f = await fora(page, TOPO);
+        conf(!!a.topo && a.topo.txt === LIVRO && f.length === 0 && a.linha === 1, 'CA46 ' + onde + ': a barra do alto mostra o nome do livro, e os botões continuam na tela, na mesma linha' + (f.length ? ' — fora: ' + f.join(', ') : ''));
+        conf(!!a.sub && a.sub.txt.indexOf('capítulo ' + n + ' de 2 · ') === 0 && a.sub.txt.indexOf(LIVRO) < 0, 'CA46 ' + onde + ': a linha miúda diz "capítulo ' + n + ' de 2" e não repete o nome do livro (' + (a.sub && a.sub.txt) + ')');
+        await page.click('#btn-fechar-leitor'); await page.waitForTimeout(1000);
+      }
+      await page.click('#lista-acervo .hist[data-id=teste_solta]'); await page.waitForTimeout(900);
+      const a = await alto();
+      conf(!a.livro && !!a.topo && a.topo.txt === 'A lua de papel' && !!a.h2 && a.h2.txt === 'A lua de papel' && !!a.sub && !/capítulo/.test(a.sub.txt), 'CA46 história solta: sem a linha do livro, tudo como antes (' + resumo(a) + ')');
+      conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
+      await ctx.close();
+    }
   } finally { await fechar(); }
   console.log(falhas ? '\n' + falhas + ' falha(s).' : '\nTudo certo.');
   process.exit(falhas ? 1 : 0);
