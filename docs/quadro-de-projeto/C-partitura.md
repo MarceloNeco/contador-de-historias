@@ -34,6 +34,8 @@ app que faz, lendo os tempos das falas. A faixa de vozes manda no tempo; as outr
    **nada gerado na ElevenLabs entra no app sem essa aprovação por escrito**; o Marcelo pede a aprovação (texto do pedido
    em `docs/pedido-elevenlabs.md`). Enquanto isso, a primeira história pode sair com as vozes abertas do SonarONE
    (Kokoro, que já está aprovado para o Kids). Recomendo pedir a aprovação e, em paralelo, testar as vozes abertas.
+   **Respondida em 24/12/2026: "quero as 2 opções".** O pedido vai pelo suporte da ElevenLabs (ela não publica canal
+   próprio); o piloto B com vozes abertas está feito (`docs/piloto-faixas/`).
 6. **Efeitos e música da ElevenLabs.** Fato (termos do ElevenCreative e do Eleven Music): efeito sonoro não pode ser
    distribuído como arquivo isolado, e música não pode virar biblioteca para terceiros baixarem. Proposta: a música vem
    das de domínio público que o app já tem (pasta `musicas/`, FreePD) ou de uma composta pelo SonarONE; os efeitos vêm de
