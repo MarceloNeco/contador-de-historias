@@ -5,6 +5,7 @@ efeitos, música). Aqui **não há** texto, áudio, capa nem partitura de histó
 24/Dez/2026): só as ferramentas. Não é código do app e nada daqui é carregado pelo site.
 
 Feitos em 24/Dez/2026, na produção de uma história de 8 capítulos. Receita anterior (vozes abertas): `docs/piloto-faixas/`.
+História comum do acervo público gravada com a voz gratuita (26/Dez/2026): `voz-gratuita/`.
 
 ## Ordem dos passos
 

@@ -63,6 +63,18 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
   que o dono ouviu (o app abaixa enquanto alguém fala). O texto da história, usado pelo leitor comum e pela busca, traz
   todas as falas. Nada da ElevenLabs. 🟢 1.31.0 (conteúdo; nenhum código do app mudou).
   🔴 depende do Marcelo (pergunta 3 do quadro, página C).
+- RN-25 **Histórias comuns do acervo gravadas com a voz gratuita: piloto de três** (dono, 26/12/2026: "pode gravar
+  três histórias com a voz gratuita", para ouvir antes de decidir pelas 36). "A Nuvem que Dormiu no Quintal", "O
+  Mistério dos Biscoitos que Sumiam" e "O Rio do Regador e a Teia da Sombra": as três só com personagens próprios (a
+  pergunta sobre histórias com personagem de filme ou jogo, PENDENCIAS #57, segue aberta). Regras do conteúdo:
+  (a) o texto mostrado é o da história, inteiro e na ordem; o narrador diz o título antes; (b) a música é um arquivo da
+  pasta `musicas/` do app, em repetição, sem cópia na pasta da história; (c) sem capa (`"capa": false`): a tela
+  bloqueada mostra o ícone do app; (d) os efeitos são os sons do próprio app, gravados e postos no ponto de cada
+  marcador `[som:x]` do texto, para a versão gravada não perder o que a comum tem; (e) nada da ElevenLabs.
+  Quem já tinha a história no aparelho e parou no meio: a gravação começa do início (o tocador só retoma um ponto
+  guardado pela própria história em faixas, `pontoFaixas`). 🟢 1.32.4 (conteúdo; nenhum código do app mudou, só as
+  Novidades da versão).
+  Receita: `docs/esteira-faixas/voz-gratuita/`.
 - RN-22 **Música abaixo da narração e sem cortes** (dono, 24/12/2026, depois de ouvir no app: "o volume da música está
   muito alto", "não quero mudanças súbitas"). 🟢 1.32.1, `faixas.js` e módulo `Musica` do `app.js`.
   (a) Nível: a música toca a 0,55 do arquivo (`NIVEL_MUSICA`) e a 0,35 disso, perto de 0,19, enquanto alguém fala
@@ -161,6 +173,13 @@ produção; partitura desenhada na tela; volume por faixa na tela da história; 
 | CA45 | Nas Configurações e na história comum, em 360 px, em PT e EN: as três posições, o padrão Automático sem controle deslizante; no Automático a música abaixa com a voz lendo (0,072), no Manual não (0,132); Desligada para a música e o 🎶, o interruptor e as três posições das Configurações acompanham; tocar em Automático liga de novo | `teste/musica.js`, bloco 8 (e 4 e 7) |
 | CA46 | Dado uma história em capítulos (com `serie`), em faixas ou comum, quando abro em 360 px, então acima do título do capítulo há uma linha de destaque com o nome do livro (`#lt-livro`, maior que a linha miúda, inteira na tela), a barra do alto mostra o nome do livro, e a linha miúda diz "capítulo N de M" sem repetir o nome; história solta fica como antes, sem a linha | bloco 17 |
 | CA47 | Dado uma trilha gravada mais baixa num trecho (a produção abaixa a música na fala), quando toca no Automático, então o fator não corre atrás do trecho baixo (menos de 1,6 vez o de antes, cinco segundos depois) e o trecho continua mais de 5 dB abaixo na saída: o nivelamento acerta a trilha inteira, não desfaz o sobe e desce gravado | bloco 16 |
+| CA48 | Cada uma das três do piloto: está no acervo e aponta para a pasta dela; partitura `partitura/1` da história certa; os arquivos existem; as falas não se atropelam e cabem na duração; toda pasta de `faixas/` é de uma história do acervo, e vice-versa | bloco 18 |
+| CA49 | A música é um arquivo de `musicas/`, em repetição, sem cópia na pasta; sem capa, e a partitura diz isso | bloco 18 |
+| CA50 | O narrador começa pelo título; cada fala é um trecho do texto, na ordem; juntas dizem a história inteira, sem pular nem inventar | bloco 18 |
+| CA51 | Há um efeito para cada marcador de som do texto (fora o `[som:fim]`), dentro da duração | bloco 18 |
+| CA52 | A produção cita o Kokoro, nada da ElevenLabs, e os créditos do app citam a história | bloco 18 |
+| CA53 | As faixas de vozes e de efeitos têm a duração da partitura (lidas pelo navegador) | bloco 18 |
+| CA54 | Dado "O Mistério dos Biscoitos" vindo do acervo, quando abro e toco, então abre em faixas com todas as falas, os sons e o nome de quem fala, sem espaço de capa; vozes e efeitos tocam juntos; a música do app toca por baixo em repetição; a tela bloqueada mostra o título e o ícone do app | bloco 18 |
 
 ### Dados
 `historias.json` (campos `faixas` e `capa`) e `faixas/<id da história>/` (`partitura.json`, `vozes.mp3`, `efeitos.mp3`,
@@ -225,3 +244,13 @@ responde (o servidor de teste é uma imitação).
   Na mesma versão, CA46: nome do livro em destaque na tela da história em capítulos (dono, 24/12/2026: "Na tela da
   história, era o nome do cap 1 q me confundiu"); vale também para a história comum. `app.js` (`Leitor.abrir`) e
   `index.html` (`#lt-livro`).
+- 26/12/2026, 1.32.4: RN-25 (piloto de três histórias comuns gravadas com a voz gratuita), CA48 a CA54. Pedido do dono.
+  Conferido por máquina: texto das falas igual ao da história, volume medido, arquivos e duração, abrir e tocar no
+  Chromium. Não conferido: como soa (ninguém ouviu antes do dono); iPhone e Safari (MP3 em 24 kHz). O conferente de
+  fala (Whisper) marcou 65 de 304 pedaços, quase todos falas de uma ou duas palavras e onomatopeias.
+  Revisão independente (uma rodada): achou que o primeiro corte do sopro do fim da frase comia a última sílaba de
+  umas vinte frases (corrigido e regravado), que a linha nova do `mesclar` podia atrapalhar a sincronia do progresso
+  entre aparelhos (linha retirada: o `pontoFaixas` já resolve), letra esticada virando maiúscula e janela dos sons de
+  ambiente contando o silêncio da gravação (corrigidos). Conferiu e achou certo: quem fala cada fala (68 falas lidas
+  no contexto), o texto, o ponto dos 14 efeitos, a partitura contra o tocador. Ficou como está: o título aparece no
+  cabeçalho e na primeira fala; sete personagens dividem seis cores.

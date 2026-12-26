@@ -669,3 +669,16 @@ ele está na história; a linha miúda só deixou de repetir esse nome ("capítu
 | Lugar salvo | Seu lugar na história ficou salvo. | Your place in the story is saved. |
 | Botões | Tentar de novo · Testar a voz · Fechar | Try again · Test the voice · Close |
 | Estado na história | a voz do aparelho não respondeu | the device voice did not respond |
+
+# v1.32.4 — Três histórias gravadas com a voz gratuita
+
+Nenhum texto novo de tela. Só as duas linhas das Novidades da versão (`HISTORICO` no `app.js`):
+
+| Onde | PT (Brasil) | EN (EUA) |
+|---|---|---|
+| Novidades, linha 1 | Novo: três histórias do acervo agora vêm gravadas, com narrador, uma voz para cada personagem, sons e música: “A Nuvem que Dormiu no Quintal”, “O Mistério dos Biscoitos que Sumiam” e “O Rio do Regador e a Teia da Sombra”. É só abrir e tocar, sem baixar voz nenhuma | New: three stories from the collection now come recorded, with a narrator, a voice for each character, sounds and music: “A Nuvem que Dormiu no Quintal”, “O Mistério dos Biscoitos que Sumiam” and “O Rio do Regador e a Teia da Sombra”. Just open and play, no voice to download |
+| Novidades, linha 2 | É um teste com vozes gratuitas, para ouvir e dizer se vale gravar as outras histórias | This is a trial with free voices, so you can listen and say whether the other stories should be recorded too |
+
+Nome de quem fala em cada história (vem da partitura, só em português, como o texto das histórias): Narrador, Vento,
+Nuvem, Galinha, Cachorro, Gato, Menina; Vovó Nilda, Manu; Formiga, Abelha, Vagalume, Cigarra, Cupins, Chefe dos
+gafanhotos. Nome dos sons: vento, grilos, chuva, magia, passos, passarinhos, coração batendo, água correndo.

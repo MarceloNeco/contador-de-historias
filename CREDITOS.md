@@ -48,6 +48,22 @@ Tudo aberto e gratuito. Nada veio da ElevenLabs.
 A licença de cada efeito foi lida na página do próprio som em 24/12/2026. A receita de produção está em
 `docs/piloto-faixas/`.
 
+## Histórias comuns gravadas com a voz gratuita (piloto de três, desde a 1.32.4)
+
+"A Nuvem que Dormiu no Quintal" (`faixas/h_seed_nuvem/`), "O Mistério dos Biscoitos que Sumiam"
+(`faixas/h_seed_biscoitos/`) e "O Rio do Regador e a Teia da Sombra" (`faixas/h_26_o-rio-do-regador-e-a-teia-da/`).
+Tudo aberto e gratuito. Nada veio da ElevenLabs.
+
+| Peça | O que é | Autor | Licença | Onde |
+|---|---|---|---|---|
+| Vozes | Kokoro-82M, vozes `pf_dora`, `pm_alex`, `pm_santa`; os personagens se separam pelo tom e pela velocidade | hexgrad | Apache 2.0 | huggingface.co/hexgrad/Kokoro-82M (arquivos ONNX: onnx-community/Kokoro-82M-v1.0-ONNX) |
+| Tempo das palavras e conferência | Whisper "small", pelo faster-whisper | OpenAI / SYSTRAN | MIT | github.com/SYSTRAN/faster-whisper |
+| Música | "Lovely Piano Song" (Nuvem), "Kalimba Relaxation Music" (Biscoitos), "Shining Stars" (Rio): os próprios arquivos de `musicas/`, sem cópia | ver a lista acima | domínio público (CC0), FreePD | ver acima |
+| Efeitos | os sons do próprio app (vento, grilos, chuva, água, passarinhos, magia, passos, coração), feitos em código no `app.js` e gravados | equipe | do próprio projeto | — |
+| Capa | sem capa | — | — | — |
+
+A receita de produção está em `docs/esteira-faixas/voz-gratuita/`.
+
 ## Amostra da voz premium
 
 `amostra-voz-premium.wav`: gravada pelo dono do projeto com a voz configurada no RootifyONE.

@@ -1,0 +1,221 @@
+{
+ "nuvem": {
+  "musica": {
+   "arquivo": "musicas/lovely-piano-song.mp3",
+   "nome": "Lovely Piano Song"
+  },
+  "vozes": {
+   "narrador": {
+    "nome": "Narrador",
+    "voz": "pm_santa",
+    "vel": 0.9,
+    "P": 0.9,
+    "F": 0.96
+   },
+   "vento": {
+    "nome": "Vento",
+    "voz": "pm_alex",
+    "vel": 0.92,
+    "P": 0.84,
+    "F": 0.93
+   },
+   "nuvem": {
+    "nome": "Nuvem",
+    "voz": "pf_dora",
+    "vel": 0.84
+   },
+   "galinha": {
+    "nome": "Galinha",
+    "voz": "pf_dora",
+    "vel": 1.06,
+    "P": 1.25,
+    "F": 1.08
+   },
+   "cachorro": {
+    "nome": "Cachorro",
+    "voz": "pm_alex",
+    "vel": 1.0
+   },
+   "gato": {
+    "nome": "Gato",
+    "voz": "pm_alex",
+    "vel": 0.9,
+    "P": 1.22,
+    "F": 1.08
+   },
+   "menina": {
+    "nome": "Menina",
+    "voz": "pf_dora",
+    "vel": 0.95,
+    "P": 1.42,
+    "F": 1.18
+   }
+  },
+  "falas": [
+   "vento",
+   "nuvem",
+   "galinha",
+   "cachorro",
+   "gato",
+   "cachorro",
+   "menina",
+   "nuvem",
+   "menina",
+   "menina"
+  ],
+  "trocas": {},
+  "data": "26/12/2026"
+ },
+ "biscoitos": {
+  "musica": {
+   "arquivo": "musicas/kalimba-relaxation-music.mp3",
+   "nome": "Kalimba Relaxation Music"
+  },
+  "vozes": {
+   "narrador": {
+    "nome": "Narrador",
+    "voz": "pm_santa",
+    "vel": 0.9,
+    "P": 0.9,
+    "F": 0.96
+   },
+   "vovo": {
+    "nome": "Vovó Nilda",
+    "voz": "pf_dora",
+    "vel": 0.88,
+    "P": 0.9,
+    "F": 0.96
+   },
+   "manu": {
+    "nome": "Manu",
+    "voz": "pf_dora",
+    "vel": 1.0,
+    "P": 1.42,
+    "F": 1.18
+   }
+  },
+  "falas": [
+   "vovo",
+   "manu",
+   "manu",
+   "manu",
+   "manu",
+   "vovo",
+   "vovo",
+   "vovo"
+  ],
+  "trocas": {
+   "CASO RESOLVIDO. O ladrão era pai. E pai que rouba comida pros filhos não é ladrão, é pai mesmo.": "manu"
+  },
+  "data": "26/12/2026"
+ },
+ "rio": {
+  "musica": {
+   "arquivo": "musicas/shining-stars.mp3",
+   "nome": "Shining Stars"
+  },
+  "vozes": {
+   "narrador": {
+    "nome": "Narrador",
+    "voz": "pm_santa",
+    "vel": 0.9,
+    "P": 0.9,
+    "F": 0.96
+   },
+   "formiga": {
+    "nome": "Formiga",
+    "voz": "pf_dora",
+    "vel": 1.0
+   },
+   "abelha": {
+    "nome": "Abelha",
+    "voz": "pf_dora",
+    "vel": 1.05,
+    "P": 1.25,
+    "F": 1.1
+   },
+   "vagalume": {
+    "nome": "Vagalume",
+    "voz": "pm_alex",
+    "vel": 1.05,
+    "P": 1.3,
+    "F": 1.12
+   },
+   "cigarra": {
+    "nome": "Cigarra",
+    "voz": "pf_dora",
+    "vel": 0.95,
+    "P": 0.86,
+    "F": 0.93
+   },
+   "cupins": {
+    "nome": "Cupins",
+    "voz": "pm_alex",
+    "vel": 1.0,
+    "P": 1.12,
+    "F": 1.05
+   },
+   "chefe": {
+    "nome": "Chefe dos gafanhotos",
+    "voz": "pm_santa",
+    "vel": 0.85,
+    "P": 0.78,
+    "F": 0.9
+   }
+  },
+  "falas": [
+   "cupins",
+   "cupins",
+   "cupins",
+   "formiga",
+   "formiga",
+   "abelha",
+   "formiga",
+   "cigarra",
+   "vagalume",
+   "formiga",
+   "formiga",
+   "abelha",
+   "cigarra",
+   "formiga",
+   "abelha",
+   "cigarra",
+   "cigarra",
+   "vagalume",
+   "formiga",
+   "cigarra",
+   "formiga",
+   "abelha",
+   "vagalume",
+   "formiga",
+   "abelha",
+   "formiga",
+   "formiga",
+   "vagalume",
+   "abelha",
+   "cigarra",
+   "formiga",
+   "cigarra",
+   "abelha",
+   "cigarra",
+   "formiga",
+   "vagalume",
+   "abelha",
+   "formiga",
+   "formiga",
+   "formiga",
+   "vagalume",
+   "abelha",
+   "vagalume",
+   "cigarra",
+   "formiga",
+   "abelha",
+   "cigarra",
+   "cigarra",
+   "abelha",
+   "chefe"
+  ],
+  "trocas": {},
+  "data": "26/12/2026"
+ }
+}

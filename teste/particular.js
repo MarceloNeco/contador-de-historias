@@ -197,7 +197,8 @@ const noAcervo = async (page) => { await page.evaluate(() => { const l = documen
     conf(!!vHist && vHist === vConf, 'a versão do histórico (' + vHist + ') é a mesma do diretrizes-config.js (' + vConf + ')');
     const hj = fs.readFileSync(path.join(RAIZ, 'historias.json'), 'utf8');
     const pastas = fs.readdirSync(path.join(RAIZ, 'faixas')).filter((n) => fs.statSync(path.join(RAIZ, 'faixas', n)).isDirectory());
-    conf(!/p[oô]ncio/i.test(hj) && pastas.join(',') === 'h_barulho_no_quintal', 'CA-P9 nada do livro particular no repositório (historias.json e faixas/ como estavam)');
+    const publicas = JSON.parse(hj).historias.filter((h) => h.faixas).map((h) => h.faixas.replace(/^faixas\/|\/$/g, '')).sort().join(',');
+    conf(!/p[oô]ncio/i.test(hj) && !/p[oô]ncio/i.test(pastas.join(',')) && pastas.sort().join(',') === publicas, 'CA-P9 nada do livro particular no repositório (historias.json sem ele; em faixas/ só pastas de histórias do acervo público)');
   } finally { await fechar(); }
   console.log(falhas ? '\n' + falhas + ' falha(s).' : '\nTudo certo.');
   process.exit(falhas ? 1 : 0);
