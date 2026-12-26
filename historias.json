@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-12-24T12:46:43.603062+00:00",
+ "atualizadoEm": "2026-12-26T04:10:00+00:00",
  "historias": [
   {
    "id": "h_00_a-p-rola-m-gica-do-lago-cris",
@@ -378,7 +378,8 @@
    "criadaEm": "2026-09-07T04:19:50.877834+00:00",
    "origem": "arquivo",
    "leituras": 0,
-   "favorita": false
+   "favorita": false,
+   "faixas": "faixas/h_26_o-rio-do-regador-e-a-teia-da/"
   },
   {
    "id": "h_27_espi-es-no-vale-dos-gafanhot",
@@ -490,7 +491,8 @@
    "leituras": 0,
    "favorita": false,
    "serie": "",
-   "ordem": 0
+   "ordem": 0,
+   "faixas": "faixas/h_seed_biscoitos/"
   },
   {
    "id": "h_seed_nuvem",
@@ -504,7 +506,8 @@
    "leituras": 0,
    "favorita": false,
    "serie": "",
-   "ordem": 0
+   "ordem": 0,
+   "faixas": "faixas/h_seed_nuvem/"
   },
   {
    "id": "h_barulho_no_quintal",

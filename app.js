@@ -3950,6 +3950,10 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.32.4','26/12/2026', [
+    ['Novo: três histórias do acervo agora vêm gravadas, com narrador, uma voz para cada personagem, sons e música: “A Nuvem que Dormiu no Quintal”, “O Mistério dos Biscoitos que Sumiam” e “O Rio do Regador e a Teia da Sombra”. É só abrir e tocar, sem baixar voz nenhuma','New: three stories from the collection now come recorded, with a narrator, a voice for each character, sounds and music: “A Nuvem que Dormiu no Quintal”, “O Mistério dos Biscoitos que Sumiam” and “O Rio do Regador e a Teia da Sombra”. Just open and play, no voice to download'],
+    ['É um teste com vozes gratuitas, para ouvir e dizer se vale gravar as outras histórias','This is a trial with free voices, so you can listen and say whether the other stories should be recorded too']
+  ]],
   ['1.32.3','26/12/2026', [
     ['Quando a voz do aparelho não fala (tablet ou celular sem a voz em português, ou navegador com a voz travada), o app agora para em poucos segundos e explica o que fazer. Antes ficava parado em cada frase, em silêncio, mostrando "lendo…"','When the device voice does not speak (tablet or phone without the Portuguese voice, or a browser with its voice stuck), the app now stops within a few seconds and explains what to do. Before, it stayed on each sentence in silence, showing "reading…"'],
     ['O aviso tem os botões Tentar de novo e Testar a voz, e o seu lugar na história fica salvo','The notice has Try again and Test the voice buttons, and your place in the story is saved']

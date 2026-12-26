@@ -1,0 +1,6108 @@
+{
+ "formato": "partitura/1",
+ "id": "h_26_o-rio-do-regador-e-a-teia-da",
+ "titulo": "O Rio do Regador e a Teia da Sombra",
+ "duracao": 667,
+ "capa": false,
+ "vozes": {
+  "narrador": {
+   "nome": "Narrador"
+  },
+  "formiga": {
+   "nome": "Formiga"
+  },
+  "abelha": {
+   "nome": "Abelha"
+  },
+  "vagalume": {
+   "nome": "Vagalume"
+  },
+  "cigarra": {
+   "nome": "Cigarra"
+  },
+  "cupins": {
+   "nome": "Cupins"
+  },
+  "chefe": {
+   "nome": "Chefe dos gafanhotos"
+  }
+ },
+ "faixas": {
+  "vozes": {
+   "arquivo": "vozes.mp3",
+   "falas": [
+    {
+     "t": 1.5,
+     "fim": 3.83,
+     "quem": "narrador",
+     "texto": "O Rio do Regador e a Teia da Sombra",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.42
+      ],
+      [
+       0.42,
+       0.5
+      ],
+      [
+       0.5,
+       1.02
+      ],
+      [
+       1.02,
+       1.2
+      ],
+      [
+       1.2,
+       1.3
+      ],
+      [
+       1.3,
+       1.56
+      ],
+      [
+       1.56,
+       1.66
+      ],
+      [
+       1.66,
+       2.18
+      ]
+     ]
+    },
+    {
+     "t": 5.03,
+     "fim": 10.39,
+     "quem": "narrador",
+     "texto": "Na manhã seguinte, a formiga, o vagalume, a abelha e a cigarra se despediram dos cupins.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.46
+      ],
+      [
+       0.46,
+       0.72
+      ],
+      [
+       1.06,
+       1.14
+      ],
+      [
+       1.14,
+       1.66
+      ],
+      [
+       1.8,
+       1.82
+      ],
+      [
+       1.82,
+       2.38
+      ],
+      [
+       2.54,
+       2.56
+      ],
+      [
+       2.56,
+       3.02
+      ],
+      [
+       3.02,
+       3.1
+      ],
+      [
+       3.1,
+       3.16
+      ],
+      [
+       3.16,
+       3.7
+      ],
+      [
+       3.7,
+       3.82
+      ],
+      [
+       3.82,
+       4.48
+      ],
+      [
+       4.48,
+       4.62
+      ],
+      [
+       4.62,
+       5.1
+      ]
+     ]
+    },
+    {
+     "t": 11.19,
+     "fim": 12.16,
+     "quem": "cupins",
+     "texto": "Boa sorte!",
+     "palavras": [
+      [
+       0.0,
+       0.3
+      ],
+      [
+       0.3,
+       0.54
+      ]
+     ]
+    },
+    {
+     "t": 12.51,
+     "fim": 15.32,
+     "quem": "narrador",
+     "texto": "gritaram os cupins, balançando as antenas.",
+     "palavras": [
+      [
+       0.0,
+       0.48
+      ],
+      [
+       0.48,
+       0.62
+      ],
+      [
+       0.62,
+       1.16
+      ],
+      [
+       1.16,
+       1.86
+      ],
+      [
+       1.86,
+       1.98
+      ],
+      [
+       1.98,
+       2.58
+      ]
+     ]
+    },
+    {
+     "t": 16.12,
+     "fim": 18.6,
+     "quem": "cupins",
+     "texto": "E cuidado com o lado das pedras quentes!",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.46
+      ],
+      [
+       0.46,
+       0.8
+      ],
+      [
+       0.8,
+       0.88
+      ],
+      [
+       0.88,
+       1.1
+      ],
+      [
+       1.1,
+       1.32
+      ],
+      [
+       1.32,
+       1.74
+      ],
+      [
+       1.74,
+       2.18
+      ]
+     ]
+    },
+    {
+     "t": 18.95,
+     "fim": 20.24,
+     "quem": "narrador",
+     "texto": "avisou um deles.",
+     "palavras": [
+      [
+       0.0,
+       0.52
+      ],
+      [
+       0.52,
+       0.66
+      ],
+      [
+       0.66,
+       0.94
+      ]
+     ]
+    },
+    {
+     "t": 20.59,
+     "fim": 21.88,
+     "quem": "cupins",
+     "texto": "Lá o chão engana!"
+    },
+    {
+     "t": 22.68,
+     "fim": 26.01,
+     "quem": "narrador",
+     "texto": "Os quatro amigos agradeceram e seguiram em frente.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.4
+      ],
+      [
+       0.4,
+       0.82
+      ],
+      [
+       0.82,
+       1.8
+      ],
+      [
+       1.8,
+       1.96
+      ],
+      [
+       1.96,
+       2.46
+      ],
+      [
+       2.46,
+       2.6
+      ],
+      [
+       2.6,
+       2.9
+      ]
+     ]
+    },
+    {
+     "t": 26.81,
+     "fim": 30.16,
+     "quem": "narrador",
+     "texto": "O sol ainda estava fraquinho, e tudo parecia calmo.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.34
+      ],
+      [
+       0.34,
+       0.54
+      ],
+      [
+       0.54,
+       0.92
+      ],
+      [
+       0.92,
+       1.6
+      ],
+      [
+       1.6,
+       1.9
+      ],
+      [
+       1.9,
+       2.14
+      ],
+      [
+       2.14,
+       2.74
+      ],
+      [
+       2.74,
+       3.24
+      ]
+     ]
+    },
+    {
+     "t": 30.96,
+     "fim": 32.43,
+     "quem": "narrador",
+     "texto": "Calmo até demais.",
+     "palavras": [
+      [
+       0.0,
+       0.4
+      ],
+      [
+       0.4,
+       0.64
+      ],
+      [
+       0.64,
+       1.04
+      ]
+     ]
+    },
+    {
+     "t": 33.23,
+     "fim": 36.13,
+     "quem": "narrador",
+     "texto": "A formiga ia na frente, séria, olhando o caminho.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.52
+      ],
+      [
+       0.52,
+       0.72
+      ],
+      [
+       0.72,
+       0.84
+      ],
+      [
+       0.84,
+       1.2
+      ],
+      [
+       1.46,
+       1.9
+      ],
+      [
+       1.9,
+       2.24
+      ],
+      [
+       2.24,
+       2.36
+      ],
+      [
+       2.36,
+       2.56
+      ]
+     ]
+    },
+    {
+     "t": 36.93,
+     "fim": 39.84,
+     "quem": "narrador",
+     "texto": "A abelha voava baixinho de um lado para o outro.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.46
+      ],
+      [
+       0.46,
+       0.78
+      ],
+      [
+       0.78,
+       1.42
+      ],
+      [
+       1.42,
+       1.6
+      ],
+      [
+       1.6,
+       1.7
+      ],
+      [
+       1.7,
+       1.96
+      ],
+      [
+       1.96,
+       2.22
+      ],
+      [
+       2.22,
+       2.38
+      ],
+      [
+       2.38,
+       2.7
+      ]
+     ]
+    },
+    {
+     "t": 40.64,
+     "fim": 44.27,
+     "quem": "narrador",
+     "texto": "O vagalume piscava de vez em quando, mesmo sendo dia.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.6
+      ],
+      [
+       0.6,
+       1.14
+      ],
+      [
+       1.14,
+       1.28
+      ],
+      [
+       1.28,
+       1.52
+      ],
+      [
+       1.52,
+       1.72
+      ],
+      [
+       1.72,
+       2.04
+      ],
+      [
+       2.32,
+       2.56
+      ],
+      [
+       2.56,
+       2.96
+      ],
+      [
+       2.96,
+       3.4
+      ]
+     ]
+    },
+    {
+     "t": 45.07,
+     "fim": 49.74,
+     "quem": "narrador",
+     "texto": "E a cigarra, maior que os outros, vinha atrás, tentando não esbarrar em tudo."
+    },
+    {
+     "t": 50.54,
+     "fim": 55.23,
+     "quem": "narrador",
+     "texto": "Depois de um tempo, eles chegaram numa parte do jardim que nunca tinham visto.",
+     "palavras": [
+      [
+       0.0,
+       0.3
+      ],
+      [
+       0.3,
+       0.58
+      ],
+      [
+       0.58,
+       0.7
+      ],
+      [
+       0.7,
+       1.1
+      ],
+      [
+       1.44,
+       1.58
+      ],
+      [
+       1.58,
+       2.04
+      ],
+      [
+       2.04,
+       2.18
+      ],
+      [
+       2.18,
+       2.58
+      ],
+      [
+       2.58,
+       2.78
+      ],
+      [
+       2.78,
+       3.34
+      ],
+      [
+       3.34,
+       3.46
+      ],
+      [
+       3.46,
+       3.68
+      ],
+      [
+       3.68,
+       4.04
+      ],
+      [
+       4.04,
+       4.44
+      ]
+     ]
+    },
+    {
+     "t": 56.03,
+     "fim": 59.39,
+     "quem": "narrador",
+     "texto": "As folhas ali eram enormes, como se fossem árvores.",
+     "palavras": [
+      [
+       0.0,
+       0.18
+      ],
+      [
+       0.18,
+       0.62
+      ],
+      [
+       0.62,
+       0.88
+      ],
+      [
+       0.88,
+       1.14
+      ],
+      [
+       1.14,
+       1.78
+      ],
+      [
+       1.78,
+       1.96
+      ],
+      [
+       1.96,
+       2.16
+      ],
+      [
+       2.16,
+       2.66
+      ],
+      [
+       2.66,
+       3.12
+      ]
+     ]
+    },
+    {
+     "t": 60.19,
+     "fim": 62.31,
+     "quem": "narrador",
+     "texto": "As pedras pareciam montanhas.",
+     "palavras": [
+      [
+       0.0,
+       0.18
+      ],
+      [
+       0.18,
+       0.64
+      ],
+      [
+       0.64,
+       1.26
+      ],
+      [
+       1.26,
+       1.86
+      ]
+     ]
+    },
+    {
+     "t": 63.11,
+     "fim": 65.31,
+     "quem": "narrador",
+     "texto": "E no chão havia marcas estranhas.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.24
+      ],
+      [
+       0.24,
+       0.6
+      ],
+      [
+       0.6,
+       0.82
+      ],
+      [
+       0.82,
+       1.34
+      ],
+      [
+       1.34,
+       1.94
+      ]
+     ]
+    },
+    {
+     "t": 66.11,
+     "fim": 67.8,
+     "quem": "narrador",
+     "texto": "A formiga se abaixou.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.66
+      ],
+      [
+       0.66,
+       0.88
+      ],
+      [
+       0.88,
+       1.48
+      ]
+     ]
+    },
+    {
+     "t": 68.6,
+     "fim": 69.66,
+     "quem": "formiga",
+     "texto": "Parem um pouco.",
+     "palavras": [
+      [
+       0.0,
+       0.34
+      ],
+      [
+       0.34,
+       0.48
+      ],
+      [
+       0.48,
+       0.78
+      ]
+     ]
+    },
+    {
+     "t": 70.46,
+     "fim": 72.87,
+     "quem": "narrador",
+     "texto": "Ela encostou nas marcas com cuidado.",
+     "palavras": [
+      [
+       0.0,
+       0.2
+      ],
+      [
+       0.2,
+       0.8
+      ],
+      [
+       0.8,
+       0.98
+      ],
+      [
+       0.98,
+       1.44
+      ],
+      [
+       1.44,
+       1.64
+      ],
+      [
+       1.64,
+       1.98
+      ]
+     ]
+    },
+    {
+     "t": 73.67,
+     "fim": 75.86,
+     "quem": "formiga",
+     "texto": "Isso aqui foi feito por gafanhotos.",
+     "palavras": [
+      [
+       0.0,
+       0.22
+      ],
+      [
+       0.22,
+       0.5
+      ],
+      [
+       0.5,
+       0.72
+      ],
+      [
+       0.72,
+       1.08
+      ],
+      [
+       1.08,
+       1.34
+      ],
+      [
+       1.34,
+       2.04
+      ]
+     ]
+    },
+    {
+     "t": 76.66,
+     "fim": 78.58,
+     "quem": "narrador",
+     "texto": "A abelha arregalou os olhos."
+    },
+    {
+     "t": 79.38,
+     "fim": 80.43,
+     "quem": "abelha",
+     "texto": "Tem certeza?"
+    },
+    {
+     "t": 81.23,
+     "fim": 83.33,
+     "quem": "formiga",
+     "texto": "Tenho. Olhem o formato. E tem mais."
+    },
+    {
+     "t": 84.13,
+     "fim": 87.06,
+     "quem": "narrador",
+     "texto": "Ela apontou para um pedacinho de casca seca.",
+     "palavras": [
+      [
+       0.0,
+       0.2
+      ],
+      [
+       0.2,
+       0.78
+      ],
+      [
+       0.78,
+       0.96
+      ],
+      [
+       0.96,
+       1.1
+      ],
+      [
+       1.1,
+       1.66
+      ],
+      [
+       1.66,
+       1.84
+      ],
+      [
+       1.84,
+       2.26
+      ],
+      [
+       2.26,
+       2.76
+      ]
+     ]
+    },
+    {
+     "t": 87.86,
+     "fim": 89.75,
+     "quem": "narrador",
+     "texto": "Tinha marcas de mordida.",
+     "palavras": [
+      [
+       0.0,
+       0.3
+      ],
+      [
+       0.3,
+       0.82
+      ],
+      [
+       0.82,
+       1.06
+      ],
+      [
+       1.06,
+       1.72
+      ]
+     ]
+    },
+    {
+     "t": 90.55,
+     "fim": 91.55,
+     "quem": "narrador",
+     "texto": "Grandes.",
+     "palavras": [
+      [
+       0.0,
+       0.66
+      ]
+     ]
+    },
+    {
+     "t": 92.35,
+     "fim": 94.28,
+     "quem": "narrador",
+     "texto": "A cigarra engoliu em seco.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.6
+      ],
+      [
+       0.6,
+       1.14
+      ],
+      [
+       1.14,
+       1.28
+      ],
+      [
+       1.28,
+       1.84
+      ]
+     ]
+    },
+    {
+     "t": 95.08,
+     "fim": 96.97,
+     "quem": "cigarra",
+     "texto": "Então eles passaram por aqui.",
+     "palavras": [
+      [
+       0.0,
+       0.42
+      ],
+      [
+       0.42,
+       0.64
+      ],
+      [
+       0.64,
+       1.22
+      ],
+      [
+       1.22,
+       1.4
+      ],
+      [
+       1.4,
+       1.66
+      ]
+     ]
+    },
+    {
+     "t": 97.77,
+     "fim": 100.52,
+     "quem": "narrador",
+     "texto": "O vagalume olhou em volta, mais nervoso.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.66
+      ],
+      [
+       0.66,
+       1.02
+      ],
+      [
+       1.02,
+       1.2
+      ],
+      [
+       1.2,
+       1.56
+      ],
+      [
+       1.56,
+       1.98
+      ],
+      [
+       1.98,
+       2.6
+      ]
+     ]
+    },
+    {
+     "t": 101.32,
+     "fim": 102.66,
+     "quem": "vagalume",
+     "texto": "Isso é bom ou ruim?"
+    },
+    {
+     "t": 103.46,
+     "fim": 104.23,
+     "quem": "formiga",
+     "texto": "Os dois",
+     "palavras": [
+      [
+       0.0,
+       0.2
+      ],
+      [
+       0.2,
+       0.42
+      ]
+     ]
+    },
+    {
+     "t": 104.58,
+     "fim": 106.22,
+     "quem": "narrador",
+     "texto": "respondeu a formiga.",
+     "palavras": [
+      [
+       0.0,
+       0.78
+      ],
+      [
+       0.78,
+       0.88
+      ],
+      [
+       0.88,
+       1.44
+      ]
+     ]
+    },
+    {
+     "t": 106.57,
+     "fim": 111.73,
+     "quem": "formiga",
+     "texto": "Quer dizer que estamos na direção certa. Mas também quer dizer que eles podem estar perto.",
+     "palavras": [
+      [
+       0.0,
+       0.16
+      ],
+      [
+       0.16,
+       0.52
+      ],
+      [
+       0.52,
+       0.76
+      ],
+      [
+       0.76,
+       1.06
+      ],
+      [
+       1.06,
+       1.26
+      ],
+      [
+       1.26,
+       1.7
+      ],
+      [
+       1.7,
+       2.1
+      ],
+      [
+       2.42,
+       2.7
+      ],
+      [
+       2.7,
+       3.06
+      ],
+      [
+       3.06,
+       3.3
+      ],
+      [
+       3.3,
+       3.64
+      ],
+      [
+       3.64,
+       3.86
+      ],
+      [
+       3.86,
+       4.0
+      ],
+      [
+       4.0,
+       4.26
+      ],
+      [
+       4.26,
+       4.56
+      ],
+      [
+       4.56,
+       4.86
+      ]
+     ]
+    },
+    {
+     "t": 112.53,
+     "fim": 115.84,
+     "quem": "narrador",
+     "texto": "Os quatro continuaram, agora bem mais atentos.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.44
+      ],
+      [
+       0.44,
+       1.3
+      ],
+      [
+       1.5,
+       1.8
+      ],
+      [
+       1.8,
+       2.16
+      ],
+      [
+       2.16,
+       2.48
+      ],
+      [
+       2.48,
+       3.16
+      ]
+     ]
+    },
+    {
+     "t": 116.64,
+     "fim": 118.68,
+     "quem": "narrador",
+     "texto": "Foi quando ouviram um som estranho.",
+     "palavras": [
+      [
+       0.0,
+       0.18
+      ],
+      [
+       0.18,
+       0.46
+      ],
+      [
+       0.46,
+       0.94
+      ],
+      [
+       0.94,
+       1.1
+      ],
+      [
+       1.1,
+       1.34
+      ],
+      [
+       1.34,
+       1.96
+      ]
+     ]
+    },
+    {
+     "t": 119.48,
+     "fim": 121.04,
+     "quem": "narrador",
+     "texto": "Tlec... tlec... tlec..."
+    },
+    {
+     "t": 121.84,
+     "fim": 123.16,
+     "quem": "narrador",
+     "texto": "Depois outro.",
+     "palavras": [
+      [
+       0.0,
+       0.42
+      ],
+      [
+       0.42,
+       1.04
+      ]
+     ]
+    },
+    {
+     "t": 123.96,
+     "fim": 124.7,
+     "quem": "narrador",
+     "texto": "Tchiiiiiiiii..."
+    },
+    {
+     "t": 125.5,
+     "fim": 127.07,
+     "quem": "narrador",
+     "texto": "A abelha parou no ar.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.54
+      ],
+      [
+       0.54,
+       0.9
+      ],
+      [
+       0.9,
+       1.12
+      ],
+      [
+       1.12,
+       1.42
+      ]
+     ]
+    },
+    {
+     "t": 127.87,
+     "fim": 129.14,
+     "quem": "abelha",
+     "texto": "Que barulho é esse?",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.62
+      ],
+      [
+       0.62,
+       0.78
+      ],
+      [
+       0.78,
+       1.04
+      ]
+     ]
+    },
+    {
+     "t": 129.94,
+     "fim": 132.03,
+     "quem": "narrador",
+     "texto": "A cigarra levantou a cabeça.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.74
+      ],
+      [
+       0.74,
+       1.26
+      ],
+      [
+       1.26,
+       1.36
+      ],
+      [
+       1.36,
+       1.66
+      ]
+     ]
+    },
+    {
+     "t": 132.83,
+     "fim": 134.43,
+     "quem": "cigarra",
+     "texto": "Parece... parece água.",
+     "palavras": [
+      [
+       0.0,
+       0.46
+      ],
+      [
+       0.6,
+       0.88
+      ],
+      [
+       0.88,
+       1.34
+      ]
+     ]
+    },
+    {
+     "t": 135.23,
+     "fim": 139.39,
+     "quem": "narrador",
+     "texto": "No mesmo instante, uma gota gigante caiu bem na frente deles.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.4
+      ],
+      [
+       0.4,
+       1.04
+      ],
+      [
+       1.26,
+       1.42
+      ],
+      [
+       1.42,
+       1.82
+      ],
+      [
+       1.82,
+       2.24
+      ],
+      [
+       2.24,
+       2.64
+      ],
+      [
+       2.64,
+       2.84
+      ],
+      [
+       2.84,
+       3.14
+      ],
+      [
+       3.14,
+       3.4
+      ],
+      [
+       3.4,
+       3.84
+      ]
+     ]
+    },
+    {
+     "t": 140.19,
+     "fim": 140.81,
+     "quem": "narrador",
+     "texto": "PLOC!"
+    },
+    {
+     "t": 141.61,
+     "fim": 142.85,
+     "quem": "narrador",
+     "texto": "O chão tremeu.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.48
+      ],
+      [
+       0.48,
+       1.06
+      ]
+     ]
+    },
+    {
+     "t": 143.65,
+     "fim": 145.21,
+     "quem": "narrador",
+     "texto": "Depois caiu outra.",
+     "palavras": [
+      [
+       0.12,
+       0.42
+      ],
+      [
+       0.42,
+       0.92
+      ],
+      [
+       0.92,
+       1.3
+      ]
+     ]
+    },
+    {
+     "t": 146.01,
+     "fim": 146.64,
+     "quem": "narrador",
+     "texto": "PLOC!"
+    },
+    {
+     "t": 147.44,
+     "fim": 148.37,
+     "quem": "narrador",
+     "texto": "E outra."
+    },
+    {
+     "t": 149.17,
+     "fim": 150.38,
+     "quem": "narrador",
+     "texto": "PLOC! PLOC! PLOC!"
+    },
+    {
+     "t": 151.68,
+     "fim": 153.06,
+     "quem": "narrador",
+     "texto": "A formiga gritou:",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.66
+      ],
+      [
+       0.66,
+       1.22
+      ]
+     ]
+    },
+    {
+     "t": 153.86,
+     "fim": 155.06,
+     "quem": "formiga",
+     "texto": "O regador! Corram!"
+    },
+    {
+     "t": 155.86,
+     "fim": 158.7,
+     "quem": "narrador",
+     "texto": "Lá de cima, uma chuva enorme começou a cair.",
+     "palavras": [
+      [
+       0.0,
+       0.22
+      ],
+      [
+       0.22,
+       0.32
+      ],
+      [
+       0.32,
+       0.7
+      ],
+      [
+       0.7,
+       0.94
+      ],
+      [
+       0.94,
+       1.36
+      ],
+      [
+       1.36,
+       1.68
+      ],
+      [
+       1.68,
+       2.22
+      ],
+      [
+       2.22,
+       2.38
+      ],
+      [
+       2.38,
+       2.68
+      ]
+     ]
+    },
+    {
+     "t": 159.5,
+     "fim": 161.17,
+     "quem": "narrador",
+     "texto": "Não era chuva de nuvem.",
+     "palavras": [
+      [
+       0.0,
+       0.16
+      ],
+      [
+       0.16,
+       0.34
+      ],
+      [
+       0.34,
+       0.86
+      ],
+      [
+       0.86,
+       1.04
+      ],
+      [
+       1.04,
+       1.5
+      ]
+     ]
+    },
+    {
+     "t": 161.97,
+     "fim": 164.31,
+     "quem": "narrador",
+     "texto": "Era água do regador do jardim!",
+     "palavras": [
+      [
+       0.0,
+       0.2
+      ],
+      [
+       0.4,
+       0.62
+      ],
+      [
+       0.62,
+       0.78
+      ],
+      [
+       0.78,
+       1.4
+      ],
+      [
+       1.4,
+       1.56
+      ],
+      [
+       1.56,
+       2.22
+      ]
+     ]
+    },
+    {
+     "t": 165.11,
+     "fim": 168.49,
+     "quem": "narrador",
+     "texto": "Para os insetos, parecia uma tempestade monstruosa.",
+     "palavras": [
+      [
+       0.0,
+       0.16
+      ],
+      [
+       0.16,
+       0.28
+      ],
+      [
+       0.28,
+       0.88
+      ],
+      [
+       0.88,
+       1.46
+      ],
+      [
+       1.46,
+       1.64
+      ],
+      [
+       1.64,
+       2.38
+      ],
+      [
+       2.38,
+       3.2
+      ]
+     ]
+    },
+    {
+     "t": 169.29,
+     "fim": 171.73,
+     "quem": "narrador",
+     "texto": "Em dois segundos, o chão virou lama.",
+     "palavras": [
+      [
+       0.0,
+       0.18
+      ],
+      [
+       0.18,
+       0.44
+      ],
+      [
+       0.44,
+       0.98
+      ],
+      [
+       1.26,
+       1.34
+      ],
+      [
+       1.34,
+       1.6
+      ],
+      [
+       1.6,
+       1.9
+      ],
+      [
+       1.9,
+       2.18
+      ]
+     ]
+    },
+    {
+     "t": 172.53,
+     "fim": 177.76,
+     "quem": "narrador",
+     "texto": "A água começou a escorrer em filetes, depois em riachos, depois num rio de verdade.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.34
+      ],
+      [
+       0.34,
+       0.74
+      ],
+      [
+       0.74,
+       0.88
+      ],
+      [
+       0.88,
+       1.32
+      ],
+      [
+       1.32,
+       1.42
+      ],
+      [
+       1.42,
+       1.96
+      ],
+      [
+       2.3,
+       2.52
+      ],
+      [
+       2.52,
+       2.78
+      ],
+      [
+       2.78,
+       3.44
+      ],
+      [
+       3.62,
+       3.84
+      ],
+      [
+       3.84,
+       4.14
+      ],
+      [
+       4.14,
+       4.4
+      ],
+      [
+       4.4,
+       4.52
+      ],
+      [
+       4.52,
+       4.82
+      ]
+     ]
+    },
+    {
+     "t": 178.56,
+     "fim": 179.82,
+     "quem": "abelha",
+     "texto": "Pra pedra! Pra pedra!"
+    },
+    {
+     "t": 180.17,
+     "fim": 181.33,
+     "quem": "narrador",
+     "texto": "gritou a abelha.",
+     "palavras": [
+      [
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       0.64
+      ],
+      [
+       0.64,
+       1.14
+      ]
+     ]
+    },
+    {
+     "t": 182.13,
+     "fim": 184.74,
+     "quem": "narrador",
+     "texto": "Os quatro correram, escorregando e pulando.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.46
+      ],
+      [
+       0.46,
+       1.06
+      ],
+      [
+       1.06,
+       1.84
+      ],
+      [
+       1.84,
+       2.0
+      ],
+      [
+       2.0,
+       2.42
+      ]
+     ]
+    },
+    {
+     "t": 185.54,
+     "fim": 188.33,
+     "quem": "narrador",
+     "texto": "Mas a cigarra pisou numa folha molhada e...",
+     "palavras": [
+      [
+       0.0,
+       0.2
+      ],
+      [
+       0.2,
+       0.34
+      ],
+      [
+       0.34,
+       0.88
+      ],
+      [
+       0.88,
+       1.24
+      ],
+      [
+       1.24,
+       1.38
+      ],
+      [
+       1.38,
+       1.86
+      ],
+      [
+       1.86,
+       2.34
+      ],
+      [
+       2.34,
+       2.64
+      ]
+     ]
+    },
+    {
+     "t": 189.13,
+     "fim": 190.02,
+     "quem": "narrador",
+     "texto": "vruuush!"
+    },
+    {
+     "t": 190.82,
+     "fim": 192.92,
+     "quem": "narrador",
+     "texto": "Foi arrastada pela correnteza.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.8
+      ],
+      [
+       0.8,
+       1.0
+      ],
+      [
+       1.0,
+       1.96
+      ]
+     ]
+    },
+    {
+     "t": 193.72,
+     "fim": 194.46,
+     "quem": "cigarra",
+     "texto": "Aaaahhh!"
+    },
+    {
+     "t": 194.81,
+     "fim": 195.71,
+     "quem": "narrador",
+     "texto": "gritou ela.",
+     "palavras": [
+      [
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       0.78
+      ]
+     ]
+    },
+    {
+     "t": 196.06,
+     "fim": 196.92,
+     "quem": "cigarra",
+     "texto": "Socorro!"
+    },
+    {
+     "t": 197.72,
+     "fim": 198.5,
+     "quem": "vagalume",
+     "texto": "Cigarra!",
+     "palavras": [
+      [
+       0.0,
+       0.64
+      ]
+     ]
+    },
+    {
+     "t": 198.85,
+     "fim": 200.23,
+     "quem": "narrador",
+     "texto": "gritou o vagalume.",
+     "palavras": [
+      [
+       0.0,
+       0.52
+      ],
+      [
+       0.52,
+       0.66
+      ],
+      [
+       0.66,
+       1.26
+      ]
+     ]
+    },
+    {
+     "t": 201.03,
+     "fim": 206.47,
+     "quem": "narrador",
+     "texto": "Sem pensar, a formiga correu até a beira do barranco de terra e puxou uma folha seca.",
+     "palavras": [
+      [
+       0.0,
+       0.18
+      ],
+      [
+       0.18,
+       0.78
+      ],
+      [
+       0.94,
+       1.02
+      ],
+      [
+       1.02,
+       1.4
+      ],
+      [
+       1.4,
+       1.94
+      ],
+      [
+       1.94,
+       2.16
+      ],
+      [
+       2.16,
+       2.28
+      ],
+      [
+       2.28,
+       2.58
+      ],
+      [
+       2.58,
+       2.66
+      ],
+      [
+       2.66,
+       3.08
+      ],
+      [
+       3.08,
+       3.22
+      ],
+      [
+       3.22,
+       3.62
+      ],
+      [
+       3.62,
+       3.98
+      ],
+      [
+       3.98,
+       4.36
+      ],
+      [
+       4.36,
+       4.5
+      ],
+      [
+       4.5,
+       4.86
+      ],
+      [
+       4.86,
+       5.32
+      ]
+     ]
+    },
+    {
+     "t": 207.27,
+     "fim": 208.55,
+     "quem": "formiga",
+     "texto": "Rápido! Empurrem!"
+    },
+    {
+     "t": 209.35,
+     "fim": 212.11,
+     "quem": "narrador",
+     "texto": "A abelha bateu as asas com toda a força."
+    },
+    {
+     "t": 212.91,
+     "fim": 215.24,
+     "quem": "narrador",
+     "texto": "O vagalume ajudou com as patas.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.66
+      ],
+      [
+       0.66,
+       1.22
+      ],
+      [
+       1.22,
+       1.42
+      ],
+      [
+       1.42,
+       1.6
+      ],
+      [
+       1.6,
+       2.14
+      ]
+     ]
+    },
+    {
+     "t": 216.04,
+     "fim": 218.37,
+     "quem": "narrador",
+     "texto": "A folha caiu na água como um barquinho.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.5
+      ],
+      [
+       0.5,
+       0.9
+      ],
+      [
+       0.9,
+       1.0
+      ],
+      [
+       1.0,
+       1.3
+      ],
+      [
+       1.3,
+       1.54
+      ],
+      [
+       1.54,
+       1.66
+      ],
+      [
+       1.66,
+       2.08
+      ]
+     ]
+    },
+    {
+     "t": 219.17,
+     "fim": 221.84,
+     "quem": "narrador",
+     "texto": "A cigarra conseguiu agarrá-la bem na hora."
+    },
+    {
+     "t": 222.64,
+     "fim": 223.43,
+     "quem": "cigarra",
+     "texto": "Entrem!"
+    },
+    {
+     "t": 223.78,
+     "fim": 224.68,
+     "quem": "narrador",
+     "texto": "gritou ela.",
+     "palavras": [
+      [
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       0.78
+      ]
+     ]
+    },
+    {
+     "t": 225.48,
+     "fim": 227.81,
+     "quem": "narrador",
+     "texto": "A correnteza era forte demais.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.92
+      ],
+      [
+       0.92,
+       1.1
+      ],
+      [
+       1.1,
+       1.54
+      ],
+      [
+       1.54,
+       1.82
+      ]
+     ]
+    },
+    {
+     "t": 228.61,
+     "fim": 230.33,
+     "quem": "narrador",
+     "texto": "A formiga pulou primeiro.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.62
+      ],
+      [
+       0.62,
+       1.02
+      ],
+      [
+       1.1,
+       1.46
+      ]
+     ]
+    },
+    {
+     "t": 231.13,
+     "fim": 232.78,
+     "quem": "narrador",
+     "texto": "Depois o vagalume.",
+     "palavras": [
+      [
+       0.0,
+       0.42
+      ],
+      [
+       0.42,
+       0.78
+      ],
+      [
+       0.78,
+       1.42
+      ]
+     ]
+    },
+    {
+     "t": 233.58,
+     "fim": 235.82,
+     "quem": "narrador",
+     "texto": "A abelha pousou na ponta da folha."
+    },
+    {
+     "t": 236.62,
+     "fim": 240.39,
+     "quem": "narrador",
+     "texto": "E lá foram os quatro, descendo naquele rio maluco do regador.",
+     "palavras": [
+      [
+       0.0,
+       0.16
+      ],
+      [
+       0.16,
+       0.3
+      ],
+      [
+       0.3,
+       0.52
+      ],
+      [
+       0.52,
+       0.74
+      ],
+      [
+       0.74,
+       1.12
+      ],
+      [
+       1.12,
+       1.82
+      ],
+      [
+       1.82,
+       2.2
+      ],
+      [
+       2.2,
+       2.54
+      ],
+      [
+       2.54,
+       3.0
+      ],
+      [
+       3.0,
+       3.12
+      ],
+      [
+       3.12,
+       3.62
+      ]
+     ]
+    },
+    {
+     "t": 241.69,
+     "fim": 243.06,
+     "quem": "narrador",
+     "texto": "A folha girava.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.54
+      ],
+      [
+       0.54,
+       1.12
+      ]
+     ]
+    },
+    {
+     "t": 243.86,
+     "fim": 246.04,
+     "quem": "narrador",
+     "texto": "Batendo de um lado e do outro.",
+     "palavras": [
+      [
+       0.0,
+       0.52
+      ],
+      [
+       0.52,
+       0.76
+      ],
+      [
+       0.76,
+       0.88
+      ],
+      [
+       0.88,
+       1.16
+      ],
+      [
+       1.16,
+       1.44
+      ],
+      [
+       1.44,
+       1.58
+      ],
+      [
+       1.58,
+       1.98
+      ]
+     ]
+    },
+    {
+     "t": 246.84,
+     "fim": 248.46,
+     "quem": "narrador",
+     "texto": "vruuush! splaaash! tum!"
+    },
+    {
+     "t": 249.26,
+     "fim": 250.43,
+     "quem": "formiga",
+     "texto": "Segurem firme!"
+    },
+    {
+     "t": 250.78,
+     "fim": 252.26,
+     "quem": "narrador",
+     "texto": "gritava a formiga.",
+     "palavras": [
+      [
+       0.0,
+       0.62
+      ],
+      [
+       0.62,
+       0.76
+      ],
+      [
+       0.76,
+       1.28
+      ]
+     ]
+    },
+    {
+     "t": 253.06,
+     "fim": 256.68,
+     "quem": "narrador",
+     "texto": "A cigarra apertava a borda da folha com todas as forças.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.6
+      ],
+      [
+       0.6,
+       1.04
+      ],
+      [
+       1.04,
+       1.22
+      ],
+      [
+       1.22,
+       1.54
+      ],
+      [
+       1.54,
+       1.62
+      ],
+      [
+       1.62,
+       2.08
+      ],
+      [
+       2.08,
+       2.26
+      ],
+      [
+       2.26,
+       2.58
+      ],
+      [
+       2.58,
+       2.84
+      ],
+      [
+       2.84,
+       3.36
+      ]
+     ]
+    },
+    {
+     "t": 257.48,
+     "fim": 260.92,
+     "quem": "narrador",
+     "texto": "O vagalume fechava os olhos toda vez que a água espirrava.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.6
+      ],
+      [
+       0.6,
+       1.08
+      ],
+      [
+       1.08,
+       1.24
+      ],
+      [
+       1.24,
+       1.44
+      ],
+      [
+       1.44,
+       1.7
+      ],
+      [
+       1.7,
+       2.04
+      ],
+      [
+       2.04,
+       2.34
+      ],
+      [
+       2.34,
+       2.44
+      ],
+      [
+       2.44,
+       2.66
+      ],
+      [
+       2.66,
+       3.32
+      ]
+     ]
+    },
+    {
+     "t": 261.72,
+     "fim": 264.19,
+     "quem": "narrador",
+     "texto": "A abelha tentava manter o equilíbrio."
+    },
+    {
+     "t": 264.99,
+     "fim": 266.09,
+     "quem": "abelha",
+     "texto": "Pedra à esquerda!",
+     "palavras": [
+      [
+       0.0,
+       0.32
+      ],
+      [
+       0.32,
+       0.42
+      ],
+      [
+       0.42,
+       0.92
+      ]
+     ]
+    },
+    {
+     "t": 266.44,
+     "fim": 267.34,
+     "quem": "narrador",
+     "texto": "gritou ela.",
+     "palavras": [
+      [
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       0.78
+      ]
+     ]
+    },
+    {
+     "t": 268.14,
+     "fim": 270.08,
+     "quem": "narrador",
+     "texto": "A folha desviou por um fio.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.6
+      ],
+      [
+       0.6,
+       1.14
+      ],
+      [
+       1.14,
+       1.32
+      ],
+      [
+       1.32,
+       1.44
+      ],
+      [
+       1.44,
+       1.82
+      ]
+     ]
+    },
+    {
+     "t": 270.88,
+     "fim": 272.0,
+     "quem": "vagalume",
+     "texto": "Galho à frente!"
+    },
+    {
+     "t": 272.35,
+     "fim": 273.73,
+     "quem": "narrador",
+     "texto": "gritou o vagalume.",
+     "palavras": [
+      [
+       0.0,
+       0.52
+      ],
+      [
+       0.52,
+       0.66
+      ],
+      [
+       0.66,
+       1.26
+      ]
+     ]
+    },
+    {
+     "t": 274.53,
+     "fim": 277.09,
+     "quem": "narrador",
+     "texto": "A cigarra abaixou a cabeça bem na hora."
+    },
+    {
+     "t": 277.89,
+     "fim": 279.65,
+     "quem": "narrador",
+     "texto": "A folha passou raspando.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.5
+      ],
+      [
+       0.5,
+       0.84
+      ],
+      [
+       0.84,
+       1.54
+      ]
+     ]
+    },
+    {
+     "t": 280.45,
+     "fim": 283.38,
+     "quem": "narrador",
+     "texto": "Por um instante, parecia que eles iam conseguir.",
+     "palavras": [
+      [
+       0.0,
+       0.18
+      ],
+      [
+       0.18,
+       0.3
+      ],
+      [
+       0.3,
+       0.8
+      ],
+      [
+       0.8,
+       1.48
+      ],
+      [
+       1.48,
+       1.66
+      ],
+      [
+       1.66,
+       1.86
+      ],
+      [
+       1.86,
+       2.16
+      ],
+      [
+       2.16,
+       2.52
+      ]
+     ]
+    },
+    {
+     "t": 284.18,
+     "fim": 290.2,
+     "quem": "narrador",
+     "texto": "Mas então a correnteza levou a folha direto para um lugar escuro, entre dois caules grossos.",
+     "palavras": [
+      [
+       0.0,
+       0.2
+      ],
+      [
+       0.2,
+       0.58
+      ],
+      [
+       0.58,
+       0.72
+      ],
+      [
+       0.72,
+       1.46
+      ],
+      [
+       1.46,
+       1.86
+      ],
+      [
+       1.86,
+       1.94
+      ],
+      [
+       1.94,
+       2.3
+      ],
+      [
+       2.3,
+       2.76
+      ],
+      [
+       2.76,
+       2.92
+      ],
+      [
+       2.92,
+       3.04
+      ],
+      [
+       3.04,
+       3.3
+      ],
+      [
+       3.3,
+       3.88
+      ],
+      [
+       4.16,
+       4.44
+      ],
+      [
+       4.44,
+       4.72
+      ],
+      [
+       4.72,
+       5.16
+      ],
+      [
+       5.16,
+       5.84
+      ]
+     ]
+    },
+    {
+     "t": 291.0,
+     "fim": 293.08,
+     "quem": "narrador",
+     "texto": "A formiga arregalou os olhos."
+    },
+    {
+     "t": 293.88,
+     "fim": 295.24,
+     "quem": "formiga",
+     "texto": "Não... não... não!"
+    },
+    {
+     "t": 296.04,
+     "fim": 298.26,
+     "quem": "narrador",
+     "texto": "Na frente deles havia uma teia.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.58
+      ],
+      [
+       0.58,
+       0.98
+      ],
+      [
+       0.98,
+       1.34
+      ],
+      [
+       1.34,
+       1.58
+      ],
+      [
+       1.58,
+       2.1
+      ]
+     ]
+    },
+    {
+     "t": 299.06,
+     "fim": 300.4,
+     "quem": "narrador",
+     "texto": "Uma teia enorme.",
+     "palavras": [
+      [
+       0.0,
+       0.18
+      ],
+      [
+       0.18,
+       0.7
+      ],
+      [
+       0.7,
+       1.02
+      ]
+     ]
+    },
+    {
+     "t": 302.98,
+     "fim": 304.0,
+     "quem": "narrador",
+     "texto": "Prateada."
+    },
+    {
+     "t": 304.8,
+     "fim": 305.9,
+     "quem": "narrador",
+     "texto": "Grudenta."
+    },
+    {
+     "t": 306.7,
+     "fim": 309.43,
+     "quem": "narrador",
+     "texto": "Esticada de um lado ao outro do riacho.",
+     "palavras": [
+      [
+       0.0,
+       0.72
+      ],
+      [
+       0.72,
+       0.94
+      ],
+      [
+       0.94,
+       1.06
+      ],
+      [
+       1.06,
+       1.34
+      ],
+      [
+       1.34,
+       1.58
+      ],
+      [
+       1.58,
+       1.88
+      ],
+      [
+       1.88,
+       2.02
+      ],
+      [
+       2.02,
+       2.6
+      ]
+     ]
+    },
+    {
+     "t": 310.23,
+     "fim": 310.87,
+     "quem": "abelha",
+     "texto": "Aranha!"
+    },
+    {
+     "t": 311.22,
+     "fim": 312.38,
+     "quem": "narrador",
+     "texto": "gritou a abelha.",
+     "palavras": [
+      [
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       0.64
+      ],
+      [
+       0.64,
+       1.14
+      ]
+     ]
+    },
+    {
+     "t": 313.18,
+     "fim": 315.67,
+     "quem": "narrador",
+     "texto": "A folha bateu na teia e ficou presa.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.48
+      ],
+      [
+       0.48,
+       0.88
+      ],
+      [
+       0.88,
+       1.0
+      ],
+      [
+       1.0,
+       1.42
+      ],
+      [
+       1.42,
+       1.52
+      ],
+      [
+       1.52,
+       1.82
+      ],
+      [
+       1.82,
+       2.38
+      ]
+     ]
+    },
+    {
+     "t": 316.47,
+     "fim": 317.99,
+     "quem": "narrador",
+     "texto": "Os quatro também.",
+     "palavras": [
+      [
+       0.0,
+       0.16
+      ],
+      [
+       0.16,
+       0.56
+      ],
+      [
+       0.56,
+       1.06
+      ]
+     ]
+    },
+    {
+     "t": 318.79,
+     "fim": 320.7,
+     "quem": "narrador",
+     "texto": "Uma asa da abelha grudou."
+    },
+    {
+     "t": 321.5,
+     "fim": 324.15,
+     "quem": "narrador",
+     "texto": "As patas do vagalume colaram num fio.",
+     "palavras": [
+      [
+       0.0,
+       0.16
+      ],
+      [
+       0.16,
+       0.68
+      ],
+      [
+       0.68,
+       0.82
+      ],
+      [
+       0.82,
+       1.42
+      ],
+      [
+       1.42,
+       1.96
+      ],
+      [
+       1.96,
+       2.12
+      ],
+      [
+       2.12,
+       2.56
+      ]
+     ]
+    },
+    {
+     "t": 324.95,
+     "fim": 327.18,
+     "quem": "narrador",
+     "texto": "A formiga mal conseguia se mexer.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.56
+      ],
+      [
+       0.56,
+       0.84
+      ],
+      [
+       0.84,
+       1.5
+      ],
+      [
+       1.5,
+       1.64
+      ],
+      [
+       1.64,
+       2.12
+      ]
+     ]
+    },
+    {
+     "t": 327.98,
+     "fim": 332.2,
+     "quem": "narrador",
+     "texto": "A cigarra tentou puxar o corpo, mas um monte de fios pegou nela.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.62
+      ],
+      [
+       0.62,
+       1.0
+      ],
+      [
+       1.0,
+       1.44
+      ],
+      [
+       1.44,
+       1.54
+      ],
+      [
+       1.54,
+       1.94
+      ],
+      [
+       2.22,
+       2.42
+      ],
+      [
+       2.42,
+       2.54
+      ],
+      [
+       2.54,
+       2.8
+      ],
+      [
+       2.8,
+       3.0
+      ],
+      [
+       3.0,
+       3.34
+      ],
+      [
+       3.34,
+       3.7
+      ],
+      [
+       3.7,
+       4.06
+      ]
+     ]
+    },
+    {
+     "t": 333.0,
+     "fim": 335.43,
+     "quem": "narrador",
+     "texto": "E então veio o pior som de todos.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.46
+      ],
+      [
+       0.46,
+       0.82
+      ],
+      [
+       0.82,
+       1.04
+      ],
+      [
+       1.04,
+       1.26
+      ],
+      [
+       1.26,
+       1.54
+      ],
+      [
+       1.54,
+       1.74
+      ],
+      [
+       1.74,
+       2.02
+      ]
+     ]
+    },
+    {
+     "t": 336.23,
+     "fim": 338.07,
+     "quem": "narrador",
+     "texto": "toc... toc... toc... toc..."
+    },
+    {
+     "t": 339.81,
+     "fim": 340.99,
+     "quem": "narrador",
+     "texto": "Passos leves.",
+     "palavras": [
+      [
+       0.0,
+       0.46
+      ],
+      [
+       0.46,
+       0.88
+      ]
+     ]
+    },
+    {
+     "t": 341.79,
+     "fim": 342.63,
+     "quem": "narrador",
+     "texto": "Lentos."
+    },
+    {
+     "t": 343.43,
+     "fim": 345.23,
+     "quem": "narrador",
+     "texto": "Vindo do centro da teia.",
+     "palavras": [
+      [
+       0.0,
+       0.38
+      ],
+      [
+       0.38,
+       0.54
+      ],
+      [
+       0.54,
+       1.06
+      ],
+      [
+       1.06,
+       1.14
+      ],
+      [
+       1.14,
+       1.66
+      ]
+     ]
+    },
+    {
+     "t": 346.03,
+     "fim": 349.06,
+     "quem": "narrador",
+     "texto": "No alto, uma aranha grande e escura começou a descer.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.46
+      ],
+      [
+       0.62,
+       0.74
+      ],
+      [
+       0.74,
+       1.02
+      ],
+      [
+       1.02,
+       1.38
+      ],
+      [
+       1.38,
+       1.54
+      ],
+      [
+       1.54,
+       1.88
+      ],
+      [
+       1.88,
+       2.26
+      ],
+      [
+       2.26,
+       2.5
+      ],
+      [
+       2.5,
+       2.88
+      ]
+     ]
+    },
+    {
+     "t": 349.86,
+     "fim": 351.5,
+     "quem": "narrador",
+     "texto": "Seus olhos brilhavam.",
+     "palavras": [
+      [
+       0.0,
+       0.34
+      ],
+      [
+       0.34,
+       0.58
+      ],
+      [
+       0.58,
+       1.42
+      ]
+     ]
+    },
+    {
+     "t": 352.3,
+     "fim": 355.68,
+     "quem": "narrador",
+     "texto": "Suas patas eram finas, compridas e silenciosas."
+    },
+    {
+     "t": 356.48,
+     "fim": 361.2,
+     "quem": "narrador",
+     "texto": "Julgando pelo jeito como ela se mexia, ela já estava pensando no almoço.",
+     "palavras": [
+      [
+       0.0,
+       0.44
+      ],
+      [
+       0.44,
+       0.66
+      ],
+      [
+       0.66,
+       1.0
+      ],
+      [
+       1.0,
+       1.36
+      ],
+      [
+       1.36,
+       1.52
+      ],
+      [
+       1.52,
+       1.72
+      ],
+      [
+       1.72,
+       2.26
+      ],
+      [
+       2.58,
+       2.68
+      ],
+      [
+       2.68,
+       2.9
+      ],
+      [
+       2.9,
+       3.22
+      ],
+      [
+       3.22,
+       3.78
+      ],
+      [
+       3.78,
+       4.08
+      ],
+      [
+       4.08,
+       4.64
+      ]
+     ]
+    },
+    {
+     "t": 362.0,
+     "fim": 363.48,
+     "quem": "formiga",
+     "texto": "Ninguém se debate!",
+     "palavras": [
+      [
+       0.0,
+       0.42
+      ],
+      [
+       0.42,
+       0.66
+      ],
+      [
+       0.66,
+       1.02
+      ]
+     ]
+    },
+    {
+     "t": 363.83,
+     "fim": 365.31,
+     "quem": "narrador",
+     "texto": "sussurrou a formiga.",
+     "palavras": [
+      [
+       0.0,
+       0.58
+      ],
+      [
+       0.58,
+       0.72
+      ],
+      [
+       0.72,
+       1.26
+      ]
+     ]
+    },
+    {
+     "t": 365.66,
+     "fim": 367.58,
+     "quem": "formiga",
+     "texto": "Se puxar demais, gruda mais!",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.5
+      ],
+      [
+       0.5,
+       0.8
+      ],
+      [
+       1.12,
+       1.36
+      ],
+      [
+       1.36,
+       1.6
+      ]
+     ]
+    },
+    {
+     "t": 368.38,
+     "fim": 369.49,
+     "quem": "vagalume",
+     "texto": "Ela está vindo!",
+     "palavras": [
+      [
+       0.0,
+       0.16
+      ],
+      [
+       0.16,
+       0.42
+      ],
+      [
+       0.42,
+       0.86
+      ]
+     ]
+    },
+    {
+     "t": 369.84,
+     "fim": 371.24,
+     "quem": "narrador",
+     "texto": "tremia o vagalume.",
+     "palavras": [
+      [
+       0.0,
+       0.54
+      ],
+      [
+       0.54,
+       0.66
+      ],
+      [
+       0.66,
+       1.28
+      ]
+     ]
+    },
+    {
+     "t": 372.04,
+     "fim": 374.08,
+     "quem": "abelha",
+     "texto": "Eu estou vendo que ela está vindo!",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.42
+      ],
+      [
+       0.42,
+       0.78
+      ],
+      [
+       0.78,
+       1.06
+      ],
+      [
+       1.06,
+       1.18
+      ],
+      [
+       1.18,
+       1.4
+      ],
+      [
+       1.4,
+       1.82
+      ]
+     ]
+    },
+    {
+     "t": 374.43,
+     "fim": 376.3,
+     "quem": "narrador",
+     "texto": "respondeu a abelha, nervosa.",
+     "palavras": [
+      [
+       0.0,
+       0.64
+      ],
+      [
+       0.64,
+       0.76
+      ],
+      [
+       0.76,
+       1.12
+      ],
+      [
+       1.12,
+       1.68
+      ]
+     ]
+    },
+    {
+     "t": 377.1,
+     "fim": 378.94,
+     "quem": "narrador",
+     "texto": "A cigarra respirou fundo."
+    },
+    {
+     "t": 379.74,
+     "fim": 380.92,
+     "quem": "narrador",
+     "texto": "Depois falou:",
+     "palavras": [
+      [
+       0.0,
+       0.32
+      ],
+      [
+       0.32,
+       0.96
+      ]
+     ]
+    },
+    {
+     "t": 381.72,
+     "fim": 383.88,
+     "quem": "cigarra",
+     "texto": "Eu tenho uma ideia. Mas é arriscada.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.36
+      ],
+      [
+       0.36,
+       0.54
+      ],
+      [
+       0.54,
+       0.86
+      ],
+      [
+       1.14,
+       1.28
+      ],
+      [
+       1.28,
+       1.42
+      ],
+      [
+       1.42,
+       1.96
+      ]
+     ]
+    },
+    {
+     "t": 384.68,
+     "fim": 385.34,
+     "quem": "formiga",
+     "texto": "Fala!",
+     "palavras": [
+      [
+       0.0,
+       0.36
+      ]
+     ]
+    },
+    {
+     "t": 385.69,
+     "fim": 387.02,
+     "quem": "narrador",
+     "texto": "disse a formiga."
+    },
+    {
+     "t": 387.82,
+     "fim": 388.82,
+     "quem": "cigarra",
+     "texto": "Minha cantoria.",
+     "palavras": [
+      [
+       0.0,
+       0.3
+      ],
+      [
+       0.3,
+       0.74
+      ]
+     ]
+    },
+    {
+     "t": 389.62,
+     "fim": 390.91,
+     "quem": "narrador",
+     "texto": "A abelha piscou."
+    },
+    {
+     "t": 391.71,
+     "fim": 392.73,
+     "quem": "abelha",
+     "texto": "Sua cantoria?",
+     "palavras": [
+      [
+       0.0,
+       0.2
+      ],
+      [
+       0.2,
+       0.68
+      ]
+     ]
+    },
+    {
+     "t": 393.53,
+     "fim": 397.31,
+     "quem": "cigarra",
+     "texto": "Sim. Quando eu canto muito alto, o ar vibra. Talvez a teia balance.",
+     "palavras": [
+      [
+       0.0,
+       0.18
+      ],
+      [
+       0.34,
+       0.46
+      ],
+      [
+       0.46,
+       0.6
+      ],
+      [
+       0.6,
+       0.86
+      ],
+      [
+       0.86,
+       1.0
+      ],
+      [
+       1.0,
+       1.4
+      ],
+      [
+       1.56,
+       1.62
+      ],
+      [
+       1.62,
+       1.74
+      ],
+      [
+       1.74,
+       2.2
+      ],
+      [
+       2.4,
+       2.7
+      ],
+      [
+       2.7,
+       2.94
+      ],
+      [
+       2.94,
+       3.14
+      ],
+      [
+       3.14,
+       3.38
+      ]
+     ]
+    },
+    {
+     "t": 398.11,
+     "fim": 400.16,
+     "quem": "narrador",
+     "texto": "A formiga entendeu na hora.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.58
+      ],
+      [
+       0.58,
+       1.28
+      ],
+      [
+       1.28,
+       1.62
+      ],
+      [
+       1.62,
+       1.88
+      ]
+     ]
+    },
+    {
+     "t": 400.96,
+     "fim": 403.82,
+     "quem": "formiga",
+     "texto": "E se a teia balançar, a aranha pode se confundir.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.2
+      ],
+      [
+       0.2,
+       0.34
+      ],
+      [
+       0.34,
+       0.56
+      ],
+      [
+       0.56,
+       1.2
+      ],
+      [
+       1.3,
+       1.36
+      ],
+      [
+       1.36,
+       1.68
+      ],
+      [
+       1.68,
+       1.88
+      ],
+      [
+       1.88,
+       2.1
+      ],
+      [
+       2.1,
+       2.72
+      ]
+     ]
+    },
+    {
+     "t": 404.62,
+     "fim": 406.75,
+     "quem": "narrador",
+     "texto": "O vagalume levantou a cabeça.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.7
+      ],
+      [
+       0.7,
+       1.3
+      ],
+      [
+       1.3,
+       1.42
+      ],
+      [
+       1.42,
+       1.7
+      ]
+     ]
+    },
+    {
+     "t": 407.55,
+     "fim": 410.09,
+     "quem": "vagalume",
+     "texto": "E eu posso piscar bem forte no rosto dela!",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.18
+      ],
+      [
+       0.18,
+       0.4
+      ],
+      [
+       0.4,
+       0.96
+      ],
+      [
+       0.96,
+       1.12
+      ],
+      [
+       1.12,
+       1.54
+      ],
+      [
+       1.54,
+       1.78
+      ],
+      [
+       1.78,
+       2.06
+      ],
+      [
+       2.06,
+       2.34
+      ]
+     ]
+    },
+    {
+     "t": 410.89,
+     "fim": 412.25,
+     "quem": "narrador",
+     "texto": "A abelha completou:"
+    },
+    {
+     "t": 413.05,
+     "fim": 415.7,
+     "quem": "abelha",
+     "texto": "E eu posso puxar a folha para o lado com as asas!",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.2
+      ],
+      [
+       0.2,
+       0.4
+      ],
+      [
+       0.4,
+       0.88
+      ],
+      [
+       0.88,
+       0.94
+      ],
+      [
+       0.94,
+       1.32
+      ],
+      [
+       1.32,
+       1.48
+      ],
+      [
+       1.48,
+       1.58
+      ],
+      [
+       1.58,
+       1.76
+      ],
+      [
+       1.76,
+       1.96
+      ],
+      [
+       1.96,
+       2.14
+      ],
+      [
+       2.14,
+       2.46
+      ]
+     ]
+    },
+    {
+     "t": 416.5,
+     "fim": 417.98,
+     "quem": "narrador",
+     "texto": "A formiga sorriu."
+    },
+    {
+     "t": 418.78,
+     "fim": 420.74,
+     "quem": "formiga",
+     "texto": "Então vamos juntos. No meu sinal.",
+     "palavras": [
+      [
+       0.0,
+       0.26
+      ],
+      [
+       0.26,
+       0.54
+      ],
+      [
+       0.54,
+       0.94
+      ],
+      [
+       0.94,
+       1.22
+      ],
+      [
+       1.22,
+       1.34
+      ],
+      [
+       1.34,
+       1.72
+      ]
+     ]
+    },
+    {
+     "t": 421.54,
+     "fim": 423.96,
+     "quem": "narrador",
+     "texto": "A aranha estava cada vez mais perto.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.48
+      ],
+      [
+       0.48,
+       0.76
+      ],
+      [
+       0.76,
+       1.04
+      ],
+      [
+       1.04,
+       1.36
+      ],
+      [
+       1.36,
+       1.64
+      ],
+      [
+       1.64,
+       2.04
+      ]
+     ]
+    },
+    {
+     "t": 424.76,
+     "fim": 425.85,
+     "quem": "narrador",
+     "texto": "Mais perto.",
+     "palavras": [
+      [
+       0.0,
+       0.3
+      ],
+      [
+       0.3,
+       0.68
+      ]
+     ]
+    },
+    {
+     "t": 426.65,
+     "fim": 427.73,
+     "quem": "narrador",
+     "texto": "Mais perto.",
+     "palavras": [
+      [
+       0.0,
+       0.3
+      ],
+      [
+       0.3,
+       0.68
+      ]
+     ]
+    },
+    {
+     "t": 428.53,
+     "fim": 431.55,
+     "quem": "narrador",
+     "texto": "Dava para ouvir o barulhinho das patas dela na teia.",
+     "palavras": [
+      [
+       0.0,
+       0.3
+      ],
+      [
+       0.3,
+       0.5
+      ],
+      [
+       0.5,
+       0.98
+      ],
+      [
+       0.98,
+       1.04
+      ],
+      [
+       1.04,
+       1.54
+      ],
+      [
+       1.54,
+       1.68
+      ],
+      [
+       1.68,
+       2.2
+      ],
+      [
+       2.2,
+       2.44
+      ],
+      [
+       2.44,
+       2.58
+      ],
+      [
+       2.58,
+       2.98
+      ]
+     ]
+    },
+    {
+     "t": 432.35,
+     "fim": 433.84,
+     "quem": "narrador",
+     "texto": "tic... tic... tic..."
+    },
+    {
+     "t": 434.64,
+     "fim": 436.45,
+     "quem": "narrador",
+     "texto": "A formiga respirou fundo.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.58
+      ],
+      [
+       0.58,
+       1.14
+      ],
+      [
+       1.14,
+       1.48
+      ]
+     ]
+    },
+    {
+     "t": 437.25,
+     "fim": 437.89,
+     "quem": "formiga",
+     "texto": "Agora!",
+     "palavras": [
+      [
+       0.0,
+       0.34
+      ]
+     ]
+    },
+    {
+     "t": 438.69,
+     "fim": 443.48,
+     "quem": "narrador",
+     "texto": "A cigarra encheu o peito e soltou um cantão tão alto que a teia inteira tremeu:",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.52
+      ],
+      [
+       0.52,
+       1.02
+      ],
+      [
+       1.02,
+       1.02
+      ],
+      [
+       1.02,
+       1.44
+      ],
+      [
+       1.44,
+       1.66
+      ],
+      [
+       1.66,
+       2.06
+      ],
+      [
+       2.06,
+       2.18
+      ],
+      [
+       2.18,
+       2.56
+      ],
+      [
+       2.56,
+       2.76
+      ],
+      [
+       2.76,
+       3.18
+      ],
+      [
+       3.18,
+       3.4
+      ],
+      [
+       3.4,
+       3.54
+      ],
+      [
+       3.54,
+       3.78
+      ],
+      [
+       3.78,
+       4.2
+      ],
+      [
+       4.2,
+       4.72
+      ]
+     ]
+    },
+    {
+     "t": 444.59,
+     "fim": 445.4,
+     "quem": "narrador",
+     "texto": "TRIIIIIIIIIIIIIIIIIIIM!"
+    },
+    {
+     "t": 446.2,
+     "fim": 447.71,
+     "quem": "narrador",
+     "texto": "O som vibrou no ar.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.4
+      ],
+      [
+       0.4,
+       1.0
+      ],
+      [
+       1.0,
+       1.16
+      ],
+      [
+       1.16,
+       1.34
+      ]
+     ]
+    },
+    {
+     "t": 448.51,
+     "fim": 451.06,
+     "quem": "narrador",
+     "texto": "A teia balançou de um lado para o outro.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.46
+      ],
+      [
+       0.46,
+       1.06
+      ],
+      [
+       1.06,
+       1.22
+      ],
+      [
+       1.22,
+       1.32
+      ],
+      [
+       1.32,
+       1.6
+      ],
+      [
+       1.6,
+       1.84
+      ],
+      [
+       1.84,
+       2.02
+      ],
+      [
+       2.02,
+       2.34
+      ]
+     ]
+    },
+    {
+     "t": 451.86,
+     "fim": 453.57,
+     "quem": "narrador",
+     "texto": "A aranha parou, surpresa.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.42
+      ],
+      [
+       0.42,
+       0.8
+      ],
+      [
+       0.8,
+       1.46
+      ]
+     ]
+    },
+    {
+     "t": 454.37,
+     "fim": 458.14,
+     "quem": "narrador",
+     "texto": "Na mesma hora, o vagalume acendeu o corpo com toda a força.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.4
+      ],
+      [
+       0.4,
+       0.82
+      ],
+      [
+       1.02,
+       1.1
+      ],
+      [
+       1.1,
+       1.56
+      ],
+      [
+       1.56,
+       2.06
+      ],
+      [
+       2.06,
+       2.24
+      ],
+      [
+       2.24,
+       2.54
+      ],
+      [
+       2.54,
+       2.82
+      ],
+      [
+       2.82,
+       2.98
+      ],
+      [
+       2.98,
+       3.18
+      ],
+      [
+       3.18,
+       3.44
+      ]
+     ]
+    },
+    {
+     "t": 458.94,
+     "fim": 460.37,
+     "quem": "narrador",
+     "texto": "PISC! PISC! PISC!"
+    },
+    {
+     "t": 461.17,
+     "fim": 463.61,
+     "quem": "narrador",
+     "texto": "A luz bateu bem nos olhos da aranha.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.3
+      ],
+      [
+       0.3,
+       0.84
+      ],
+      [
+       0.84,
+       1.1
+      ],
+      [
+       1.1,
+       1.4
+      ],
+      [
+       1.4,
+       1.68
+      ],
+      [
+       1.68,
+       1.92
+      ],
+      [
+       1.92,
+       2.3
+      ]
+     ]
+    },
+    {
+     "t": 464.41,
+     "fim": 465.87,
+     "quem": "narrador",
+     "texto": "Ela se atrapalhou.",
+     "palavras": [
+      [
+       0.0,
+       0.22
+      ],
+      [
+       0.22,
+       0.5
+      ],
+      [
+       0.5,
+       1.24
+      ]
+     ]
+    },
+    {
+     "t": 466.67,
+     "fim": 467.67,
+     "quem": "formiga",
+     "texto": "Mais forte!"
+    },
+    {
+     "t": 468.02,
+     "fim": 469.41,
+     "quem": "narrador",
+     "texto": "gritou a formiga.",
+     "palavras": [
+      [
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       0.6
+      ],
+      [
+       0.6,
+       1.16
+      ]
+     ]
+    },
+    {
+     "t": 470.21,
+     "fim": 472.52,
+     "quem": "narrador",
+     "texto": "A abelha bateu as asas com tudo.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.46
+      ],
+      [
+       0.46,
+       0.94
+      ],
+      [
+       0.94,
+       1.14
+      ],
+      [
+       1.14,
+       1.48
+      ],
+      [
+       1.48,
+       1.7
+      ],
+      [
+       1.7,
+       2.02
+      ]
+     ]
+    },
+    {
+     "t": 473.32,
+     "fim": 475.6,
+     "quem": "narrador",
+     "texto": "A folha começou a puxar os fios.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.52
+      ],
+      [
+       0.52,
+       0.96
+      ],
+      [
+       0.96,
+       1.12
+      ],
+      [
+       1.12,
+       1.56
+      ],
+      [
+       1.56,
+       1.68
+      ],
+      [
+       1.68,
+       2.04
+      ]
+     ]
+    },
+    {
+     "t": 476.4,
+     "fim": 481.73,
+     "quem": "narrador",
+     "texto": "A formiga, com muita dificuldade, conseguiu morder um dos fios grossos da beirada.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.66
+      ],
+      [
+       0.78,
+       0.9
+      ],
+      [
+       0.9,
+       1.14
+      ],
+      [
+       1.14,
+       2.06
+      ],
+      [
+       2.5,
+       3.0
+      ],
+      [
+       3.0,
+       3.36
+      ],
+      [
+       3.36,
+       3.54
+      ],
+      [
+       3.54,
+       3.68
+      ],
+      [
+       3.68,
+       3.98
+      ],
+      [
+       3.98,
+       4.58
+      ],
+      [
+       4.58,
+       4.66
+      ],
+      [
+       4.66,
+       5.16
+      ]
+     ]
+    },
+    {
+     "t": 482.53,
+     "fim": 483.17,
+     "quem": "narrador",
+     "texto": "crec!"
+    },
+    {
+     "t": 483.97,
+     "fim": 484.73,
+     "quem": "narrador",
+     "texto": "Outro."
+    },
+    {
+     "t": 485.53,
+     "fim": 486.17,
+     "quem": "narrador",
+     "texto": "crec!"
+    },
+    {
+     "t": 486.97,
+     "fim": 488.79,
+     "quem": "narrador",
+     "texto": "A aranha avançou de novo.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.5
+      ],
+      [
+       0.5,
+       1.04
+      ],
+      [
+       1.04,
+       1.22
+      ],
+      [
+       1.22,
+       1.5
+      ]
+     ]
+    },
+    {
+     "t": 489.59,
+     "fim": 490.43,
+     "quem": "vagalume",
+     "texto": "Depressa!",
+     "palavras": [
+      [
+       0.0,
+       0.72
+      ]
+     ]
+    },
+    {
+     "t": 490.78,
+     "fim": 492.16,
+     "quem": "narrador",
+     "texto": "gritou o vagalume.",
+     "palavras": [
+      [
+       0.0,
+       0.52
+      ],
+      [
+       0.52,
+       0.66
+      ],
+      [
+       0.66,
+       1.26
+      ]
+     ]
+    },
+    {
+     "t": 492.96,
+     "fim": 495.32,
+     "quem": "narrador",
+     "texto": "A cigarra cantou ainda mais alto:",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.64
+      ],
+      [
+       0.64,
+       1.06
+      ],
+      [
+       1.06,
+       1.26
+      ],
+      [
+       1.26,
+       1.68
+      ],
+      [
+       1.68,
+       2.08
+      ]
+     ]
+    },
+    {
+     "t": 496.12,
+     "fim": 497.32,
+     "quem": "narrador",
+     "texto": "TRIIIIIIIIIM! TRIIIIIIIIIM!"
+    },
+    {
+     "t": 498.12,
+     "fim": 500.01,
+     "quem": "narrador",
+     "texto": "A teia balançou de novo."
+    },
+    {
+     "t": 500.81,
+     "fim": 503.04,
+     "quem": "narrador",
+     "texto": "A aranha escorregou por um segundo.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.5
+      ],
+      [
+       0.5,
+       1.18
+      ],
+      [
+       1.18,
+       1.4
+      ],
+      [
+       1.4,
+       1.5
+      ],
+      [
+       1.5,
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 503.84,
+     "fim": 505.04,
+     "quem": "narrador",
+     "texto": "Era a chance.",
+     "palavras": [
+      [
+       0.0,
+       0.22
+      ],
+      [
+       0.22,
+       0.38
+      ],
+      [
+       0.38,
+       0.78
+      ]
+     ]
+    },
+    {
+     "t": 505.84,
+     "fim": 508.04,
+     "quem": "narrador",
+     "texto": "A formiga mordeu o último fio.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.58
+      ],
+      [
+       0.58,
+       1.16
+      ],
+      [
+       1.16,
+       1.3
+      ],
+      [
+       1.3,
+       1.64
+      ],
+      [
+       1.64,
+       2.12
+      ]
+     ]
+    },
+    {
+     "t": 508.84,
+     "fim": 509.52,
+     "quem": "narrador",
+     "texto": "TRAC!"
+    },
+    {
+     "t": 510.32,
+     "fim": 511.83,
+     "quem": "narrador",
+     "texto": "A folha se soltou.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.56
+      ],
+      [
+       0.56,
+       0.72
+      ],
+      [
+       0.72,
+       1.32
+      ]
+     ]
+    },
+    {
+     "t": 512.63,
+     "fim": 515.76,
+     "quem": "narrador",
+     "texto": "Os quatro despencaram de volta na correnteza.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.5
+      ],
+      [
+       0.5,
+       1.34
+      ],
+      [
+       1.34,
+       1.48
+      ],
+      [
+       1.48,
+       1.86
+      ],
+      [
+       1.86,
+       2.16
+      ],
+      [
+       2.16,
+       3.0
+      ]
+     ]
+    },
+    {
+     "t": 516.56,
+     "fim": 520.58,
+     "quem": "narrador",
+     "texto": "A aranha deu um bote, mas pegou só um pedaço rasgado da folha.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.46
+      ],
+      [
+       0.46,
+       0.64
+      ],
+      [
+       0.64,
+       0.76
+      ],
+      [
+       0.76,
+       1.24
+      ],
+      [
+       1.24,
+       1.6
+      ],
+      [
+       1.6,
+       2.0
+      ],
+      [
+       2.0,
+       2.18
+      ],
+      [
+       2.18,
+       2.28
+      ],
+      [
+       2.28,
+       2.8
+      ],
+      [
+       2.8,
+       3.28
+      ],
+      [
+       3.28,
+       3.46
+      ],
+      [
+       3.46,
+       3.92
+      ]
+     ]
+    },
+    {
+     "t": 521.38,
+     "fim": 522.36,
+     "quem": "abelha",
+     "texto": "Conseguimos!",
+     "palavras": [
+      [
+       0.0,
+       0.7
+      ]
+     ]
+    },
+    {
+     "t": 522.71,
+     "fim": 524.02,
+     "quem": "narrador",
+     "texto": "berrou a abelha."
+    },
+    {
+     "t": 524.82,
+     "fim": 529.05,
+     "quem": "narrador",
+     "texto": "O riacho levou os quatro para longe da teia, cada vez mais rápido.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.52
+      ],
+      [
+       0.52,
+       0.9
+      ],
+      [
+       0.9,
+       1.06
+      ],
+      [
+       1.06,
+       1.28
+      ],
+      [
+       1.28,
+       1.54
+      ],
+      [
+       1.54,
+       1.82
+      ],
+      [
+       1.82,
+       2.04
+      ],
+      [
+       2.04,
+       2.46
+      ],
+      [
+       2.62,
+       2.84
+      ],
+      [
+       2.84,
+       3.14
+      ],
+      [
+       3.14,
+       3.48
+      ],
+      [
+       3.48,
+       3.92
+      ]
+     ]
+    },
+    {
+     "t": 529.85,
+     "fim": 535.24,
+     "quem": "narrador",
+     "texto": "A água foi diminuindo devagar, até que a folha encalhou numa margem de terra fofa."
+    },
+    {
+     "t": 536.04,
+     "fim": 540.0,
+     "quem": "narrador",
+     "texto": "Os quatro rolaram para fora, tossindo, molhados e ofegantes.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.42
+      ],
+      [
+       0.42,
+       0.88
+      ],
+      [
+       0.88,
+       1.04
+      ],
+      [
+       1.04,
+       1.44
+      ],
+      [
+       1.64,
+       2.28
+      ],
+      [
+       2.4,
+       2.9
+      ],
+      [
+       2.9,
+       3.08
+      ],
+      [
+       3.08,
+       3.62
+      ]
+     ]
+    },
+    {
+     "t": 540.8,
+     "fim": 543.38,
+     "quem": "narrador",
+     "texto": "Por alguns segundos, ninguém falou nada.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.4
+      ],
+      [
+       0.4,
+       0.92
+      ],
+      [
+       1.2,
+       1.46
+      ],
+      [
+       1.46,
+       1.92
+      ],
+      [
+       1.92,
+       2.3
+      ]
+     ]
+    },
+    {
+     "t": 544.18,
+     "fim": 546.52,
+     "quem": "narrador",
+     "texto": "Depois o vagalume começou a rir.",
+     "palavras": [
+      [
+       0.0,
+       0.4
+      ],
+      [
+       0.4,
+       0.72
+      ],
+      [
+       0.72,
+       1.28
+      ],
+      [
+       1.28,
+       1.76
+      ],
+      [
+       1.76,
+       2.0
+      ],
+      [
+       2.0,
+       2.22
+      ]
+     ]
+    },
+    {
+     "t": 547.32,
+     "fim": 551.39,
+     "quem": "vagalume",
+     "texto": "A gente... a gente fugiu de uma aranha descendo um rio em cima de uma folha!",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.42
+      ],
+      [
+       0.62,
+       0.76
+      ],
+      [
+       0.76,
+       1.0
+      ],
+      [
+       1.0,
+       1.48
+      ],
+      [
+       1.48,
+       1.58
+      ],
+      [
+       1.58,
+       1.72
+      ],
+      [
+       1.72,
+       2.04
+      ],
+      [
+       2.04,
+       2.52
+      ],
+      [
+       2.52,
+       2.64
+      ],
+      [
+       2.64,
+       2.84
+      ],
+      [
+       2.84,
+       2.98
+      ],
+      [
+       2.98,
+       3.24
+      ],
+      [
+       3.24,
+       3.4
+      ],
+      [
+       3.4,
+       3.54
+      ],
+      [
+       3.54,
+       3.96
+      ]
+     ]
+    },
+    {
+     "t": 552.19,
+     "fim": 553.59,
+     "quem": "narrador",
+     "texto": "A abelha também riu."
+    },
+    {
+     "t": 554.39,
+     "fim": 556.66,
+     "quem": "narrador",
+     "texto": "A cigarra caiu sentada no chão.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.66
+      ],
+      [
+       0.66,
+       0.96
+      ],
+      [
+       0.96,
+       1.64
+      ],
+      [
+       1.64,
+       1.82
+      ],
+      [
+       1.82,
+       2.18
+      ]
+     ]
+    },
+    {
+     "t": 557.46,
+     "fim": 559.18,
+     "quem": "cigarra",
+     "texto": "Eu quase virei almoço.",
+     "palavras": [
+      [
+       0.0,
+       0.16
+      ],
+      [
+       0.16,
+       0.5
+      ],
+      [
+       0.5,
+       1.02
+      ],
+      [
+       1.02,
+       1.58
+      ]
+     ]
+    },
+    {
+     "t": 559.98,
+     "fim": 562.91,
+     "quem": "narrador",
+     "texto": "A formiga respirou fundo e olhou para os três.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.52
+      ],
+      [
+       0.52,
+       1.02
+      ],
+      [
+       1.02,
+       1.42
+      ],
+      [
+       1.42,
+       1.72
+      ],
+      [
+       1.72,
+       2.02
+      ],
+      [
+       2.02,
+       2.22
+      ],
+      [
+       2.22,
+       2.4
+      ],
+      [
+       2.4,
+       2.56
+      ]
+     ]
+    },
+    {
+     "t": 563.71,
+     "fim": 566.01,
+     "quem": "formiga",
+     "texto": "Mas não virou. Porque ninguém largou ninguém.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.34
+      ],
+      [
+       0.34,
+       0.72
+      ],
+      [
+       0.72,
+       1.04
+      ],
+      [
+       1.04,
+       1.42
+      ],
+      [
+       1.42,
+       1.88
+      ],
+      [
+       1.88,
+       2.1
+      ]
+     ]
+    },
+    {
+     "t": 566.81,
+     "fim": 568.63,
+     "quem": "narrador",
+     "texto": "Os quatro se entreolharam.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.48
+      ],
+      [
+       0.48,
+       0.78
+      ],
+      [
+       0.78,
+       1.68
+      ]
+     ]
+    },
+    {
+     "t": 569.43,
+     "fim": 570.49,
+     "quem": "narrador",
+     "texto": "Cansados.",
+     "palavras": [
+      [
+       0.0,
+       0.76
+      ]
+     ]
+    },
+    {
+     "t": 571.29,
+     "fim": 572.26,
+     "quem": "narrador",
+     "texto": "Molhados.",
+     "palavras": [
+      [
+       0.0,
+       0.64
+      ]
+     ]
+    },
+    {
+     "t": 573.06,
+     "fim": 575.01,
+     "quem": "narrador",
+     "texto": "Com lama até nas antenas.",
+     "palavras": [
+      [
+       0.0,
+       0.18
+      ],
+      [
+       0.18,
+       0.5
+      ],
+      [
+       0.5,
+       0.84
+      ],
+      [
+       0.84,
+       1.1
+      ],
+      [
+       1.1,
+       1.72
+      ]
+     ]
+    },
+    {
+     "t": 575.81,
+     "fim": 576.91,
+     "quem": "narrador",
+     "texto": "Mas juntos.",
+     "palavras": [
+      [
+       0.0,
+       0.24
+      ],
+      [
+       0.24,
+       0.64
+      ]
+     ]
+    },
+    {
+     "t": 577.71,
+     "fim": 583.63,
+     "quem": "narrador",
+     "texto": "Então a abelha, que estava em cima de uma pedrinha secando as asas, olhou para frente e congelou.",
+     "palavras": [
+      [
+       0.0,
+       0.34
+      ],
+      [
+       0.34,
+       0.52
+      ],
+      [
+       0.52,
+       0.96
+      ],
+      [
+       1.02,
+       1.08
+      ],
+      [
+       1.08,
+       1.36
+      ],
+      [
+       1.52,
+       1.64
+      ],
+      [
+       1.64,
+       1.92
+      ],
+      [
+       1.92,
+       2.06
+      ],
+      [
+       2.06,
+       2.18
+      ],
+      [
+       2.18,
+       2.7
+      ],
+      [
+       2.7,
+       3.16
+      ],
+      [
+       3.16,
+       3.32
+      ],
+      [
+       3.32,
+       3.84
+      ],
+      [
+       4.16,
+       4.42
+      ],
+      [
+       4.42,
+       4.62
+      ],
+      [
+       4.62,
+       5.08
+      ],
+      [
+       5.08,
+       5.3
+      ],
+      [
+       5.3,
+       5.84
+      ]
+     ]
+    },
+    {
+     "t": 584.43,
+     "fim": 585.19,
+     "quem": "abelha",
+     "texto": "Amigos...",
+     "palavras": [
+      [
+       0.0,
+       0.46
+      ]
+     ]
+    },
+    {
+     "t": 585.99,
+     "fim": 586.68,
+     "quem": "cigarra",
+     "texto": "O quê?"
+    },
+    {
+     "t": 587.03,
+     "fim": 588.65,
+     "quem": "narrador",
+     "texto": "perguntou a cigarra.",
+     "palavras": [
+      [
+       0.0,
+       0.66
+      ],
+      [
+       0.66,
+       0.8
+      ],
+      [
+       0.8,
+       1.5
+      ]
+     ]
+    },
+    {
+     "t": 589.45,
+     "fim": 590.85,
+     "quem": "narrador",
+     "texto": "A abelha apontou."
+    },
+    {
+     "t": 591.65,
+     "fim": 597.2,
+     "quem": "narrador",
+     "texto": "Lá adiante, depois de uma subida de terra, o jardim se abria numa área enorme e funda.",
+     "palavras": [
+      [
+       0.0,
+       0.22
+      ],
+      [
+       0.22,
+       0.76
+      ],
+      [
+       0.9,
+       1.2
+      ],
+      [
+       1.2,
+       1.44
+      ],
+      [
+       1.44,
+       1.56
+      ],
+      [
+       1.56,
+       1.96
+      ],
+      [
+       1.96,
+       2.12
+      ],
+      [
+       2.12,
+       2.5
+      ],
+      [
+       2.94,
+       3.0
+      ],
+      [
+       3.0,
+       3.5
+      ],
+      [
+       3.5,
+       3.6
+      ],
+      [
+       3.6,
+       3.92
+      ],
+      [
+       3.92,
+       4.08
+      ],
+      [
+       4.08,
+       4.38
+      ],
+      [
+       4.38,
+       4.82
+      ],
+      [
+       4.82,
+       5.0
+      ],
+      [
+       5.0,
+       5.52
+      ]
+     ]
+    },
+    {
+     "t": 598.0,
+     "fim": 599.63,
+     "quem": "narrador",
+     "texto": "Cheia de capim alto.",
+     "palavras": [
+      [
+       0.0,
+       0.38
+      ],
+      [
+       0.38,
+       0.56
+      ],
+      [
+       0.56,
+       1.02
+      ],
+      [
+       1.02,
+       1.36
+      ]
+     ]
+    },
+    {
+     "t": 600.43,
+     "fim": 601.77,
+     "quem": "narrador",
+     "texto": "Cheia de túneis.",
+     "palavras": [
+      [
+       0.0,
+       0.4
+      ],
+      [
+       0.4,
+       0.56
+      ],
+      [
+       0.56,
+       1.22
+      ]
+     ]
+    },
+    {
+     "t": 602.57,
+     "fim": 605.3,
+     "quem": "narrador",
+     "texto": "Cheia de montes de comida empilhada.",
+     "palavras": [
+      [
+       0.0,
+       0.36
+      ],
+      [
+       0.36,
+       0.52
+      ],
+      [
+       0.52,
+       1.16
+      ],
+      [
+       1.16,
+       1.4
+      ],
+      [
+       1.4,
+       1.8
+      ],
+      [
+       1.8,
+       2.56
+      ]
+     ]
+    },
+    {
+     "t": 606.1,
+     "fim": 609.87,
+     "quem": "narrador",
+     "texto": "E, pulando de um lado para o outro, como guardas, estavam eles.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.54
+      ],
+      [
+       0.54,
+       0.74
+      ],
+      [
+       0.74,
+       0.82
+      ],
+      [
+       0.82,
+       1.08
+      ],
+      [
+       1.08,
+       1.32
+      ],
+      [
+       1.32,
+       1.48
+      ],
+      [
+       1.48,
+       1.82
+      ],
+      [
+       1.94,
+       2.08
+      ],
+      [
+       2.08,
+       2.74
+      ],
+      [
+       2.74,
+       3.1
+      ],
+      [
+       3.1,
+       3.44
+      ]
+     ]
+    },
+    {
+     "t": 610.67,
+     "fim": 611.96,
+     "quem": "narrador",
+     "texto": "Gafanhotos.",
+     "palavras": [
+      [
+       0.0,
+       1.06
+      ]
+     ]
+    },
+    {
+     "t": 612.76,
+     "fim": 614.43,
+     "quem": "narrador",
+     "texto": "Muitos gafanhotos."
+    },
+    {
+     "t": 615.23,
+     "fim": 617.19,
+     "quem": "narrador",
+     "texto": "A formiga ficou bem séria.",
+     "palavras": [
+      [
+       0.0,
+       0.12
+      ],
+      [
+       0.12,
+       0.56
+      ],
+      [
+       0.56,
+       0.88
+      ],
+      [
+       0.88,
+       1.22
+      ],
+      [
+       1.22,
+       1.8
+      ]
+     ]
+    },
+    {
+     "t": 617.99,
+     "fim": 620.65,
+     "quem": "narrador",
+     "texto": "O vagalume apagou a luz do corpo na hora.",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.66
+      ],
+      [
+       0.66,
+       1.2
+      ],
+      [
+       1.2,
+       1.3
+      ],
+      [
+       1.3,
+       1.5
+      ],
+      [
+       1.5,
+       1.72
+      ],
+      [
+       1.72,
+       1.98
+      ],
+      [
+       1.98,
+       2.24
+      ],
+      [
+       2.24,
+       2.5
+      ]
+     ]
+    },
+    {
+     "t": 621.45,
+     "fim": 623.12,
+     "quem": "narrador",
+     "texto": "A cigarra sussurrou:"
+    },
+    {
+     "t": 623.92,
+     "fim": 624.85,
+     "quem": "cigarra",
+     "texto": "Então...",
+     "palavras": [
+      [
+       0.0,
+       0.9
+      ]
+     ]
+    },
+    {
+     "t": 625.65,
+     "fim": 626.93,
+     "quem": "narrador",
+     "texto": "A abelha terminou:",
+     "palavras": [
+      [
+       0.0,
+       0.18
+      ],
+      [
+       0.18,
+       0.54
+      ],
+      [
+       0.54,
+       1.18
+      ]
+     ]
+    },
+    {
+     "t": 627.73,
+     "fim": 629.76,
+     "quem": "abelha",
+     "texto": "...aquele é o vale dos gafanhotos.",
+     "palavras": [
+      [
+       0.0,
+       0.34
+      ],
+      [
+       0.34,
+       0.66
+      ],
+      [
+       0.66,
+       0.74
+      ],
+      [
+       0.74,
+       0.98
+      ],
+      [
+       0.98,
+       1.14
+      ],
+      [
+       1.14,
+       1.84
+      ]
+     ]
+    },
+    {
+     "t": 630.56,
+     "fim": 636.29,
+     "quem": "narrador",
+     "texto": "E bem no alto de um dos montes, parado como um rei, havia um gafanhoto muito maior que os outros.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.34
+      ],
+      [
+       0.34,
+       0.54
+      ],
+      [
+       0.54,
+       0.8
+      ],
+      [
+       0.8,
+       0.98
+      ],
+      [
+       0.98,
+       1.06
+      ],
+      [
+       1.06,
+       1.2
+      ],
+      [
+       1.2,
+       1.72
+      ],
+      [
+       1.76,
+       2.14
+      ],
+      [
+       2.14,
+       2.36
+      ],
+      [
+       2.36,
+       2.48
+      ],
+      [
+       2.48,
+       3.08
+      ],
+      [
+       3.08,
+       3.36
+      ],
+      [
+       3.36,
+       3.5
+      ],
+      [
+       3.5,
+       4.02
+      ],
+      [
+       4.02,
+       4.3
+      ],
+      [
+       4.3,
+       4.68
+      ],
+      [
+       4.68,
+       4.94
+      ],
+      [
+       4.94,
+       5.1
+      ],
+      [
+       5.1,
+       5.38
+      ]
+     ]
+    },
+    {
+     "t": 637.09,
+     "fim": 638.97,
+     "quem": "narrador",
+     "texto": "Com uma cicatriz no olho."
+    },
+    {
+     "t": 639.77,
+     "fim": 644.04,
+     "quem": "narrador",
+     "texto": "E uma voz grossa que ecoou até onde os quatro estavam escondidos:",
+     "palavras": [
+      [
+       0.0,
+       0.1
+      ],
+      [
+       0.1,
+       0.24
+      ],
+      [
+       0.24,
+       0.52
+      ],
+      [
+       0.52,
+       1.06
+      ],
+      [
+       1.06,
+       1.3
+      ],
+      [
+       1.3,
+       1.7
+      ],
+      [
+       1.7,
+       1.96
+      ],
+      [
+       1.96,
+       2.28
+      ],
+      [
+       2.28,
+       2.48
+      ],
+      [
+       2.48,
+       2.76
+      ],
+      [
+       2.76,
+       3.16
+      ],
+      [
+       3.16,
+       4.0
+      ]
+     ]
+    },
+    {
+     "t": 644.84,
+     "fim": 650.68,
+     "quem": "chefe",
+     "texto": "Quero os depósitos cheios antes da lua grande! Ou vamos esmagar aquela vila de uma vez!",
+     "palavras": [
+      [
+       0.0,
+       0.34
+      ],
+      [
+       0.34,
+       0.46
+      ],
+      [
+       0.46,
+       1.06
+      ],
+      [
+       1.06,
+       1.64
+      ],
+      [
+       1.64,
+       1.96
+      ],
+      [
+       1.96,
+       2.22
+      ],
+      [
+       2.22,
+       2.46
+      ],
+      [
+       2.46,
+       2.92
+      ],
+      [
+       3.14,
+       3.46
+      ],
+      [
+       3.46,
+       3.72
+      ],
+      [
+       3.72,
+       4.3
+      ],
+      [
+       4.3,
+       4.58
+      ],
+      [
+       4.58,
+       4.98
+      ],
+      [
+       4.98,
+       5.1
+      ],
+      [
+       5.1,
+       5.22
+      ],
+      [
+       5.22,
+       5.5
+      ]
+     ]
+    },
+    {
+     "t": 651.48,
+     "fim": 654.47,
+     "quem": "narrador",
+     "texto": "Os quatro amigos se abaixaram atrás da margem.",
+     "palavras": [
+      [
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.46
+      ],
+      [
+       0.46,
+       0.86
+      ],
+      [
+       0.86,
+       1.14
+      ],
+      [
+       1.14,
+       1.68
+      ],
+      [
+       1.68,
+       2.02
+      ],
+      [
+       2.02,
+       2.34
+      ],
+      [
+       2.34,
+       2.86
+      ]
+     ]
+    },
+    {
+     "t": 655.27,
+     "fim": 657.75,
+     "quem": "narrador",
+     "texto": "Agora eles tinham encontrado o lugar.",
+     "palavras": [
+      [
+       0.0,
+       0.42
+      ],
+      [
+       0.42,
+       0.64
+      ],
+      [
+       0.64,
+       1.02
+      ],
+      [
+       1.02,
+       1.8
+      ],
+      [
+       1.8,
+       1.94
+      ],
+      [
+       1.94,
+       2.18
+      ]
+     ]
+    },
+    {
+     "t": 658.55,
+     "fim": 662.14,
+     "quem": "narrador",
+     "texto": "Mas também tinham descoberto que o tempo estava acabando.",
+     "palavras": [
+      [
+       0.0,
+       0.2
+      ],
+      [
+       0.2,
+       0.56
+      ],
+      [
+       0.56,
+       1.0
+      ],
+      [
+       1.0,
+       1.78
+      ],
+      [
+       1.78,
+       1.98
+      ],
+      [
+       1.98,
+       2.1
+      ],
+      [
+       2.1,
+       2.4
+      ],
+      [
+       2.4,
+       2.82
+      ],
+      [
+       2.82,
+       3.42
+      ]
+     ]
+    },
+    {
+     "t": 662.94,
+     "fim": 664.01,
+     "quem": "narrador",
+     "texto": "Continua...",
+     "palavras": [
+      [
+       0.0,
+       0.82
+      ]
+     ]
+    }
+   ]
+  },
+  "efeitos": {
+   "arquivo": "efeitos.mp3",
+   "sons": [
+    {
+     "t": 150.38,
+     "fim": 166.34,
+     "nome": "chuva"
+    },
+    {
+     "t": 240.39,
+     "fim": 256.38,
+     "nome": "água correndo"
+    },
+    {
+     "t": 300.4,
+     "fim": 302.43,
+     "nome": "coração batendo"
+    },
+    {
+     "t": 338.07,
+     "fim": 339.26,
+     "nome": "passos"
+    },
+    {
+     "t": 443.48,
+     "fim": 444.04,
+     "nome": "magia"
+    }
+   ]
+  },
+  "musica": {
+   "arquivo": "musicas/shining-stars.mp3",
+   "t": 0,
+   "fim": 667,
+   "repete": true,
+   "nome": "Shining Stars"
+  }
+ },
+ "producao": {
+  "fornecedor": "vozes abertas (padrão)",
+  "data": "26/12/2026",
+  "vozes": "Kokoro-82M (Apache 2.0), três vozes; os personagens se separam pelo tom e pela velocidade",
+  "vozes_usadas": {
+   "narrador": "pm_santa",
+   "formiga": "pf_dora",
+   "abelha": "pf_dora",
+   "vagalume": "pm_alex",
+   "cigarra": "pf_dora",
+   "cupins": "pm_alex",
+   "chefe": "pm_santa"
+  },
+  "efeitos": "os sons do próprio app (feitos em código, módulo Som do app.js), gravados e postos no ponto de cada marcador do texto",
+  "musica": "Shining Stars, domínio público (CC0), acervo FreePD; é o arquivo da pasta musicas/ do app, em repetição",
+  "capa": "sem capa",
+  "palavras": "tempo de cada palavra tirado por reconhecedor de fala aberto (faster-whisper); o app ainda não usa",
+  "receita": "docs/esteira-faixas/voz-gratuita/",
+  "creditos": "CREDITOS.md"
+ }
+}

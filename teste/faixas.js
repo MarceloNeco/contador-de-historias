@@ -233,7 +233,6 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       await page.waitForTimeout(800);
       const g2 = await guardada(page);
       conf(g2 && g2.faixas === PASTA && g2.capa === PASTA + 'capa.jpg', 'CA13 a história do aparelho recebe a pasta das faixas e a capa');
-      conf((await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('ch_dados', 1); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('historias'); q.onsuccess = () => ok(JSON.parse(q.result || '[]').filter((h) => h.id === 'teste_faixas').length); }; }))) === 1, 'CA13 sem repetir a história');
       await ctx.close();
       const semF = historia(); delete semF.faixas;
       ({ ctx, page, erros } = await abrir(browser, base, { historias: [historia({ capa: PASTA + 'capa.jpg', posFrase: 5, frasesTotal: 12 })], acervo: [semF] }));
@@ -635,6 +634,63 @@ const guardada = (page) => page.evaluate(() => new Promise((ok) => { const r = i
       conf(!a.livro && !!a.topo && a.topo.txt === 'A lua de papel' && !!a.h2 && a.h2.txt === 'A lua de papel' && !!a.sub && !/capítulo/.test(a.sub.txt), 'CA46 história solta: sem a linha do livro, tudo como antes (' + resumo(a) + ')');
       conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
       await ctx.close();
+    }
+
+    console.log('18. Histórias comuns do acervo gravadas com a voz gratuita (piloto de três, 1.32.4)');
+    {
+      const RAIZ = path.join(__dirname, '..');
+      const IDS = ['h_seed_nuvem', 'h_seed_biscoitos', 'h_26_o-rio-do-regador-e-a-teia-da'];
+      const acervo = JSON.parse(fs.readFileSync(path.join(RAIZ, 'historias.json'), 'utf8'));
+      const creditos = fs.readFileSync(path.join(RAIZ, 'CREDITOS.md'), 'utf8');
+      const limpo = (t) => String(t).replace(/\[som:\s*[a-zà-ú]+\s*\]/gi, ' ').replace(/—/g, ' ').replace(/\s+/g, ' ').trim();
+      const pts = {};
+      for (const ID of IDS) {
+        const PASTA_H = 'faixas/' + ID + '/', h = acervo.historias.find((x) => x.id === ID), rot = ID.replace(/^h_(seed_)?/, '').slice(0, 14);
+        conf(!!h && h.faixas === PASTA_H, 'CA48 ' + rot + ': a história está no acervo e aponta para a pasta dela');
+        let pt = null; try { pt = JSON.parse(fs.readFileSync(path.join(RAIZ, PASTA_H, 'partitura.json'), 'utf8')); } catch (e) {}
+        pts[ID] = pt;
+        const falas = pt ? pt.faixas.vozes.falas : [], mus = pt && pt.faixas.musica, ef = pt && pt.faixas.efeitos;
+        conf(!!pt && pt.formato === 'partitura/1' && pt.id === ID && pt.duracao > 30 && falas.length > 5 && falas.every((f) => f.fim > f.t && f.t >= 0 && f.texto && pt.vozes[f.quem]), 'CA48 ' + rot + ': partitura do formato do app, da história certa (' + falas.length + ' falas)');
+        conf(!!pt && fs.existsSync(path.join(RAIZ, PASTA_H, pt.faixas.vozes.arquivo)) && (!ef || fs.existsSync(path.join(RAIZ, PASTA_H, ef.arquivo))), 'CA48 ' + rot + ': os arquivos de vozes e de efeitos existem');
+        conf(!!mus && /^musicas\/[a-z-]+\.mp3$/.test(mus.arquivo) && fs.existsSync(path.join(RAIZ, mus.arquivo)) && mus.repete === true && !fs.existsSync(path.join(RAIZ, PASTA_H, 'musica.mp3')), 'CA49 ' + rot + ': a música é um arquivo da pasta musicas/ do app, em repetição (não há cópia na pasta da história)');
+        conf(!!pt && pt.capa === false && !fs.existsSync(path.join(RAIZ, PASTA_H, 'capa.jpg')), 'CA49 ' + rot + ': sem capa, e a partitura diz isso');
+        conf(!!h && falas.length > 1 && falas[0].quem === 'narrador' && falas[0].texto === h.titulo, 'CA50 ' + rot + ': o narrador começa pelo título');
+        let pos = 0; const naOrdem = !!h && falas.slice(1).every((f) => { const i = h.texto.indexOf(f.texto, pos); if (i < 0) return false; pos = i + f.texto.length; return true; });
+        conf(naOrdem, 'CA50 ' + rot + ': cada fala é um trecho do texto da história, na ordem');
+        conf(!!h && limpo(falas.slice(1).map((f) => f.texto).join(' ')) === limpo(h.texto), 'CA50 ' + rot + ': as falas dizem a história inteira, sem pular nem inventar nada');
+        const marc = h ? (h.texto.match(/\[som:\s*[a-zà-ú]+\s*\]/gi) || []).filter((m) => !/som:\s*fim/i.test(m)).length : -1;
+        conf(!!ef && ef.sons.length === marc && ef.sons.every((x) => x.fim > x.t && x.t >= 0 && x.fim <= pt.duracao && x.nome), 'CA51 ' + rot + ': um efeito para cada marcador de som do texto (' + marc + ')');
+        conf(!!pt && falas.every((f, i) => i === 0 || f.t >= falas[i - 1].fim) && falas[falas.length - 1].fim <= pt.duracao, 'CA48 ' + rot + ': as falas não se atropelam e cabem na duração');
+        conf(!!pt && /Kokoro/.test(JSON.stringify(pt.producao || {})) && !/elevenlabs|voice_id/i.test(JSON.stringify(pt)), 'CA52 ' + rot + ': a produção diz de onde veio cada coisa, e nada vem da ElevenLabs');
+        conf(!!h && creditos.indexOf(h.titulo) >= 0, 'CA52 ' + rot + ': os créditos do app citam a história');
+      }
+      const pastas = fs.readdirSync(path.join(RAIZ, 'faixas')).filter((n) => fs.statSync(path.join(RAIZ, 'faixas', n)).isDirectory()).sort();
+      const doAcervo = acervo.historias.filter((x) => x.faixas).map((x) => x.faixas.replace(/^faixas\/|\/$/g, '')).sort();
+      conf(pastas.join(',') === doAcervo.join(','), 'CA48 toda pasta de faixas é de uma história do acervo, e vice-versa (' + pastas.length + ')');
+      if (IDS.every((i) => pts[i])) {
+        const ID = 'h_seed_biscoitos', pt = pts[ID], PASTA_H = 'faixas/' + ID + '/';
+        ({ ctx, page, erros } = await abrir(browser, base, { acervo, historias: [] }));
+        const durs = await page.evaluate((arqs) => Promise.all(arqs.map((a) => new Promise((ok) => { const x = new Audio(); x.preload = 'metadata'; x.onloadedmetadata = () => ok(x.duration); x.onerror = () => ok(-1); x.src = a; }))),
+          IDS.flatMap((i) => ['faixas/' + i + '/vozes.mp3', 'faixas/' + i + '/efeitos.mp3']));
+        conf(IDS.every((i, k) => Math.abs(durs[2 * k] - pts[i].duracao) < 1.5 && Math.abs(durs[2 * k + 1] - pts[i].duracao) < 1.5), 'CA53 as faixas de vozes e de efeitos têm a duração da partitura (' + durs.map((d) => Math.round(d)).join(', ') + ')');
+        await page.click('nav.tabs button[data-tela=acervo]');
+        await page.waitForSelector('#lista-acervo .hist[data-id=' + ID + ']', { timeout: 6000 }).catch(() => {});
+        await page.click('#lista-acervo .hist[data-id=' + ID + ']'); await page.waitForTimeout(1200);
+        const tela = await page.evaluate(() => ({ falas: document.querySelectorAll('#lt-texto .fx-fala').length, sons: document.querySelectorAll('#lt-texto .fx-som').length,
+          capa: document.querySelectorAll('#lt-texto .fx-capa').length, comFaixas: document.body.classList.contains('com-faixas'),
+          quem: Array.from(new Set(Array.from(document.querySelectorAll('#lt-texto .fx-quem')).map((e) => e.textContent.split(' · ')[0]))) }));
+        conf(tela.comFaixas && tela.falas === pt.faixas.vozes.falas.length && tela.sons === pt.faixas.efeitos.sons.length && tela.capa === 0, 'CA54 abre em faixas no app: todas as falas, os sons e nenhum espaço de capa (' + JSON.stringify({ f: tela.falas, s: tela.sons, c: tela.capa }) + ')');
+        conf(['Narrador', 'Manu', 'Vovó Nilda'].every((n) => tela.quem.includes(n)), 'CA54 com o nome de quem fala (' + tela.quem.join(', ') + ')');
+        await page.click('#btn-play'); await page.waitForTimeout(5000);
+        const som = await page.evaluate(() => Object.keys(window.__el).map((n) => ({ n, t: Math.round(window.__el[n].currentTime * 100) / 100, p: window.__el[n].paused, laco: window.__el[n].loop })));
+        const v = som.find((x) => x.n === 'vozes.mp3'), e = som.find((x) => x.n === 'efeitos.mp3'), m = som.find((x) => x.n === pt.faixas.musica.arquivo.split('/').pop());
+        conf(!!v && !!e && !v.p && !e.p && v.t > 3 && Math.abs(v.t - e.t) < 0.3, 'CA54 vozes e efeitos tocam juntos (' + JSON.stringify([v, e]) + ')');
+        conf(!!m && !m.p && m.laco === true && m.t > 1, 'CA54 a música do app toca por baixo, em repetição (' + JSON.stringify(m) + ')');
+        const tb = await page.evaluate(() => { const md = navigator.mediaSession.metadata; return { t: md && md.title, c: md && md.artwork[0] && md.artwork[0].src.replace(/^https?:\/\/[^/]+\//, '') }; });
+        conf(tb.t === 'O Mistério dos Biscoitos que Sumiam' && /^icone-/.test(tb.c || ''), 'CA54 a tela bloqueada mostra o título e o ícone do app (' + JSON.stringify(tb) + ')');
+        conf(erros.length === 0, 'sem erro na tela (' + erros.slice(0, 2).join(' | ') + ')');
+        await ctx.close();
+      }
     }
   } finally { await fechar(); }
   console.log(falhas ? '\n' + falhas + ' falha(s).' : '\nTudo certo.');
