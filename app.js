@@ -977,10 +977,19 @@ function falarNativo(texto){
     // pt-BR sempre: com "padrão do aparelho" é isso que faz o Android usar o mecanismo escolhido lá
     u.lang = (escolhida && !ehPortugues(escolhida)) ? escolhida.lang : 'pt-BR';
     u.rate = cfg.vel; u.pitch = cfg.tom; u.volume = 1;
-    let pronto=false, vigia=null, manter=null;
-    const terminar = ()=>{ if(pronto) return; pronto=true; clearTimeout(vigia); clearInterval(manter); resolve(); };
+    let pronto=false, vigia=null, manter=null, mudo=null, vivo=false;
+    const terminar = ()=>{ if(pronto) return; pronto=true; clearTimeout(vigia); clearInterval(manter); clearTimeout(mudo); resolve(); };
     u.onend = terminar;
     u.onerror = terminar;
+    u.onstart = u.onboundary = ()=>{ vivo=true; };
+    // v1.32.3: a voz não deu sinal de vida em 6 s (não começou, não terminou, não deu erro): para e avisa,
+    // em vez de ficar parada em cada frase mostrando "lendo…" (tablet Android sem voz em português, 25/Dez/2026)
+    mudo = setTimeout(()=>{
+      if(pronto || vivo || document.hidden) return;
+      pronto=true; clearTimeout(vigia); clearInterval(manter);
+      try{ speechSynthesis.cancel(); }catch(e){}
+      const e = new Error(T('A voz deste aparelho não respondeu.','The voice on this device did not respond.')); e.vozMuda = true; reject(e);
+    }, 6000);
     // se a voz travar (acontece no Android), seguimos em frente depois do tempo estimado
     const palavras = semMarcadores(texto).split(/\s+/).filter(Boolean).length;
     const limite = Math.max(6000, (palavras/(2.4*Math.max(.5,cfg.vel)))*1000 + 6000);
@@ -1608,6 +1617,30 @@ const Leitor = (function(){
     });
   }
 
+  // v1.32.3: a voz do aparelho não falou. Explica (o defeito é do aparelho, não da história) e deixa tentar de novo.
+  function avisarVozMuda(){
+    modal(`<div id="voz-muda"><h3>🔇 ${T('A voz deste aparelho não respondeu','The voice on this device did not respond')}</h3>
+      <p class="hint">${T('O site pediu para o aparelho ler e ele não falou nada. Não é defeito da história: falta a voz em português neste aparelho, ou o navegador travou a voz.','The site asked this device to read and it said nothing. The story is fine: this device has no Portuguese voice, or the browser got its voice stuck.')}</p>
+      <div style="font-size:13.5px;line-height:1.65;color:var(--dim);margin-top:10px">
+        <p><b>1.</b> ${T('Feche o navegador de vez, abra de novo e toque em <b>Tentar de novo</b>.','Close the browser completely, open it again and tap <b>Try again</b>.')}</p>
+        <p><b>2.</b> ${T('Se continuar mudo: nas Configurações do aparelho, procure <b>conversão de texto em voz</b>, toque em <b>Reproduzir</b> e veja se sai som. Se não sair, instale ou atualize os <b>Serviços de Fala do Google</b> e baixe a voz <b>Português (Brasil)</b>.','If it stays silent: in the device Settings, look for <b>text-to-speech</b>, tap <b>Play</b> and check for sound. If there is none, install or update <b>Speech Services by Google</b> and download the <b>Portuguese (Brazil)</b> voice.')}</p>
+      </div>
+      <div class="ok" style="margin-top:12px">${T('Seu lugar na história ficou salvo.','Your place in the story is saved.')}</div>
+      <div style="height:14px"></div>
+      <button class="btn ok" id="vm-de-novo">🔁 ${T('Tentar de novo','Try again')}</button>
+      <div style="height:10px"></div>
+      <button class="btn" id="vm-testar">▶️ ${T('Testar a voz','Test the voice')}</button>
+      <div style="height:10px"></div>
+      <button class="btn sm ghost" id="vm-fechar">${T('Fechar','Close')}</button></div>`);
+    $('#vm-de-novo').onclick = ()=>{ fecharModal(); play(); };
+    $('#vm-testar').onclick = ()=>{
+      fecharModal(); Leitor.fechar();
+      const t = $('nav.tabs button[data-tela=config]'); if(t) t.click();
+      setTimeout(()=>{ const b = $('#btn-testar-voz'); if(b) b.scrollIntoView({block:'center'}); }, 350);
+    };
+    $('#vm-fechar').onclick = fecharModal;
+  }
+
   async function executar(){
     const meu = ++execucaoId;
     inicioLeitura = Date.now();
@@ -1632,6 +1665,7 @@ const Leitor = (function(){
       }catch(e){
         if(meu!==execucaoId) return;
         tocando=false; esteiraLigada=false; iconePlay(false); Som.parar(true); Musica.atualizar();
+        if(e && e.vozMuda){ status(T('a voz do aparelho não respondeu','the device voice did not respond')); avisarVozMuda(); return; }
         status('deu erro');
         modal(`<h3>A leitura parou 🙁</h3><p class="hint">${esc(semNet(e) ? TXT_SEM_NET() : (e.message||e))}</p>
           <div class="ok" style="margin-top:12px">Tudo o que já tinha baixado <b>continua guardado</b>. Seu lugar na história também foi salvo — dá para voltar depois e continuar daqui.</div>
@@ -3916,6 +3950,10 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.32.3','26/12/2026', [
+    ['Quando a voz do aparelho não fala (tablet ou celular sem a voz em português, ou navegador com a voz travada), o app agora para em poucos segundos e explica o que fazer. Antes ficava parado em cada frase, em silêncio, mostrando "lendo…"','When the device voice does not speak (tablet or phone without the Portuguese voice, or a browser with its voice stuck), the app now stops within a few seconds and explains what to do. Before, it stayed on each sentence in silence, showing "reading…"'],
+    ['O aviso tem os botões Tentar de novo e Testar a voz, e o seu lugar na história fica salvo','The notice has Try again and Test the voice buttons, and your place in the story is saved']
+  ]],
   ['1.32.2','24/12/2026', [
     ['O volume da música de fundo agora tem três posições: Automático, Manual e Desligada. O Automático já vem escolhido','Background music volume now has three positions: Automatic, Manual and Off. Automatic comes selected'],
     ['No Automático, o app cuida do volume sozinho: nas histórias em faixas ele mede a música e deixa todas as histórias no mesmo volume, e abaixa quando alguém fala, para não atrapalhar a voz','In Automatic, the app looks after the volume by itself: in multi-track stories it measures the music and keeps every story at the same level, and lowers it when someone speaks so it does not get in the way of the voice'],

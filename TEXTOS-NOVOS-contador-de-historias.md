@@ -657,3 +657,15 @@ Os textos novos estão no `app.js` (`Musica.pintar`, com `T('pt','en')`); nada n
 
 Nome do livro em destaque na história em capítulos: nenhum texto novo de tela. A linha nova mostra o nome do livro como
 ele está na história; a linha miúda só deixou de repetir esse nome ("capítulo N de M · …", o texto de antes).
+
+# v1.32.3 — A voz do aparelho não respondeu
+
+| Onde | PT (Brasil) | EN (EUA) |
+|---|---|---|
+| Aviso, título | 🔇 A voz deste aparelho não respondeu | 🔇 The voice on this device did not respond |
+| Aviso, explicação | O site pediu para o aparelho ler e ele não falou nada. Não é defeito da história: falta a voz em português neste aparelho, ou o navegador travou a voz. | The site asked this device to read and it said nothing. The story is fine: this device has no Portuguese voice, or the browser got its voice stuck. |
+| Passo 1 | Feche o navegador de vez, abra de novo e toque em Tentar de novo. | Close the browser completely, open it again and tap Try again. |
+| Passo 2 | Se continuar mudo: nas Configurações do aparelho, procure conversão de texto em voz, toque em Reproduzir e veja se sai som. Se não sair, instale ou atualize os Serviços de Fala do Google e baixe a voz Português (Brasil). | If it stays silent: in the device Settings, look for text-to-speech, tap Play and check for sound. If there is none, install or update Speech Services by Google and download the Portuguese (Brazil) voice. |
+| Lugar salvo | Seu lugar na história ficou salvo. | Your place in the story is saved. |
+| Botões | Tentar de novo · Testar a voz · Fechar | Try again · Test the voice · Close |
+| Estado na história | a voz do aparelho não respondeu | the device voice did not respond |
