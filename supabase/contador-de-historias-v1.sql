@@ -720,6 +720,9 @@ grant execute on function public.admin_conta_salvar_regra(text, boolean, text[],
 -- gatilhos: só o banco usa
 revoke all on function public.conta_tg_carimbo(), public.conta_tg_preferencias(), public.conta_tg_historias(),
   public.conta_tg_chave(), public.conta_tg_publicas() from authenticated;
+-- GRANT explícito (regra "Permissões explícitas no Supabase"): função de gatilho não roda por chamada direta, então é inofensivo
+grant execute on function public.conta_tg_carimbo(), public.conta_tg_preferencias(), public.conta_tg_historias(),
+  public.conta_tg_chave(), public.conta_tg_publicas() to service_role;
 -- LGPD: só a plataforma (admin_anonimizar_usuario / service_role), nunca o app
 revoke all on function public.conta_anonimizar(uuid) from authenticated;
 grant execute on function public.conta_anonimizar(uuid) to service_role;
