@@ -3,9 +3,10 @@
 -- Contrato de dados v1 (03/Out/2026) — ver PLATAFORMA-DADOS.md e PLANO-SUPABASE-contador-de-historias.md
 -- Projeto Supabase: solverone-app (São Paulo) · app em sol_apps: codigo 'contador-de-historias', prefixo 'conta'
 --
--- !!! RASCUNHO — NÃO RODAR ANTES DA REVISÃO (regra C10) E DA AUTORIZAÇÃO DO DONO.
---     Depois de revisado e autorizado: rodar UMA vez no SQL Editor. É idempotente: rodar de novo
---     não estraga nada nem duplica. Não apaga conta nenhuma.
+-- APLICADO em 26/Dez/2026 no banco de produção (PostgreSQL 17.6), com a autorização do dono e revisão independente
+--     (o dono dispensou a revisão do Cowork nesse dia). Entrou em 5 migrações `contador_de_historias_v1_conta_parte_1`
+--     a `_5`, na ordem deste arquivo, cada parte conferida por md5 contra este texto. É idempotente: rodar de novo
+--     não estraga nada nem duplica. Não apaga conta nenhuma. Mudança daqui em diante = arquivo novo, com revisão.
 --
 -- Depende da BASE COMUM (RootifyONE: entrega/solverone-app/supabase/2026-10-03-plataforma-dados-v1.sql, já aplicada
 -- em 03/Out/2026): sol_apps (com a linha do Contador), sol_grupos, sol_grupo_membros, sol_sou_membro, sol_meu_papel,
