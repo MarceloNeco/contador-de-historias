@@ -1,4 +1,6 @@
-# ARQUITETURA — UM Contador de Histórias
+# ARQUITETURA — Gera Sonhos (o contador de histórias)
+
+Nome do app desde a 1.33.0 (28/Dez/2026): **Gera Sonhos**, subtítulo "O contador de histórias" (antes: "UM Contador de Histórias"). O nome desenhado é um trecho de HTML só (`.marca-gs`: "Gera" numa cor e cada letra de "Sonhos" de uma cor; cores no `index.html`, com versão para o tema claro; o mesmo trecho no `app.js`, `MARCA_GS`, para o menu). O endereço, a pasta e a gaveta de dados (`app: 'contador-de-historias'`) **não mudam**. Teste: `teste/marca.js`.
 
 Leia isto **antes** de mexer no código (vale para pessoas e para qualquer IA).
 Site estático no GitHub Pages, sem servidor, sem framework e sem passo de build: HTML, CSS e JavaScript puros.
@@ -30,7 +32,7 @@ Site estático no GitHub Pages, sem servidor, sem framework e sem passo de build
 | `PLANO-SUPABASE-contador-de-historias.md` | Plano da ida para a conta e o banco SolverONE: o que fica onde, etapas 2a–2d, riscos. | Sim. |
 | `supabase/contador-de-historias-v1.sql` | Tabelas `conta_*` (RLS, LGPD). **Aplicado no banco em 26/Dez/2026** (5 migrações `contador_de_historias_v1_conta_parte_*`); mudança nova = arquivo novo, com revisão e autorização do dono. | Sim, com teste em `supabase/teste/`. |
 | `PENDENCIAS.md` | Lista oficial de pendências do app. | Sim, a cada entrega. |
-| `teste/` | Testes (Playwright + Chromium): `caracterizacao.js` (como as telas se comportam; base em `teste/base/`) `cofre-contador.js` (o cofre), `janelas.js` (as janelas, em 390 px) `musica.js` (a música de fundo e o cache das músicas), `voz-muda.js` (v1.32.3: a voz do aparelho que não responde; a leitura para em 6 s e avisa) e `offline.js` (sem internet: acervo, capa, abrir e ouvir uma história, nenhum pedido quebrado; serve o app em `/contador-de-historias/`). Só valores de mentira. | Sim. Rodar: `node teste/caracterizacao.js conferir`, `node teste/cofre-contador.js`, `node teste/janelas.js`, `node teste/musica.js` e `node teste/offline.js`. |
+| `teste/` | Testes (Playwright + Chromium): `marca.js` (o nome do app: "Gera Sonhos" colorido, subtítulo, tema claro, inglês, 360 px), `caracterizacao.js` (como as telas se comportam; base em `teste/base/`) `cofre-contador.js` (o cofre), `janelas.js` (as janelas, em 390 px) `musica.js` (a música de fundo e o cache das músicas), `voz-muda.js` (v1.32.3: a voz do aparelho que não responde; a leitura para em 6 s e avisa) e `offline.js` (sem internet: acervo, capa, abrir e ouvir uma história, nenhum pedido quebrado; serve o app em `/contador-de-historias/`). Só valores de mentira. | Sim. Rodar: `node teste/caracterizacao.js conferir`, `node teste/cofre-contador.js`, `node teste/janelas.js`, `node teste/musica.js` e `node teste/offline.js`. |
 
 ## Dentro do `app.js` (ordem em que aparecem no script)
 

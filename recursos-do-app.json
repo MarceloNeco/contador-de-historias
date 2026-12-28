@@ -4,8 +4,8 @@
   "versao": "1.29.0",
   "atualizado": "2026-11-20",
   "nota": {
-    "pt": "O UM Contador de Histórias lê os interruptores pelo recursos.js. Desligado, o item some do app; sem internet vale a última escolha recebida (ou ligado).",
-    "en": "ONE Storyteller reads the switches through recursos.js. When turned off, the item disappears from the app; offline, the last received choice applies (or on)."
+    "pt": "O Gera Sonhos (o contador de histórias) lê os interruptores pelo recursos.js. Desligado, o item some do app; sem internet vale a última escolha recebida (ou ligado).",
+    "en": "Gera Sonhos (the storyteller) reads the switches through recursos.js. When turned off, the item disappears from the app; offline, the last received choice applies (or on)."
   },
   "recursos": [
     { "id": "criar-com-ia", "nome": { "pt": "Criar história com IA", "en": "Create story with AI" }, "efeito": { "pt": "Some o \"A IA escreve\" na tela Criar; fica só o \"Eu escrevo\".", "en": "Hides \"The AI writes\" on the Create screen; only \"I write\" remains." } }

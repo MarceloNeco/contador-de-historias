@@ -1,4 +1,4 @@
-# Créditos — UM Contador de Histórias
+# Créditos — Gera Sonhos (o contador de histórias)
 
 ## Músicas de fundo (`musicas/`, desde a 1.28.0)
 

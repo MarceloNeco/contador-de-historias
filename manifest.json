@@ -23,9 +23,9 @@
       "purpose": "maskable"
     }
   ],
-  "name": "UM Contador de Histórias",
-  "short_name": "Histórias",
-  "description": "Histórias de dormir, contadas e narradas em voz alta",
+  "name": "Gera Sonhos",
+  "short_name": "Gera Sonhos",
+  "description": "O contador de histórias: histórias de dormir, contadas e narradas em voz alta",
   "background_color": "#140b22",
   "theme_color": "#140b22",
   "lang": "pt-BR"

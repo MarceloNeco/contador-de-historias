@@ -1,4 +1,4 @@
-UM Contador de Histórias — LEIA-ME
+Gera Sonhos (o contador de histórias) — LEIA-ME
 ==================================
 
 ESTE ZIP E SO DESTE APP.
