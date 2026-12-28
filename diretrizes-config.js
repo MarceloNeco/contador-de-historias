@@ -1,5 +1,5 @@
 /* =====================================================================
-   UM Contador de Histórias  —  configuracao
+   Gera Sonhos (o contador de histórias)  —  configuracao
    ---------------------------------------------------------------------
    ESTE e o unico arquivo diferente entre os seus apps.
    O diretrizes.js e identico nos tres; aqui ficam o nome, a cor, as
@@ -13,8 +13,8 @@ DGO.iniciar({
                                 guarda os dados. Seus sites moram todos em
                                 marceloneco.github.io, e e isto que impede os
                                 dados de um vazarem para o outro. */
-  nome: { pt: 'UM Contador de Histórias', en: 'ONE Storyteller' },
-  versaoApp: '1.32.4',
+  nome: { pt: 'Gera Sonhos', en: 'Gera Sonhos' },   /* v1.33.0; o nome em inglês ainda vai ser escolhido pelo dono */
+  versaoApp: '1.33.0',
   cor: '#a78bfa',
   corFundoBarra: '#140b22',
 
@@ -115,7 +115,7 @@ DGO.iniciar({
   email: {
     formulario: '',      /* ex.: 'https://formspree.io/f/xxxxxxx' */
     deAvisos: '',        /* o e-mail que voce usa para responder */
-    assuntoPadrao: 'UM Contador de Histórias'
+    assuntoPadrao: 'Gera Sonhos'
   },
 
   /* ---------- nuvem ---------- */

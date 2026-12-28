@@ -1,4 +1,4 @@
-# 📖 UM Contador de Histórias
+# 📖 Gera Sonhos — o contador de histórias
 
 Um site simples e bonito para contar histórias de dormir, feito para funcionar no celular.
 

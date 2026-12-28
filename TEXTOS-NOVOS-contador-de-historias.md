@@ -682,3 +682,18 @@ Nenhum texto novo de tela. Só as duas linhas das Novidades da versão (`HISTORI
 Nome de quem fala em cada história (vem da partitura, só em português, como o texto das histórias): Narrador, Vento,
 Nuvem, Galinha, Cachorro, Gato, Menina; Vovó Nilda, Manu; Formiga, Abelha, Vagalume, Cigarra, Cupins, Chefe dos
 gafanhotos. Nome dos sons: vento, grilos, chuva, magia, passos, passarinhos, coração batendo, água correndo.
+
+# v1.33.0 — O app passa a se chamar Gera Sonhos
+
+| Onde | PT (Brasil) | EN (EUA) |
+|---|---|---|
+| Nome do app (topo, capa do Início, menu ☰, Sobre, app instalado, tela bloqueada) | Gera Sonhos | Gera Sonhos (o nome em inglês ainda vai ser escolhido pelo dono) |
+| Subtítulo (capa do Início, menu ☰, Sobre) | O contador de histórias | The storyteller |
+| Aba do navegador | Gera Sonhos · O contador de histórias | Gera Sonhos · The storyteller |
+| Descrição do app instalado | O contador de histórias: histórias de dormir, contadas e narradas em voz alta | (só em português, como antes) |
+| Voz guardada de outro app | Este arquivo não é uma voz guardada do Gera Sonhos. | This file is not a Gera Sonhos saved voice. |
+| Novidades, linha 1 | O app agora se chama Gera Sonhos, o contador de histórias. O nome novo aparece colorido no topo, na capa do Início e no menu | The app is now called Gera Sonhos, the storyteller. The new name shows in colour at the top, on the Home cover and in the menu |
+| Novidades, linha 2 | Tudo o que você já tem continua igual: histórias, vozes guardadas e ajustes | Everything you already have stays the same: stories, saved voices and settings |
+
+Cores do nome: "Gera" dourado; "Sonhos" letra a letra em rosa, laranja, amarelo, verde, azul e lilás. No tema claro,
+as mesmas cores mais escuras.

@@ -26,6 +26,8 @@ function toast(msg, ms){
 // texto curto nos dois idiomas, seguindo o PT | EN do módulo de diretrizes (para textos montados na hora)
 function idiomaEN(){ try{ return !!(window.DGO && DGO.idioma && DGO.idioma()==='en'); }catch(e){ return false; } }
 function T(pt, en){ return idiomaEN() ? en : pt; }
+// nome do app (v1.33.0): "Gera" numa cor e cada letra de "Sonhos" de uma cor (as cores moram no index.html, .marca-gs)
+const MARCA_GS = '<span class="marca-gs" role="img" aria-label="Gera Sonhos"><span aria-hidden="true"><span class="mg-gera">Gera</span> <span class="mg-sonhos"><i>S</i><i>o</i><i>n</i><i>h</i><i>o</i><i>s</i></span></span></span>';
 // interruptores do RootifyONE (recursos.js). Sem o arquivo, vale o padrão do código: tudo ligado.
 const Rec = window.SolverRecursos || { ligado:(id,p)=>p!==false, valor:(id,p)=>p, aoMudar:()=>{} };
 /* ---------- botão Voltar do celular: navega dentro do app ----------
@@ -1111,7 +1113,7 @@ const Guarda = (function(){
     // arquivo: "CHVOZ1" + tamanho do índice (4 bytes) + índice em JSON + os áudios, um atrás do outro
     async importar(arquivo, aviso){
       const cab = new Uint8Array(await arquivo.slice(0,10).arrayBuffer());
-      if(String.fromCharCode.apply(null, cab.slice(0,6))!=='CHVOZ1') throw new Error(T('Este arquivo não é uma voz guardada do UM Contador de Histórias.','This file is not a ONE Storyteller saved voice.'));
+      if(String.fromCharCode.apply(null, cab.slice(0,6))!=='CHVOZ1') throw new Error(T('Este arquivo não é uma voz guardada do Gera Sonhos.','This file is not a Gera Sonhos saved voice.'));
       const tam = new DataView(cab.buffer).getUint32(6, true);
       const indice = JSON.parse(await arquivo.slice(10, 10+tam).text());
       let pos = 10+tam, novos=0, iguais=0;
@@ -1592,7 +1594,7 @@ const Leitor = (function(){
       if(estado){ navigator.mediaSession.playbackState = estado; return; }
       // história em faixas: a capa dela (só se abriu de verdade), a posição e pular para um ponto; na comum, o ícone do app
       const capa = fx && $('#lt-texto .fx-capa img'), temCapa = capa && capa.complete && capa.naturalWidth > 0;
-      navigator.mediaSession.metadata = new MediaMetadata({ title: hist.titulo, artist: 'UM Contador de Histórias',
+      navigator.mediaSession.metadata = new MediaMetadata({ title: hist.titulo, artist: 'Gera Sonhos',
         album: hist.serie||'', artwork:[temCapa ? {src:capa.currentSrc||capa.src, sizes:capa.naturalWidth+'x'+capa.naturalHeight, type:/\.png$/i.test(capa.src) ? 'image/png' : 'image/jpeg'}
           : {src:'icone-180.png', sizes:'180x180', type:'image/png'}] });
       navigator.mediaSession.setActionHandler('play', ()=>{ if(!tocando) playConferindo(); });
@@ -3950,6 +3952,10 @@ function telaTransferencia(){
 
 /* ----------------------------- versão e avisos ----------------------------- */
 const HISTORICO = [
+  ['1.33.0','28/12/2026', [
+    ['O app agora se chama Gera Sonhos, o contador de histórias. O nome novo aparece colorido no topo, na capa do Início e no menu','The app is now called Gera Sonhos, the storyteller. The new name shows in colour at the top, on the Home cover and in the menu'],
+    ['Tudo o que você já tem continua igual: histórias, vozes guardadas e ajustes','Everything you already have stays the same: stories, saved voices and settings']
+  ]],
   ['1.32.4','26/12/2026', [
     ['Novo: três histórias do acervo agora vêm gravadas, com narrador, uma voz para cada personagem, sons e música: “A Nuvem que Dormiu no Quintal”, “O Mistério dos Biscoitos que Sumiam” e “O Rio do Regador e a Teia da Sombra”. É só abrir e tocar, sem baixar voz nenhuma','New: three stories from the collection now come recorded, with a narrator, a voice for each character, sounds and music: “A Nuvem que Dormiu no Quintal”, “O Mistério dos Biscoitos que Sumiam” and “O Rio do Regador e a Teia da Sombra”. Just open and play, no voice to download'],
     ['É um teste com vozes gratuitas, para ouvir e dizer se vale gravar as outras histórias','This is a trial with free voices, so you can listen and say whether the other stories should be recorded too']
@@ -5658,6 +5664,10 @@ const Nuvem = (function(){
 /* ---------- guardar a voz num arquivo e trazer de volta ----------
    Para levar a voz para outro aparelho, para o endereço novo (solverone.com.br) ou para ter uma cópia.
    Um arquivo só, sem conversão (o áudio vai do jeito que está guardado), então pesa o mesmo que a voz. */
+// subtítulo do nome do app (v1.33.0) na capa do Início, no Sobre e na aba do navegador, em PT e EN
+(function(){ const p=()=>{ const t = T('O contador de histórias','The storyteller');
+  ['#capa-sub','#sobre-sub'].forEach(q=>{ const e=$(q); if(e) e.textContent = t; }); document.title = 'Gera Sonhos · ' + t; };
+  p(); document.addEventListener('dgo:idioma', p); })();
 (function(){ const e=$('#aviso-voz-arquivo'); const p=()=>{ e.textContent = T('Este arquivo não tem senha: o cumprimento com os nomes das crianças não vai nele (os nomes só saem na cópia protegida).','This file has no password: the greeting with the children\'s names is not in it (names only leave in the protected copy).'); }; p(); document.addEventListener('dgo:idioma', p); })();
 $('#btn-voz-exportar').addEventListener('click', async ()=>{
   const b = $('#btn-voz-exportar'), rot = b.innerHTML;
@@ -6121,7 +6131,7 @@ var Topo = (function(){
   // ---- gaveta do ☰ ----
   const TELAS_MENU = ()=>[ ['inicio','🌙',T('Início','Home')], ['acervo','📚',T('Acervo','Library')], ['nova','✨',T('Criar','Create')], ['config','⚙️',T('Configurações','Settings')] ];
   function pintarGaveta(){
-    gav.innerHTML = `<div class="gv-topo"><b>${T('UM Contador de Histórias','ONE Storyteller')}</b><button class="icobtn" type="button" data-gv="fechar" aria-label="${T('Fechar o menu','Close the menu')}">✕</button></div>`
+    gav.innerHTML = `<div class="gv-topo"><b>${MARCA_GS}<span class="mg-sub">${T('O contador de histórias','The storyteller')}</span></b><button class="icobtn" type="button" data-gv="fechar" aria-label="${T('Fechar o menu','Close the menu')}">✕</button></div>`
       + TELAS_MENU().map(x=>`<button class="gv${telaAtual===x[0]?' on':''}" type="button" data-tela="${x[0]}"${telaAtual===x[0]?' aria-current="page"':''}><span class="i">${x[1]}</span>${x[2]}</button>`).join('')
       + `<hr>
          <button class="gv" type="button" data-gv="busca"><span class="i">🔍</span>${T('Buscar','Search')}</button>
@@ -6247,7 +6257,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) Som.para
   if (!/[?&]instalar\b/.test(location.search) || location.protocol === 'file:') return;
   var s = document.createElement('script');
   s.src = '/kids/instalar.js';
-  s.setAttribute('data-nome', 'Contador de Histórias'); s.setAttribute('data-icone', 'icone-192.png');
+  s.setAttribute('data-nome', 'Gera Sonhos'); s.setAttribute('data-icone', 'icone-192.png');
   s.setAttribute('data-so-com', 'instalar'); s.setAttribute('data-flutuante', ''); s.setAttribute('data-sw', 'nao');
   document.body.appendChild(s);
 })();

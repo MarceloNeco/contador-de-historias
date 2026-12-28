@@ -11,7 +11,7 @@
 <meta name="description" content="Projeto pessoal e sem fins comerciais para narração de histórias em âmbito familiar.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>UM Contador de Histórias</title>
+<title>Gera Sonhos · O contador de histórias</title>
 <!-- ícone: livro aberto bege/âmbar, desenhado em SVG (nítido em qualquer tamanho) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M3 17v39c10-3 20-3 29 2 9-5 19-5 29-2V17z' fill='%23E3A04A'/%3E%3Cpath d='M32 13C24 8 14 8 6 11v40c8-3 18-3 26 3zM32 13c8-5 18-5 26-2v40c-8-3-18-3-26 3z' fill='%23F7E8C9' stroke='%239A5F1E' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M11 21c5-1.6 10-1.4 16 1M11 29c5-1.6 10-1.4 16 1M11 37c5-1.6 10-1.4 16 1M37 22c6-2.4 11-2.6 16-1M37 30c6-2.4 11-2.6 16-1M37 38c6-2.4 11-2.6 16-1' stroke='%23C99A5B' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icone-180.png">
@@ -389,6 +389,23 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .capa .frase span{display:block;font-size:11px;font-weight:600;color:#ffc879;
   text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
 .capa.semimg{display:none}
+/* nome do app (v1.33.0): "Gera" numa cor e cada letra de "Sonhos" de uma cor; subtítulo "O contador de histórias".
+   No tema claro as cores escurecem para dar leitura; em cima da capa (sempre escura) valem as do tema escuro. */
+.marca-gs{--g:#ffc879;--s1:#ff8fb1;--s2:#ffa25c;--s3:#ffe066;--s4:#6fe3a5;--s5:#6cc5ff;--s6:#c2a5ff;
+  display:inline-block;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+body.tema-claro .marca-gs{--g:#9a5a0c;--s1:#d6336c;--s2:#e8590c;--s3:#a67c00;--s4:#1f8f62;--s5:#1c7ed6;--s6:#7048e8}
+body.tema-claro .capa .marca-gs{--g:#ffc879;--s1:#ff8fb1;--s2:#ffa25c;--s3:#ffe066;--s4:#6fe3a5;--s5:#6cc5ff;--s6:#c2a5ff}
+.marca-gs .mg-gera{color:var(--g)}
+.marca-gs .mg-sonhos i{font-style:normal}
+.marca-gs .mg-sonhos i:nth-child(1){color:var(--s1)} .marca-gs .mg-sonhos i:nth-child(2){color:var(--s2)}
+.marca-gs .mg-sonhos i:nth-child(3){color:var(--s3)} .marca-gs .mg-sonhos i:nth-child(4){color:var(--s4)}
+.marca-gs .mg-sonhos i:nth-child(5){color:var(--s5)} .marca-gs .mg-sonhos i:nth-child(6){color:var(--s6)}
+.mg-sub{display:block;font-size:12px;font-weight:600;color:var(--dim2);letter-spacing:.3px}
+.capa .capa-marca{position:absolute;left:0;right:0;top:0;z-index:2;padding:12px 16px 26px;
+  background:linear-gradient(180deg,rgba(20,15,34,.82) 0%,rgba(20,15,34,.45) 60%,rgba(20,15,34,0) 100%)}
+.capa .capa-marca .marca-gs{font-size:26px;line-height:1.15;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.capa .capa-marca .mg-sub{color:#e9e1ff;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+@media (max-width:399px){ .hd .logo{display:none} .hd h1 .marca-gs{letter-spacing:0} }
 .sons{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
 .sons button{padding:10px 6px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);
   font-size:12px;font-weight:600;color:var(--dim);display:flex;flex-direction:column;gap:4px;align-items:center}
@@ -442,7 +459,7 @@ details.saiba > :not(summary){margin-top:4px}
 <header>
   <div class="hd">
     <button class="icobtn" id="btn-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu-lateral">☰</button>
-    <h1 id="hd-marca" role="button" tabindex="0" aria-label="UM Contador de Histórias — ir para o Início"><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M3 17v39c10-3 20-3 29 2 9-5 19-5 29-2V17z" fill="#E3A04A"/><path d="M32 13C24 8 14 8 6 11v40c8-3 18-3 26 3zM32 13c8-5 18-5 26-2v40c-8-3-18-3-26 3z" fill="#F7E8C9" stroke="#9A5F1E" stroke-width="3" stroke-linejoin="round"/><path d="M11 21c5-1.6 10-1.4 16 1M11 29c5-1.6 10-1.4 16 1M11 37c5-1.6 10-1.4 16 1M37 22c6-2.4 11-2.6 16-1M37 30c6-2.4 11-2.6 16-1M37 38c6-2.4 11-2.6 16-1" stroke="#C99A5B" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span>UM Contador de Histórias<small id="sub-hd">boa noite, meninas</small></h1>
+    <h1 id="hd-marca" role="button" tabindex="0" aria-label="Gera Sonhos — ir para o Início"><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M3 17v39c10-3 20-3 29 2 9-5 19-5 29-2V17z" fill="#E3A04A"/><path d="M32 13C24 8 14 8 6 11v40c8-3 18-3 26 3zM32 13c8-5 18-5 26-2v40c-8-3-18-3-26 3z" fill="#F7E8C9" stroke="#9A5F1E" stroke-width="3" stroke-linejoin="round"/><path d="M11 21c5-1.6 10-1.4 16 1M11 29c5-1.6 10-1.4 16 1M11 37c5-1.6 10-1.4 16 1M37 22c6-2.4 11-2.6 16-1M37 30c6-2.4 11-2.6 16-1M37 38c6-2.4 11-2.6 16-1" stroke="#C99A5B" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span><span class="marca-gs" role="img" aria-label="Gera Sonhos"><span aria-hidden="true"><span class="mg-gera">Gera</span> <span class="mg-sonhos"><i>S</i><i>o</i><i>n</i><i>h</i><i>o</i><i>s</i></span></span></span><small id="sub-hd">boa noite, meninas</small></h1>
     <button class="icobtn btn-mic oculto" id="btn-mic-topo" type="button" aria-label="Comando de voz">🎤</button>
     <button class="icobtn" id="btn-cofre" type="button" hidden data-dgo-ignorar aria-label="Cofre"></button>
     <button class="icobtn" id="btn-musica-topo" type="button" aria-pressed="true" aria-label="Desligar a música de fundo" title="Música de fundo">🎶</button>
@@ -462,7 +479,8 @@ details.saiba > :not(summary){margin-top:4px}
 <section class="tela on" id="tela-inicio">
   <button class="faixa amarela oculto" id="inicio-fila"></button>
   <div class="capa" id="capa">
-    <img id="capa-img" src="capa.jpg" alt="Capa do UM Contador de Histórias">
+    <img id="capa-img" src="capa.jpg" alt="Capa do Gera Sonhos">
+    <div class="capa-marca"><span class="marca-gs" role="img" aria-label="Gera Sonhos"><span aria-hidden="true"><span class="mg-gera">Gera</span> <span class="mg-sonhos"><i>S</i><i>o</i><i>n</i><i>h</i><i>o</i><i>s</i></span></span></span><span class="mg-sub" id="capa-sub">O contador de histórias</span></div>
     <div class="frase"><span>hoje tem história</span>Escolhe uma, senta aqui e fecha os olhos.</div>
   </div>
   <div class="contador">
@@ -1000,7 +1018,7 @@ details.saiba > :not(summary){margin-top:4px}
   <div class="tit">ℹ️ Sobre</div>
   <div class="card">
     <div style="text-align:center">
-      <div style="font-size:15px;font-weight:700">UM Contador de Histórias</div>
+      <div id="sobre-marca" style="font-size:17px"><span class="marca-gs" role="img" aria-label="Gera Sonhos"><span aria-hidden="true"><span class="mg-gera">Gera</span> <span class="mg-sonhos"><i>S</i><i>o</i><i>n</i><i>h</i><i>o</i><i>s</i></span></span></span><span class="mg-sub" id="sobre-sub">O contador de histórias</span></div>
       <div class="hint" style="margin-top:2px">versão <b id="txt-versao">—</b> · <span id="txt-data-versao">—</span></div>
     </div>
     <div style="height:14px"></div>
